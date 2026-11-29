@@ -9,6 +9,9 @@
 | 資料夾 | 預計標題 / 主題 | 對應專題 | 目前進度 | 下一步動作 |
 | :--- | :--- | :--- | :--- | :--- |
 | [phone-history/](./phone-history/PLAN.md) | 十七支手機的二十年演進（從 Nokia 8310 到 Sharp AQUOS R10） | `tech-garage`（科技玩物與車庫） | 規格與結構已完成，待補個人換機體感 | 在 [draft.md](./phone-history/draft.md) 補上各支手機「個人回憶 / 體感」與選購動機後，轉成 HTML 發布 |
+| [gaming-hardware-notes/](./gaming-hardware-notes/draft.md) | 遊戲機與 PC DIY 硬體記憶庫（SS / DC / PS2 / Xbox 360 / NDSL / NDSi / Wii / Switch / PS5＋Q6600 / 萬轉暴龍 / 6600GT） | `tech-garage`（科技玩物與車庫） | 素材收集中，尚未定題 | 持續往 [draft.md](./gaming-hardware-notes/draft.md) 丟關鍵字與回憶，待有想法再決定拆篇或定調寫 `PLAN.md` |
+| [mobility-garage-notes/](./mobility-garage-notes/draft.md) | 汽機車車庫記憶庫（G3 / G4 / Fighter / Techno 125 / GSR / 勁戰五代 / JET SL 125＋Holden VX Berlina Wagon / 柴油 Tucson / G35 / CR-V 5代 S / Model Y Juniper） | `tech-garage`（科技玩物與車庫） | 素材收集中，尚未定題 | 持續累積各車駕駛體感與回憶，待定題再建 `PLAN.md` |
+| [laptop-history-notes/](./laptop-history-notes/draft.md) | 筆電與平板演進記憶庫（ThinkPad Edge 紅 / MacBook Pro 15 / X260 / Swift 7 / LG gram / ROG Strix 1650 / MSI GF65 Thin 10UE / HP Victus 3060 / LG gram Style 16＋iPad Pro 12.9 / Acer Revo Build） | `tech-garage`（科技玩物與車庫） | 素材收集中，尚未定題 | 持續補充各機換機動因與使用體感，待定題再建 `PLAN.md` |
 
 ---
 
