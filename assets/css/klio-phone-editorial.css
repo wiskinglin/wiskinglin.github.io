@@ -269,14 +269,14 @@ body.klio-editorial-body {
 /* Left Column: Floating 3D Hardware Stage (NO solid dark box!) */
 .ed-stage-col {
   position: sticky;
-  top: calc(var(--klio-header-height, 64px) + 36px);
+  top: calc(var(--klio-header-height, 64px) + 20px);
   perspective: 1200px;
 }
 
 .ed-stage-canvas {
   position: relative;
-  aspect-ratio: 4 / 4.2;
   width: 100%;
+  height: clamp(320px, calc(100svh - var(--klio-header-height, 64px) - 148px), 540px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -292,7 +292,7 @@ body.klio-editorial-body {
   background: radial-gradient(circle, var(--chapter-halo, rgba(212, 175, 55, 0.14)) 0%, transparent 70%);
   filter: blur(28px);
   z-index: 0;
-  transform: scale(calc(0.92 + var(--p) * 0.14));
+  transform: scale(calc(0.92 + var(--p) * 0.1));
   transition: opacity 0.6s ease;
   pointer-events: none;
 }
@@ -300,18 +300,18 @@ body.klio-editorial-body {
 .ed-phone-rig {
   position: relative;
   z-index: 2;
-  width: 88%;
-  height: 88%;
+  width: 84%;
+  height: 84%;
   display: flex;
   align-items: center;
   justify-content: center;
   transform-style: preserve-3d;
-  /* Continuous scroll-linked 3D float + subtle pointer tilt */
+  /* Continuous scroll-linked 3D float + subtle pointer tilt (bounded so hardware never clips under header) */
   transform:
-    translate3d(0, calc((var(--p) - 0.5) * -28px), 0)
-    rotateY(calc((var(--p) - 0.5) * 14deg + var(--tilt-x, 0deg)))
-    rotateX(calc((0.5 - var(--p)) * 6deg + var(--tilt-y, 0deg)))
-    scale(calc(0.95 + var(--p) * 0.08));
+    translate3d(0, calc((var(--p) - 0.5) * -12px), 0)
+    rotateY(calc((var(--p) - 0.5) * 12deg + var(--tilt-x, 0deg)))
+    rotateX(calc((0.5 - var(--p)) * 5deg + var(--tilt-y, 0deg)))
+    scale(calc(0.95 + var(--p) * 0.05));
   transition: transform 0.12s linear;
   will-change: transform;
 }
@@ -550,6 +550,20 @@ html[data-theme="light"] .ed-bp-phone-img {
 .ed-stage-btn:hover {
   color: var(--ed-ink);
   border-bottom-color: var(--ed-accent);
+}
+
+/* Stage-docked interactive action bar (keeps hardware easter eggs right beside the phone) */
+.ed-stage-action {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.ed-stage-action .ed-secret-trigger {
+  margin-top: 0;
+  padding: 8px 14px;
+  font-size: 11px;
 }
 
 /* Right Column: Dual-Voice Story Beats with Clip-Path Mask Reveals */
@@ -867,7 +881,11 @@ html[data-theme="light"] .ed-bp-phone-img {
   }
 
   .ed-stage-canvas {
-    aspect-ratio: 1 / 1;
+    height: clamp(260px, 46svh, 380px);
+  }
+
+  .ed-stage-action {
+    justify-content: flex-start;
   }
 
   .ed-beat {
