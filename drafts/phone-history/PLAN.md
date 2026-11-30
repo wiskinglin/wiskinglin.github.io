@@ -12,7 +12,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | 第 1 篇 | [part1-feature-era.md](./part1-feature-era.md) | 2001–2009 | Nokia 8310、SHARP WX-T923、SHARP WX-T930 | 功能機巔峰：實體手感、雙軸旋轉機構與 CCD 攝影執念 |
 | 第 2 篇 | [part2-touch-transition.md](./part2-touch-transition.md) | 2008–2014 | Nokia 5800、Sony Arc、SHARP SH930W、Sony Z1 | 觸控過渡：電阻式摸索、弧形人體工學、1080p 與防水普及 |
-| 第 3 篇 | [part3-ecosystem-experiments.md](./part3-ecosystem-experiments.md) | 2014–2023 | iPhone 6、OPPO R11s Plus、小米 MIX 2、ROG Phone 一代、iPhone 12、OPPO Reno 4、realme 11 Pro+ | 生態鎖定與極端分化：iOS 切換、快充、陶瓷全面屏與電競散熱 |
+| 第 3 篇 | [part3-ecosystem-experiments.md](./part3-ecosystem-experiments.md) | 2014–2023 | iPhone 6、OPPO R11s Plus、小米 MIX 2、ROG Phone 初代目、iPhone 12、OPPO Reno 4、realme 11 Pro+ | 生態鎖定與極端分化：iOS 切換、快充、陶瓷全面屏與電競散熱 |
 | 第 4 篇 | [part4-foldable-and-return.md](./part4-foldable-and-return.md) | 2024–2025 | Motorola Razr 50 Ultra、vivo X300、SHARP AQUOS R10 | 摺疊復興與回歸初心：大外螢幕、小尺寸蔡司旗艦與夏普重逢 |
 
 ---

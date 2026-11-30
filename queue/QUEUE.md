@@ -35,6 +35,7 @@
   - `queue/phone_history_part1.html` → `reports/YYYYMMDD_phone_history_part1.html`
   - `assets/images/phone-history/part1/`（5 張 `.webp`）
   - `assets/css/klio-phone-editorial.css`（系列共用樣式，首篇發布時一併帶入 `main`）
+  - `assets/js/klio-shell.js` 與 `assets/js/klio-reports-data.js` 中的 `KLIO_SERIES_CHAINS`（系列自動關聯邏輯，首篇發布時一併帶入 `main`；之後發佈第 2～4 篇只需把該篇登錄進 `KLIO_REPORTS`，檔名含 `phone_history_partN` 即可讓前一篇右下角自動變成可點擊連結）
 - **`assets/js/klio-reports-data.js` 預填資料**：
 ```json
   {

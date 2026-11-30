@@ -180,6 +180,126 @@
     });
 
     enhanceArticleReading();
+    enhanceEditorialSeriesNext();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function loadReportsData(callback) {
+    if (window.KLIO_REPORTS) {
+      callback();
+      return;
+    }
+    var existing = document.querySelector('script[data-klio-reports-data]');
+    if (existing) {
+      existing.addEventListener('load', callback);
+      return;
+    }
+    var s = document.createElement('script');
+    s.setAttribute('data-klio-reports-data', '1');
+    s.src = BASE + 'assets/js/klio-reports-data.js?v=20261130a';
+    s.onload = callback;
+    document.head.appendChild(s);
+  }
+
+  function enhanceEditorialSeriesNext() {
+    var slots = document.querySelectorAll('[data-klio-chain]');
+    if (!slots || !slots.length) return;
+
+    loadReportsData(function () {
+      var chains = window.KLIO_SERIES_CHAINS || {};
+      var reports = window.KLIO_REPORTS || [];
+      var currentPathName = window.location.pathname.split('/').pop() || '';
+
+      function resolvePublishedFile(chainId, item) {
+        if (item.file) return item.file;
+        for (var i = 0; i < reports.length; i++) {
+          var r = reports[i];
+          if (r.chain === chainId && r.chainPart === item.part) return r.file;
+          if (item.slug && r.file && r.file.indexOf(item.slug) !== -1) return r.file;
+        }
+        return null;
+      }
+
+      for (var sIdx = 0; sIdx < slots.length; sIdx++) {
+        var el = slots[sIdx];
+        var chainId = el.getAttribute('data-klio-chain');
+        var chain = chains[chainId];
+        if (!chain || !Array.isArray(chain.items) || !chain.items.length) continue;
+
+        var items = chain.items;
+        var total = items.length;
+        var partAttr = parseInt(el.getAttribute('data-part'), 10);
+        var currentIndex = -1;
+
+        for (var i = 0; i < items.length; i++) {
+          if (!isNaN(partAttr) && items[i].part === partAttr) {
+            currentIndex = i;
+            break;
+          }
+          if (isNaN(partAttr) && currentPathName) {
+            if ((items[i].file && currentPathName === items[i].file) ||
+                (items[i].slug && currentPathName.indexOf(items[i].slug) !== -1)) {
+              currentIndex = i;
+              break;
+            }
+          }
+        }
+        if (currentIndex === -1) continue;
+
+        el.classList.remove('is-live', 'is-upcoming', 'is-finale');
+
+        if (currentIndex + 1 < total) {
+          var nextItem = items[currentIndex + 1];
+          var nextFile = resolvePublishedFile(chainId, nextItem);
+          if (nextFile) {
+            var nextHref = BASE + 'reports/' + encodeURIComponent(nextFile);
+            el.classList.add('is-live');
+            el.innerHTML =
+              '<a class="ed-next-issue-link" href="' + nextHref + '">' +
+                '<p class="next-label">下一篇・第 ' + nextItem.part + ' 篇／共 ' + total + ' 篇 <span class="next-badge">前往閱讀</span></p>' +
+                '<p class="next-title">' + escapeHtml(nextItem.title) + '<span class="next-arrow" aria-hidden="true"> →</span></p>' +
+                (nextItem.sub ? '<p class="next-sub">' + escapeHtml(nextItem.sub) + '</p>' : '') +
+              '</a>';
+          } else {
+            el.classList.add('is-upcoming');
+            el.innerHTML =
+              '<p class="next-label">即將推出・第 ' + nextItem.part + ' 篇／共 ' + total + ' 篇</p>' +
+              '<p class="next-title">' + escapeHtml(nextItem.title) + '</p>' +
+              (nextItem.sub ? '<p class="next-sub">' + escapeHtml(nextItem.sub) + '</p>' : '');
+          }
+        } else {
+          var firstItem = items[0];
+          var firstFile = resolvePublishedFile(chainId, firstItem);
+          el.classList.add('is-finale');
+          if (firstFile) {
+            var firstHref = BASE + 'reports/' + encodeURIComponent(firstFile);
+            el.classList.add('is-live');
+            el.innerHTML =
+              '<a class="ed-next-issue-link" href="' + firstHref + '">' +
+                '<p class="next-label">系列完結・共 ' + total + ' 篇 · 回到第 1 篇</p>' +
+                '<p class="next-title">' + escapeHtml(firstItem.title) + '<span class="next-arrow" aria-hidden="true"> →</span></p>' +
+                (firstItem.sub ? '<p class="next-sub">' + escapeHtml(firstItem.sub) + '</p>' : '') +
+              '</a>';
+          } else {
+            var seriesHref = BASE + 'index.html' + (chain.seriesId ? '?series=' + encodeURIComponent(chain.seriesId) : '');
+            el.classList.add('is-live');
+            el.innerHTML =
+              '<a class="ed-next-issue-link" href="' + seriesHref + '">' +
+                '<p class="next-label">系列完結・共 ' + total + ' 篇</p>' +
+                '<p class="next-title">回到「' + escapeHtml(chain.label || '專題') + '」專題總覽<span class="next-arrow" aria-hidden="true"> →</span></p>' +
+                '<p class="next-sub">查看同專題已發布文章</p>' +
+              '</a>';
+          }
+        }
+      }
+    });
   }
 
   function enhanceArticleReading() {
@@ -514,14 +634,7 @@
       }
     }
 
-    if (window.KLIO_REPORTS) {
-      mountCoverAndRelated();
-    } else {
-      var s = document.createElement('script');
-      s.src = BASE + 'assets/js/klio-reports-data.js?v=20261126c';
-      s.onload = mountCoverAndRelated;
-      document.head.appendChild(s);
-    }
+    loadReportsData(mountCoverAndRelated);
   }
 
   if (document.readyState === 'loading') {
