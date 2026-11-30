@@ -30,31 +30,31 @@ window.KLIO_REPORTS_SERIES = [
 
 window.KLIO_SERIES_CHAINS = {
   "phone-history": {
-    "label": "十七支手機的二十年",
+    "label": "十七支手機，二十年手感",
     "seriesId": "tech-garage",
     "items": [
       {
         "part": 1,
         "slug": "phone_history_part1",
-        "title": "在黑色玻璃之前：彩殼、雙軸與 CCD 的功能機時代（2001–2009）",
+        "title": "在黑色玻璃之前：還能換殼與轉螢幕的年代",
         "sub": "Nokia 8310 · SHARP WX-T923 · SHARP WX-T930"
       },
       {
         "part": 2,
         "slug": "phone_history_part2",
-        "title": "觸控過渡與螢幕／防水摸索期（2008–2014）",
+        "title": "拿掉實體鍵盤之後：從觸控筆到防水黑曜石",
         "sub": "Nokia 5800 · Sony Xperia Arc · SHARP SH930W · Sony Xperia Z1"
       },
       {
         "part": 3,
         "slug": "phone_history_part3",
-        "title": "生態鎖定與極端硬體分化（2014–2023）",
+        "title": "直板手機最狂的十年：從蘋果神話到電競行李箱",
         "sub": "iPhone 6 · OPPO R11s Plus · 小米 MIX 2 · ROG Phone · iPhone 12 · Reno 4 · realme 11 Pro+"
       },
       {
         "part": 4,
         "slug": "phone_history_part4",
-        "title": "摺疊復興與回歸初心（2024–2025）",
+        "title": "直板走完之後：小摺疊、大眼蔡司與回到夏普",
         "sub": "Motorola Razr 50 Ultra · vivo X300 · SHARP AQUOS R10"
       }
     ]
