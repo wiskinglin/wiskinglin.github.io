@@ -180,6 +180,337 @@
     });
 
     enhanceArticleReading();
+    enhanceEditorialSeriesNext();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function loadReportsData(callback) {
+    if (window.KLIO_REPORTS) {
+      callback();
+      return;
+    }
+    var existing = document.querySelector('script[data-klio-reports-data]');
+    if (existing) {
+      existing.addEventListener('load', callback);
+      return;
+    }
+    var s = document.createElement('script');
+    s.setAttribute('data-klio-reports-data', '1');
+    s.src = BASE + 'assets/js/klio-reports-data.js?v=20261130a';
+    s.onload = callback;
+    document.head.appendChild(s);
+  }
+
+  function injectEditorialNavStyles() {
+    if (document.getElementById('klio-ed-nav-style')) return;
+    var style = document.createElement('style');
+    style.id = 'klio-ed-nav-style';
+    style.textContent = [
+      '.ed-series-bar {',
+      '  position: sticky;',
+      '  top: var(--klio-header-height, 64px);',
+      '  z-index: 38;',
+      '  background: color-mix(in srgb, var(--ed-bg, #09090c) 88%, transparent);',
+      '  backdrop-filter: blur(12px);',
+      '  -webkit-backdrop-filter: blur(12px);',
+      '  border-bottom: 1px solid var(--ed-rule, rgba(244,241,234,0.12));',
+      '}',
+      '.ed-series-bar-inner {',
+      '  max-width: var(--ed-wrap, 1380px);',
+      '  margin: 0 auto;',
+      '  padding: 9px var(--ed-pad, 24px);',
+      '  display: flex;',
+      '  flex-wrap: wrap;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 12px;',
+      '  font-size: 0.82rem;',
+      '}',
+      '.ed-breadcrumb {',
+      '  display: flex;',
+      '  align-items: center;',
+      '  gap: 7px;',
+      '  flex-wrap: wrap;',
+      '  color: var(--ed-ink-muted, #8b857c);',
+      '}',
+      '.ed-breadcrumb a {',
+      '  color: var(--ed-ink-2, #c2bcb2);',
+      '  text-decoration: none;',
+      '  transition: color 0.15s ease;',
+      '}',
+      '.ed-breadcrumb a:hover { color: var(--ed-accent, #d4af37); }',
+      '.ed-breadcrumb-sep { opacity: 0.45; }',
+      '.ed-breadcrumb-current { color: var(--ed-ink, #f4f1ea); font-weight: 600; }',
+      '.ed-quick-links { display: flex; align-items: center; gap: 14px; font-size: 0.8rem; }',
+      '.ed-quick-links a { color: var(--ed-ink-2, #c2bcb2); text-decoration: none; transition: color 0.15s ease; }',
+      '.ed-quick-links a:hover { color: var(--ed-accent, #d4af37); }',
+      '.ed-prev-inline {',
+      '  display: inline-flex; align-items: center; gap: 6px; margin-top: 14px;',
+      '  font-size: 0.84rem; color: var(--ed-ink-muted, #8b857c); text-decoration: none;',
+      '  transition: color 0.15s ease; width: fit-content;',
+      '}',
+      '.ed-prev-inline:hover { color: var(--ed-accent, #d4af37); }',
+      '.ed-related-strip {',
+      '  padding: 20px 22px; margin-top: 28px; margin-bottom: 56px; border-radius: 10px;',
+      '  border: 1px solid var(--ed-rule, rgba(244,241,234,0.12));',
+      '  background: var(--ed-bg-soft, #111116);',
+      '}',
+      '.ed-related-strip-head {',
+      '  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px;',
+      '}',
+      '.ed-related-strip-title { font-family: var(--ed-mono, monospace); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ed-accent, #d4af37); margin: 0; }',
+      '.ed-related-strip-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }',
+      '@media (max-width: 820px) { .ed-related-strip-links { grid-template-columns: 1fr; } }',
+      '.ed-related-old-card {',
+      '  display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 8px;',
+      '  border: 1px solid var(--ed-rule, rgba(244,241,234,0.12)); text-decoration: none; color: var(--ed-ink, #f4f1ea);',
+      '  transition: border-color 0.15s ease;',
+      '}',
+      '.ed-related-old-card:hover { border-color: var(--ed-accent, #d4af37); }',
+      '.ed-related-old-meta { font-family: var(--ed-mono, monospace); font-size: 0.7rem; color: var(--ed-ink-muted, #8b857c); }',
+      '.ed-related-old-title { font-size: 0.86rem; font-weight: 600; line-height: 1.4; }'
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
+  function enhanceEditorialSeriesNext() {
+    var slots = document.querySelectorAll('[data-klio-chain]');
+    var mainEl = document.querySelector('main.ed-main');
+    if ((!slots || !slots.length) && !mainEl) return;
+
+    loadReportsData(function () {
+      var chains = window.KLIO_SERIES_CHAINS || {};
+      var reports = window.KLIO_REPORTS || [];
+      var seriesList = window.KLIO_REPORTS_SERIES || [];
+      var currentPathName = window.location.pathname.split('/').pop() || '';
+
+      function resolvePublishedHref(chainId, item) {
+        if (item.file) return BASE + 'reports/' + encodeURIComponent(item.file);
+        for (var i = 0; i < reports.length; i++) {
+          var r = reports[i];
+          var hit = (r.chain === chainId && r.chainPart === item.part) ||
+                    (item.slug && r.file && r.file.indexOf(item.slug) !== -1);
+          if (hit) {
+            if (r.href) return BASE + r.href.replace(/^\.\//, '');
+            return BASE + 'reports/' + encodeURIComponent(r.file);
+          }
+        }
+        return null;
+      }
+
+      // Resolve page-level chain & part for top breadcrumb, prev link, and related strip
+      var pageChainId = null;
+      var pageChain = null;
+      var pageIndex = -1;
+
+      if (slots && slots.length) {
+        var firstSlot = slots[0];
+        var cid = firstSlot.getAttribute('data-klio-chain');
+        if (cid && chains[cid]) {
+          pageChainId = cid;
+          pageChain = chains[cid];
+          var pAttr = parseInt(firstSlot.getAttribute('data-part'), 10);
+          for (var pi = 0; pi < pageChain.items.length; pi++) {
+            if (!isNaN(pAttr) && pageChain.items[pi].part === pAttr) {
+              pageIndex = pi;
+              break;
+            }
+          }
+        }
+      }
+
+      if (pageIndex === -1 && currentPathName) {
+        var chainKeys = Object.keys(chains);
+        for (var ck = 0; ck < chainKeys.length && pageIndex === -1; ck++) {
+          var candidate = chains[chainKeys[ck]];
+          if (!candidate || !Array.isArray(candidate.items)) continue;
+          for (var ci = 0; ci < candidate.items.length; ci++) {
+            var it = candidate.items[ci];
+            if ((it.file && currentPathName === it.file) ||
+                (it.slug && currentPathName.indexOf(it.slug) !== -1)) {
+              pageChainId = chainKeys[ck];
+              pageChain = candidate;
+              pageIndex = ci;
+              break;
+            }
+          }
+        }
+      }
+
+      // 1. Mount top sticky breadcrumb + quick prev/next bar on editorial pages
+      if (mainEl && pageChain && pageIndex !== -1 && !document.querySelector('.ed-series-bar')) {
+        injectEditorialNavStyles();
+        var pItems = pageChain.items;
+        var curItem = pItems[pageIndex];
+        var prevItem = pageIndex > 0 ? pItems[pageIndex - 1] : null;
+        var nextItemTop = pageIndex + 1 < pItems.length ? pItems[pageIndex + 1] : null;
+        var prevHrefTop = prevItem ? resolvePublishedHref(pageChainId, prevItem) : null;
+        var nextHrefTop = nextItemTop ? resolvePublishedHref(pageChainId, nextItemTop) : null;
+
+        var seriesObj = seriesList.find(function (s) { return s.id === pageChain.seriesId; });
+        var seriesLabel = (seriesObj && seriesObj.label) || '觀察筆記';
+        var homeHref = BASE + 'index.html';
+        var seriesHrefTop = homeHref + (pageChain.seriesId ? '?series=' + encodeURIComponent(pageChain.seriesId) : '');
+
+        var quickHtml = '';
+        if (prevHrefTop) {
+          quickHtml += '<a href="' + prevHrefTop + '">← 上一篇</a>';
+        }
+        if (nextHrefTop) {
+          quickHtml += '<a href="' + nextHrefTop + '">下一篇 →</a>';
+        }
+
+        var bar = document.createElement('nav');
+        bar.className = 'ed-series-bar';
+        bar.setAttribute('aria-label', '文章路徑導覽');
+        bar.innerHTML =
+          '<div class="ed-series-bar-inner">' +
+            '<div class="ed-breadcrumb">' +
+              '<a href="' + homeHref + '">← 回首頁</a>' +
+              '<span class="ed-breadcrumb-sep">/</span>' +
+              '<a href="' + seriesHrefTop + '">' + escapeHtml(seriesLabel) + '</a>' +
+              '<span class="ed-breadcrumb-sep">/</span>' +
+              '<span class="ed-breadcrumb-current">' + escapeHtml(pageChain.label || '') + '（第 ' + curItem.part + '/' + pItems.length + ' 篇）</span>' +
+            '</div>' +
+            (quickHtml ? '<div class="ed-quick-links">' + quickHtml + '</div>' : '') +
+          '</div>';
+        mainEl.parentNode.insertBefore(bar, mainEl);
+      }
+
+      // 2. Upgrade .ed-next-issue slots in place
+      for (var sIdx = 0; sIdx < slots.length; sIdx++) {
+        var el = slots[sIdx];
+        var chainId = el.getAttribute('data-klio-chain');
+        var chain = chains[chainId];
+        if (!chain || !Array.isArray(chain.items) || !chain.items.length) continue;
+
+        var items = chain.items;
+        var total = items.length;
+        var partAttr = parseInt(el.getAttribute('data-part'), 10);
+        var currentIndex = -1;
+
+        for (var i = 0; i < items.length; i++) {
+          if (!isNaN(partAttr) && items[i].part === partAttr) {
+            currentIndex = i;
+            break;
+          }
+          if (isNaN(partAttr) && currentPathName) {
+            if ((items[i].file && currentPathName === items[i].file) ||
+                (items[i].slug && currentPathName.indexOf(items[i].slug) !== -1)) {
+              currentIndex = i;
+              break;
+            }
+          }
+        }
+        if (currentIndex === -1) continue;
+
+        el.classList.remove('is-live', 'is-upcoming', 'is-finale');
+
+        if (currentIndex + 1 < total) {
+          var nextItem = items[currentIndex + 1];
+          var nextHref = resolvePublishedHref(chainId, nextItem);
+          if (nextHref) {
+            el.classList.add('is-live');
+            el.innerHTML =
+              '<a class="ed-next-issue-link" href="' + nextHref + '">' +
+                '<p class="next-label">下一篇・第 ' + nextItem.part + ' 篇／共 ' + total + ' 篇 <span class="next-badge">前往閱讀</span></p>' +
+                '<p class="next-title">' + escapeHtml(nextItem.title) + '<span class="next-arrow" aria-hidden="true"> →</span></p>' +
+                (nextItem.sub ? '<p class="next-sub">' + escapeHtml(nextItem.sub) + '</p>' : '') +
+              '</a>';
+          } else {
+            el.classList.add('is-upcoming');
+            el.innerHTML =
+              '<p class="next-label">即將推出・第 ' + nextItem.part + ' 篇／共 ' + total + ' 篇</p>' +
+              '<p class="next-title">' + escapeHtml(nextItem.title) + '</p>' +
+              (nextItem.sub ? '<p class="next-sub">' + escapeHtml(nextItem.sub) + '</p>' : '');
+          }
+        } else {
+          var firstItem = items[0];
+          var firstHref = resolvePublishedHref(chainId, firstItem);
+          el.classList.add('is-finale');
+          if (firstHref) {
+            el.classList.add('is-live');
+            el.innerHTML =
+              '<a class="ed-next-issue-link" href="' + firstHref + '">' +
+                '<p class="next-label">系列完結・共 ' + total + ' 篇 · 回到第 1 篇</p>' +
+                '<p class="next-title">' + escapeHtml(firstItem.title) + '<span class="next-arrow" aria-hidden="true"> →</span></p>' +
+                (firstItem.sub ? '<p class="next-sub">' + escapeHtml(firstItem.sub) + '</p>' : '') +
+              '</a>';
+          } else {
+            var seriesHref = BASE + 'index.html' + (chain.seriesId ? '?series=' + encodeURIComponent(chain.seriesId) : '');
+            el.classList.add('is-live');
+            el.innerHTML =
+              '<a class="ed-next-issue-link" href="' + seriesHref + '">' +
+                '<p class="next-label">系列完結・共 ' + total + ' 篇</p>' +
+                '<p class="next-title">回到「' + escapeHtml(chain.label || '專題') + '」專題總覽<span class="next-arrow" aria-hidden="true"> →</span></p>' +
+                '<p class="next-sub">查看同專題已發布文章</p>' +
+              '</a>';
+          }
+        }
+      }
+
+      // 3. Add subtle previous-part link & related old notes strip in closing footer
+      if (mainEl && pageChain && pageIndex !== -1) {
+        var closingFooter = mainEl.querySelector('footer.ed-wrap');
+        if (closingFooter) {
+          var prevItemFoot = pageIndex > 0 ? pageChain.items[pageIndex - 1] : null;
+          var prevHrefFoot = prevItemFoot ? resolvePublishedHref(pageChainId, prevItemFoot) : null;
+          if (prevHrefFoot && !closingFooter.querySelector('.ed-prev-inline')) {
+            var anchorBox = closingFooter.querySelector('.ed-next-issue, .p4-teaser-card');
+            if (anchorBox) {
+              var prevInline = document.createElement('a');
+              prevInline.className = 'ed-prev-inline';
+              prevInline.href = prevHrefFoot;
+              prevInline.textContent = '← 回上一篇：' + prevItemFoot.title;
+              anchorBox.appendChild(prevInline);
+            }
+          }
+
+          if (!closingFooter.querySelector('.ed-related-strip')) {
+            var chainSlugs = pageChain.items.map(function (it) { return it.slug; }).filter(Boolean);
+            var relatedReports = reports.filter(function (r) {
+              if (!r || !r.file || r.series !== pageChain.seriesId) return false;
+              for (var s = 0; s < chainSlugs.length; s++) {
+                if (r.file.indexOf(chainSlugs[s]) !== -1) return false;
+              }
+              return true;
+            }).slice(0, 3);
+
+            if (relatedReports.length) {
+              injectEditorialNavStyles();
+              var seriesObjFoot = seriesList.find(function (s) { return s.id === pageChain.seriesId; });
+              var seriesLabelFoot = (seriesObjFoot && seriesObjFoot.label) || '專題';
+              var seriesHrefFoot = BASE + 'index.html' + (pageChain.seriesId ? '?series=' + encodeURIComponent(pageChain.seriesId) : '');
+              var relatedHtml = relatedReports.map(function (item) {
+                return (
+                  '<a class="ed-related-old-card" href="' + BASE + 'reports/' + encodeURIComponent(item.file) + '">' +
+                    '<span class="ed-related-old-meta">' + escapeHtml((item.categoryLabel || '') + (item.date ? ' · ' + item.date : '')) + '</span>' +
+                    '<span class="ed-related-old-title">' + escapeHtml(item.title) + '</span>' +
+                  '</a>'
+                );
+              }).join('');
+
+              var strip = document.createElement('div');
+              strip.className = 'ed-related-strip';
+              strip.innerHTML =
+                '<div class="ed-related-strip-head">' +
+                  '<h3 class="ed-related-strip-title">延伸閱讀 · FURTHER READING</h3>' +
+                  '<a href="' + seriesHrefFoot + '" style="font-size:0.8rem;color:var(--ed-ink-muted);text-decoration:none;">看更多「' + escapeHtml(seriesLabelFoot) + '」→</a>' +
+                '</div>' +
+                '<div class="ed-related-strip-links">' + relatedHtml + '</div>';
+              closingFooter.appendChild(strip);
+            }
+          }
+        }
+      }
+    });
   }
 
   function enhanceArticleReading() {
@@ -308,55 +639,213 @@
       updateProgressAndSpy();
     }
 
-    // 4. Load report cover & related articles from klio-reports-data.js
+    // 4. Load report cover, series path & related articles from klio-reports-data.js
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     function mountCoverAndRelated() {
       var reports = window.KLIO_REPORTS;
       if (!reports || !reports.length) return;
+      var seriesList = window.KLIO_REPORTS_SERIES || [];
       var fname = window.location.pathname.split('/').pop();
       var current = reports.find(function (r) { return r.file === fname; });
       if (!current) return;
 
+      var seriesMeta = current.series
+        ? seriesList.find(function (s) { return s.id === current.series; })
+        : null;
+
+      var seriesPosts = seriesMeta
+        ? reports
+            .filter(function (r) { return r.series === seriesMeta.id; })
+            .slice()
+            .sort(function (a, b) {
+              return a.date.localeCompare(b.date) || a.file.localeCompare(b.file);
+            })
+        : [];
+      var currentSeriesIndex = seriesPosts.findIndex(function (r) { return r.file === current.file; });
+
+      // 4a. Series pill in article header
+      if (seriesMeta && headerMeta && !headerMeta.querySelector('.klio-series-pill')) {
+        var seriesPill = document.createElement('a');
+        seriesPill.className = 'klio-series-pill';
+        seriesPill.href = BASE + 'index.html?series=' + encodeURIComponent(seriesMeta.id);
+        seriesPill.textContent =
+          '專題 · ' + seriesMeta.label +
+          (currentSeriesIndex !== -1 ? ' (' + (currentSeriesIndex + 1) + '/' + seriesPosts.length + ')' : '');
+        headerMeta.appendChild(seriesPill);
+      }
+
+      // 4b. Cover image
       if (current.cover && !mainEl.querySelector('.klio-article-cover')) {
         var cov = document.createElement('div');
         cov.className = 'klio-article-cover';
-        cov.innerHTML = '<img src="' + current.cover.replace('./', BASE) + '" alt="' + current.title.replace(/"/g, '&quot;') + '">';
+        cov.innerHTML = '<img src="' + current.cover.replace('./', BASE) + '" alt="' + escapeHtml(current.title) + '">';
         mainEl.insertBefore(cov, prose);
       }
 
-      var related = reports.filter(function (r) {
-        return r.category === current.category && r.file !== current.file;
-      }).slice(0, 4);
+      // 4c. Prioritize related items: manual relatedFiles -> same series -> same category
+      var seen = {};
+      seen[current.file] = true;
+      var prioritized = [];
+      var hasCuratedMatch = false;
 
-      if (related.length > 0 && !sidebarEl.querySelector('.klio-related-card')) {
+      if (Array.isArray(current.relatedFiles)) {
+        current.relatedFiles.forEach(function (rf) {
+          if (seen[rf]) return;
+          var match = reports.find(function (r) { return r.file === rf; });
+          if (match) {
+            seen[rf] = true;
+            prioritized.push(match);
+            hasCuratedMatch = true;
+          }
+        });
+      }
+
+      if (seriesPosts.length > 1) {
+        // Put next-in-series first, then other series posts
+        var orderedSeries = [];
+        if (currentSeriesIndex !== -1 && currentSeriesIndex + 1 < seriesPosts.length) {
+          orderedSeries.push(seriesPosts[currentSeriesIndex + 1]);
+        }
+        seriesPosts.forEach(function (r) {
+          if (!seen[r.file] && orderedSeries.indexOf(r) === -1) {
+            orderedSeries.push(r);
+          }
+        });
+        orderedSeries.forEach(function (r) {
+          if (!seen[r.file]) {
+            seen[r.file] = true;
+            prioritized.push(r);
+            hasCuratedMatch = true;
+          }
+        });
+      }
+
+      var curatedItems = prioritized.slice();
+
+      reports.forEach(function (r) {
+        if (prioritized.length >= 4) return;
+        if (!seen[r.file] && r.category === current.category) {
+          seen[r.file] = true;
+          prioritized.push(r);
+        }
+      });
+
+      var sidebarRelated = prioritized.slice(0, 4);
+
+      if (sidebarRelated.length > 0 && !sidebarEl.querySelector('.klio-related-card')) {
         var relCard = document.createElement('div');
         relCard.className = 'klio-side-card klio-related-card';
         relCard.innerHTML =
-          '<div class="klio-toc-title">Related / 同領域精選</div>' +
+          '<div class="klio-toc-title">' + (hasCuratedMatch ? '專題延伸閱讀' : '同領域精選') + '</div>' +
           '<div class="klio-related-list">' +
-          related.map(function (r) {
+          sidebarRelated.map(function (r) {
             var thumbSrc = (r.cover || '').replace('./', BASE);
             return (
               '<a class="klio-related-item" href="./' + encodeURIComponent(r.file) + '">' +
               '<div class="klio-related-thumb">' +
               (thumbSrc ? '<img src="' + thumbSrc + '" alt="" loading="lazy">' : '') +
               '</div>' +
-              '<span class="klio-related-title">' + r.title.replace(/</g, '&lt;') + '</span>' +
+              '<span class="klio-related-title">' + escapeHtml(r.title) + '</span>' +
               '</a>'
             );
           }).join('') +
           '</div>';
         sidebarEl.appendChild(relCard);
       }
+
+      // 4d. End-of-article reading path & related reads (before .klio-article-nav)
+      if (!mainEl.querySelector('.klio-series-endcap')) {
+        var endcap = document.createElement('section');
+        endcap.className = 'klio-series-endcap';
+        endcap.setAttribute('aria-label', '專題脈絡與延伸閱讀');
+
+        var endcapHtml = '';
+        if (seriesMeta && seriesPosts.length > 1) {
+          var stepsHtml = seriesPosts.map(function (r, idx) {
+            var isCur = r.file === current.file;
+            var isNext = currentSeriesIndex !== -1 && idx === currentSeriesIndex + 1;
+            var numLabel = String(idx + 1).padStart(2, '0');
+            var statusText = isCur ? '目前閱讀' : (isNext ? '下一篇 · ' + r.date : r.date);
+            if (isCur) {
+              return (
+                '<li class="klio-series-step is-current">' +
+                  '<span class="klio-series-step-num">' + numLabel + '</span>' +
+                  '<span class="klio-series-step-title">' + escapeHtml(r.title) + '</span>' +
+                  '<span class="klio-series-step-meta">' + escapeHtml(statusText) + '</span>' +
+                '</li>'
+              );
+            }
+            return (
+              '<li>' +
+                '<a class="klio-series-step" href="./' + encodeURIComponent(r.file) + '">' +
+                  '<span class="klio-series-step-num">' + numLabel + '</span>' +
+                  '<span class="klio-series-step-title">' + escapeHtml(r.title) + '</span>' +
+                  '<span class="klio-series-step-meta">' + escapeHtml(statusText) + '</span>' +
+                '</a>' +
+              '</li>'
+            );
+          }).join('');
+
+          endcapHtml +=
+            '<div class="klio-series-endcap-head">' +
+              '<div>' +
+                '<div class="klio-series-endcap-kicker">專題閱讀路徑</div>' +
+                '<h2 class="klio-series-endcap-title">' + escapeHtml(seriesMeta.label) + '</h2>' +
+                '<p class="klio-series-endcap-desc">' + escapeHtml(seriesMeta.description) + '</p>' +
+              '</div>' +
+              '<a class="klio-series-pill" href="' + BASE + 'index.html?series=' + encodeURIComponent(seriesMeta.id) + '">查看全部 ' + seriesPosts.length + ' 篇</a>' +
+            '</div>' +
+            '<ol class="klio-series-path">' + stepsHtml + '</ol>';
+        }
+
+        // Extra curated or category next reads (when no series path, or when manual relatedFiles exist)
+        var extraReads = (seriesMeta && seriesPosts.length > 1)
+          ? curatedItems.filter(function (r) { return r.series !== seriesMeta.id; }).slice(0, 2)
+          : prioritized.slice(0, 2);
+
+        if (extraReads.length > 0) {
+          if (!endcapHtml) {
+            endcapHtml +=
+              '<div class="klio-series-endcap-head">' +
+                '<div>' +
+                  '<div class="klio-series-endcap-kicker">延伸閱讀</div>' +
+                  '<h2 class="klio-series-endcap-title">順著脈絡繼續讀</h2>' +
+                '</div>' +
+              '</div>';
+          }
+          endcapHtml +=
+            '<div class="klio-end-related-grid">' +
+            extraReads.map(function (r) {
+              return (
+                '<a class="klio-end-related-card" href="./' + encodeURIComponent(r.file) + '">' +
+                  '<span class="klio-end-related-meta">' + escapeHtml(r.categoryLabel) + ' · ' + escapeHtml(r.date) + '</span>' +
+                  '<span class="klio-end-related-title">' + escapeHtml(r.title) + '</span>' +
+                '</a>'
+              );
+            }).join('') +
+            '</div>';
+        }
+
+        if (endcapHtml) {
+          endcap.innerHTML = endcapHtml;
+          var navNode = mainEl.querySelector('.klio-article-nav');
+          if (navNode) {
+            mainEl.insertBefore(endcap, navNode);
+          } else {
+            mainEl.appendChild(endcap);
+          }
+        }
+      }
     }
 
-    if (window.KLIO_REPORTS) {
-      mountCoverAndRelated();
-    } else {
-      var s = document.createElement('script');
-      s.src = BASE + 'assets/js/klio-reports-data.js';
-      s.onload = mountCoverAndRelated;
-      document.head.appendChild(s);
-    }
+    loadReportsData(mountCoverAndRelated);
   }
 
   if (document.readyState === 'loading') {
