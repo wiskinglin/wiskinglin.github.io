@@ -10,7 +10,7 @@
 
 | 順序 | 預計發布日 | 檔案 | 專題（series） | 分類 | 狀態 |
 | :---: | :---: | :--- | :--- | :--- | :---: |
-| 0 | 首篇同步 | [index.html](./index.html) ＋ [klio-featured-topic.js](./klio-featured-topic.js) | 首頁改版（主打專題＋期號方章卡片） | 站台架構 | Ready |
+| 0 | 首篇同步 | [index.html](../index.html) ＋ [klio-featured-topic.js](../assets/js/klio-featured-topic.js) | 首頁改版（主打專題＋期號方章卡片） | 站台架構 | Ready |
 | 1 | 待定 | [phone_history_part1.html](./phone_history_part1.html) | `tech-garage` | 科技與 AI (`tech`) | Ready |
 | 2 | 待定 | [phone_history_part2.html](./phone_history_part2.html) | `tech-garage` | 科技與 AI (`tech`) | Ready |
 | 3 | 待定 | [phone_history_part3.html](./phone_history_part3.html) | `tech-garage` | 科技與 AI (`tech`) | Ready |
@@ -24,8 +24,8 @@
 
 1. **切換／同步 `main`**：確保 `main` 為最新狀態。
 2. **（首篇發布時一次性帶入）新版首頁與共用資源**：
-   - `queue/index.html` → 覆蓋 `main` 根目錄的 `index.html`（已為正式 `./` 路徑，**無需修改內容**；採用「文案 C 藏家敘事 × 標籤 2 期號方章」設計，會自動依 `KLIO_REPORTS` 判斷各篇是否已上線）。
-   - `queue/klio-featured-topic.js` → 放到 `main` 的 `assets/js/klio-featured-topic.js`。
+   - `index.html`（已為正式 `./` 路徑，**無需修改內容**；採用「文案 C 藏家敘事 × 標籤 2 期號方章」設計，會自動依 `KLIO_REPORTS` 判斷各篇是否已上線）。
+   - `assets/js/klio-featured-topic.js`（首頁主打專題設定檔）。
    - `assets/css/klio-design.css`（新版首頁與專題策展共用樣式）。
    - `assets/css/klio-phone-editorial.css`（系列共用樣式）。
    - `assets/js/klio-shell.js` 與 `assets/js/klio-reports-data.js` 中的 `KLIO_SERIES_CHAINS`（系列自動關聯、文章頂部麵包屑切換與文末延伸閱讀邏輯）。
@@ -44,7 +44,7 @@
 - **Release Bundle（合併回 `main` 時需帶入）**：
   - `queue/phone_history_part1.html` → `reports/YYYYMMDD_phone_history_part1.html`
   - `assets/images/phone-history/part1/`（`.webp` 機身與細節圖）
-  - 首篇同步帶入：`queue/index.html` → `index.html`、`queue/klio-featured-topic.js` → `assets/js/klio-featured-topic.js`、`assets/css/klio-design.css`、`assets/css/klio-phone-editorial.css`、`assets/js/klio-shell.js`、`KLIO_SERIES_CHAINS`
+  - 首篇同步帶入：`index.html`、`assets/js/klio-featured-topic.js`、`assets/css/klio-design.css`、`assets/css/klio-phone-editorial.css`、`assets/js/klio-shell.js`、`KLIO_SERIES_CHAINS`
 - **`assets/js/klio-reports-data.js` 預填資料**：
 ```json
   {
