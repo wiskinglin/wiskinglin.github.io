@@ -42,7 +42,7 @@ window.KLIO_FEATURED_TOPIC = {
       part: 3,
       slug: 'phone_history_part3',
       era: '2014–2023',
-      shortTitle: '直板手機最狂的十年：從蘋果神話到電競行李箱',
+      shortTitle: '從蘋果神話到電競行李箱',
       teaser: 'iPhone 6 · MIX 2 · ROG Phone 初代目 · iPhone 12 · realme 11 Pro+',
       statusText: '待發布'
     },
@@ -50,7 +50,7 @@ window.KLIO_FEATURED_TOPIC = {
       part: 4,
       slug: 'phone_history_part4',
       era: '2024–2025',
-      shortTitle: '直板走完之後：小摺疊、大眼蔡司與回到夏普',
+      shortTitle: '小摺疊、大眼蔡司與回到夏普',
       teaser: 'Motorola Razr 50 Ultra · vivo X300 · AQUOS R10',
       statusText: '待發布'
     }

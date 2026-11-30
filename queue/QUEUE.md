@@ -26,8 +26,9 @@
 2. **（首篇發布時一次性帶入）新版首頁與共用資源**：
    - `queue/index.html` → 覆蓋 `main` 根目錄的 `index.html`（已為正式 `./` 路徑，**無需修改內容**；採用「文案 C 藏家敘事 × 標籤 2 期號方章」設計，會自動依 `KLIO_REPORTS` 判斷各篇是否已上線）。
    - `queue/klio-featured-topic.js` → 放到 `main` 的 `assets/js/klio-featured-topic.js`。
+   - `assets/css/klio-design.css`（新版首頁與專題策展共用樣式）。
    - `assets/css/klio-phone-editorial.css`（系列共用樣式）。
-   - `assets/js/klio-shell.js` 與 `assets/js/klio-reports-data.js` 中的 `KLIO_SERIES_CHAINS`（系列自動關聯邏輯）。
+   - `assets/js/klio-shell.js` 與 `assets/js/klio-reports-data.js` 中的 `KLIO_SERIES_CHAINS`（系列自動關聯、文章頂部麵包屑切換與文末延伸閱讀邏輯）。
 3. **單篇取檔進 `main`**：從工作分支取出該篇「發布檔案清單（Release Bundle）」中的所有檔案：
    - 將 `queue/phone_history_partN.html` 放到 `main` 的 `reports/YYYYMMDD_phone_history_partN.html`（路徑皆為 `../assets/...`，已移除 `noindex`，**無需修改內容**）。
    - 一併帶入該篇對應的圖檔資料夾 `assets/images/phone-history/partN/`。
@@ -43,7 +44,7 @@
 - **Release Bundle（合併回 `main` 時需帶入）**：
   - `queue/phone_history_part1.html` → `reports/YYYYMMDD_phone_history_part1.html`
   - `assets/images/phone-history/part1/`（`.webp` 機身與細節圖）
-  - 首篇同步帶入：`queue/index.html` → `index.html`、`queue/klio-featured-topic.js` → `assets/js/klio-featured-topic.js`、`assets/css/klio-phone-editorial.css`、`assets/js/klio-shell.js`、`KLIO_SERIES_CHAINS`
+  - 首篇同步帶入：`queue/index.html` → `index.html`、`queue/klio-featured-topic.js` → `assets/js/klio-featured-topic.js`、`assets/css/klio-design.css`、`assets/css/klio-phone-editorial.css`、`assets/js/klio-shell.js`、`KLIO_SERIES_CHAINS`
 - **`assets/js/klio-reports-data.js` 預填資料**：
 ```json
   {
@@ -99,7 +100,7 @@
   {
     "file": "YYYYMMDD_phone_history_part3.html",
     "date": "YYYY-MM-DD",
-    "title": "直板手機最狂的十年：從蘋果神話到電競行李箱",
+    "title": "從蘋果神話到電競行李箱",
     "summary": "十年間換過七支直板機，親眼看主流陣營定型、也摸過廠商最不計成本的硬體實驗。",
     "category": "tech",
     "categoryLabel": "科技與 AI",
@@ -124,7 +125,7 @@
   {
     "file": "YYYYMMDD_phone_history_part4.html",
     "date": "YYYY-MM-DD",
-    "title": "直板走完之後：小摺疊、大眼蔡司與回到夏普",
+    "title": "小摺疊、大眼蔡司與回到夏普",
     "summary": "走過一輪直板極限後，最後停在滿版小摺疊的機構樂趣、蔡司與徠卡之爭，與方正夏普。",
     "category": "tech",
     "categoryLabel": "科技與 AI",

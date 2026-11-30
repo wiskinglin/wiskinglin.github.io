@@ -48,13 +48,13 @@ window.KLIO_SERIES_CHAINS = {
       {
         "part": 3,
         "slug": "phone_history_part3",
-        "title": "直板手機最狂的十年：從蘋果神話到電競行李箱",
+        "title": "從蘋果神話到電競行李箱",
         "sub": "iPhone 6 · OPPO R11s Plus · 小米 MIX 2 · ROG Phone · iPhone 12 · Reno 4 · realme 11 Pro+"
       },
       {
         "part": 4,
         "slug": "phone_history_part4",
-        "title": "直板走完之後：小摺疊、大眼蔡司與回到夏普",
+        "title": "小摺疊、大眼蔡司與回到夏普",
         "sub": "Motorola Razr 50 Ultra · vivo X300 · SHARP AQUOS R10"
       }
     ]

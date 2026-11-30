@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/klio-design.css?v=20261126c">
-  <script src="./assets/js/klio-shell.js?v=20261130a" data-klio-shell data-base="./" data-active="reports"></script>
+  <link rel="stylesheet" href="./assets/css/klio-design.css?v=20261130a">
+  <script src="./assets/js/klio-shell.js?v=20261130b" data-klio-shell data-base="./" data-active="reports"></script>
   <style>
     /* ========================================================================
        1. Embedded Featured Topic Slot (Top of Homepage)
@@ -556,17 +556,22 @@
         }
         featuredSlotEl.style.display = '';
 
+        var livePartNums = liveParts.map(function (p) { return p.part; });
+        var activeStageVisuals = (featuredTopic.stageVisuals || []).filter(function (v) {
+          return livePartNums.indexOf(v.part) !== -1;
+        });
+
         var visualHtml = '';
-        if (featuredTopic.stageVisuals && featuredTopic.stageVisuals.length) {
+        if (activeStageVisuals.length) {
           visualHtml =
             '<div class="klio-stage-visual">' +
               '<div class="klio-stage-hero-frame">' +
-                featuredTopic.stageVisuals.map(function (v, i) {
+                activeStageVisuals.map(function (v, i) {
                   return '<img class="klio-stage-hero-img' + (i === 0 ? ' is-active' : '') + '" data-stage-part="' + v.part + '" src="' + escapeHtml(v.src) + '" alt="' + escapeHtml(v.label) + '">';
                 }).join('') +
               '</div>' +
               '<div class="klio-stage-caption">' +
-                '<strong id="klio-stage-caption-label">' + escapeHtml(featuredTopic.stageVisuals[0].label) + '</strong>' +
+                '<strong id="klio-stage-caption-label">' + escapeHtml(activeStageVisuals[0].label) + '</strong>' +
                 '<span>' + escapeHtml(featuredTopic.timelineLabel || '') + '</span>' +
               '</div>' +
             '</div>';
@@ -651,12 +656,12 @@
             '</aside>' +
           '</div>';
 
-        if (featuredTopic.stageVisuals && featuredTopic.stageVisuals.length > 1) {
+        if (activeStageVisuals.length > 1) {
           var captionEl = document.getElementById('klio-stage-caption-label');
           featuredSlotEl.querySelectorAll('[data-hover-part]').forEach(function (link) {
             link.addEventListener('mouseenter', function () {
               var partNum = parseInt(this.getAttribute('data-hover-part'), 10);
-              var match = featuredTopic.stageVisuals.find(function (v) { return v.part === partNum; });
+              var match = activeStageVisuals.find(function (v) { return v.part === partNum; });
               if (!match) return;
               featuredSlotEl.querySelectorAll('.klio-stage-hero-img').forEach(function (img) {
                 img.classList.toggle('is-active', parseInt(img.getAttribute('data-stage-part'), 10) === partNum);
