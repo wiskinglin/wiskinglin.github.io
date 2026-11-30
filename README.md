@@ -21,7 +21,7 @@ Think Smart, Looks Amazing !
 
 ### 草稿、待發布與選題庫（工作分支 → `main` 單篇發布流）
 本站由 `main` 分支自動部署至 GitHub Pages；平時在工作分支（如 `feat/*`、`dev`）囤稿，維持 **每週 2～3 篇** 的節奏單篇合併回 `main`：
-1. **`drafts/`（工作分支・進行中）**：大綱、素材原圖、撰寫中的草稿（選題庫見 [drafts/IDEAS.md](./drafts/IDEAS.md)；系列草稿範例見 [十七支手機的二十年演進](./drafts/phone-history/PLAN.md)）。
+1. **`drafts/`（工作分支・進行中）**：大綱、素材原圖、撰寫中的草稿（選題庫見 [drafts/IDEAS.md](./drafts/IDEAS.md)；原始素材 `drafts/**/assets/` 由 `.gitignore` 排除，僅留存於本機）。已完稿／已發佈系列的文字草稿與紀錄歸檔至 **`drafts/_archived/`**（範例見 [十七支手機，二十年手感](./drafts/_archived/phone-history/PLAN.md)）。
 2. **`queue/`（工作分支・已完稿待發布）**：已定稿的最終 HTML 與排程／檔案清單 [queue/QUEUE.md](./queue/QUEUE.md)。與 `reports/` 同屬第一層目錄，所有樣式與文章圖片統一引用 `../assets/`，確保單篇帶進 `main` 時零路徑修改。
 3. **`reports/`（`main` 分支・已正式發布）**：對外公開的正式報告 HTML，檔名統一加 `YYYYMMDD_` 日期前綴。
 
