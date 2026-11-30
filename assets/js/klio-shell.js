@@ -291,12 +291,16 @@
       var seriesList = window.KLIO_REPORTS_SERIES || [];
       var currentPathName = window.location.pathname.split('/').pop() || '';
 
-      function resolvePublishedFile(chainId, item) {
-        if (item.file) return item.file;
+      function resolvePublishedHref(chainId, item) {
+        if (item.file) return BASE + 'reports/' + encodeURIComponent(item.file);
         for (var i = 0; i < reports.length; i++) {
           var r = reports[i];
-          if (r.chain === chainId && r.chainPart === item.part) return r.file;
-          if (item.slug && r.file && r.file.indexOf(item.slug) !== -1) return r.file;
+          var hit = (r.chain === chainId && r.chainPart === item.part) ||
+                    (item.slug && r.file && r.file.indexOf(item.slug) !== -1);
+          if (hit) {
+            if (r.href) return BASE + r.href.replace(/^\.\//, '');
+            return BASE + 'reports/' + encodeURIComponent(r.file);
+          }
         }
         return null;
       }
@@ -347,8 +351,8 @@
         var curItem = pItems[pageIndex];
         var prevItem = pageIndex > 0 ? pItems[pageIndex - 1] : null;
         var nextItemTop = pageIndex + 1 < pItems.length ? pItems[pageIndex + 1] : null;
-        var prevFile = prevItem ? resolvePublishedFile(pageChainId, prevItem) : null;
-        var nextFileTop = nextItemTop ? resolvePublishedFile(pageChainId, nextItemTop) : null;
+        var prevHrefTop = prevItem ? resolvePublishedHref(pageChainId, prevItem) : null;
+        var nextHrefTop = nextItemTop ? resolvePublishedHref(pageChainId, nextItemTop) : null;
 
         var seriesObj = seriesList.find(function (s) { return s.id === pageChain.seriesId; });
         var seriesLabel = (seriesObj && seriesObj.label) || '觀察筆記';
@@ -356,11 +360,11 @@
         var seriesHrefTop = homeHref + (pageChain.seriesId ? '?series=' + encodeURIComponent(pageChain.seriesId) : '');
 
         var quickHtml = '';
-        if (prevFile) {
-          quickHtml += '<a href="' + BASE + 'reports/' + encodeURIComponent(prevFile) + '">← 上一篇</a>';
+        if (prevHrefTop) {
+          quickHtml += '<a href="' + prevHrefTop + '">← 上一篇</a>';
         }
-        if (nextFileTop) {
-          quickHtml += '<a href="' + BASE + 'reports/' + encodeURIComponent(nextFileTop) + '">下一篇 →</a>';
+        if (nextHrefTop) {
+          quickHtml += '<a href="' + nextHrefTop + '">下一篇 →</a>';
         }
 
         var bar = document.createElement('nav');
@@ -411,9 +415,8 @@
 
         if (currentIndex + 1 < total) {
           var nextItem = items[currentIndex + 1];
-          var nextFile = resolvePublishedFile(chainId, nextItem);
-          if (nextFile) {
-            var nextHref = BASE + 'reports/' + encodeURIComponent(nextFile);
+          var nextHref = resolvePublishedHref(chainId, nextItem);
+          if (nextHref) {
             el.classList.add('is-live');
             el.innerHTML =
               '<a class="ed-next-issue-link" href="' + nextHref + '">' +
@@ -430,10 +433,9 @@
           }
         } else {
           var firstItem = items[0];
-          var firstFile = resolvePublishedFile(chainId, firstItem);
+          var firstHref = resolvePublishedHref(chainId, firstItem);
           el.classList.add('is-finale');
-          if (firstFile) {
-            var firstHref = BASE + 'reports/' + encodeURIComponent(firstFile);
+          if (firstHref) {
             el.classList.add('is-live');
             el.innerHTML =
               '<a class="ed-next-issue-link" href="' + firstHref + '">' +
@@ -459,13 +461,13 @@
         var closingFooter = mainEl.querySelector('footer.ed-wrap');
         if (closingFooter) {
           var prevItemFoot = pageIndex > 0 ? pageChain.items[pageIndex - 1] : null;
-          var prevFileFoot = prevItemFoot ? resolvePublishedFile(pageChainId, prevItemFoot) : null;
-          if (prevFileFoot && !closingFooter.querySelector('.ed-prev-inline')) {
+          var prevHrefFoot = prevItemFoot ? resolvePublishedHref(pageChainId, prevItemFoot) : null;
+          if (prevHrefFoot && !closingFooter.querySelector('.ed-prev-inline')) {
             var anchorBox = closingFooter.querySelector('.ed-next-issue, .p4-teaser-card');
             if (anchorBox) {
               var prevInline = document.createElement('a');
               prevInline.className = 'ed-prev-inline';
-              prevInline.href = BASE + 'reports/' + encodeURIComponent(prevFileFoot);
+              prevInline.href = prevHrefFoot;
               prevInline.textContent = '← 回上一篇：' + prevItemFoot.title;
               anchorBox.appendChild(prevInline);
             }
