@@ -39,10 +39,10 @@
       },
       {
         part: 4,
-        live: false,
-        statusText: '進行中',
-        shortTitle: '摺疊復興與回歸初心（2024–2025）',
-        title: '摺疊復興與回歸夏普初心（2024–2025）',
+        live: true,
+        href: './phone-part4-demo.html',
+        shortTitle: '摺疊復興與日系回歸（2024–2025）',
+        title: '從滿版小摺疊到方正夏普：直板成熟之後的機構、蔡司大眼與日系回歸（2024–2025）',
         models: 'Motorola Razr 50 Ultra · vivo X300 · SHARP AQUOS R10'
       }
     ],
@@ -222,6 +222,21 @@
         }
 
         nextBox.parentNode.replaceChild(colWrap, nextBox);
+      } else if (!nextBox && prev && prev.live) {
+        var teaserCard = closingFooter.querySelector('.p4-teaser-card');
+        if (teaserCard && !teaserCard.dataset.upgraded) {
+          teaserCard.dataset.upgraded = '1';
+          var teaserCol = document.createElement('div');
+          teaserCol.className = 'ed-next-issue-col';
+          teaserCard.parentNode.replaceChild(teaserCol, teaserCard);
+          teaserCol.appendChild(teaserCard);
+
+          var prevOnlyLink = document.createElement('a');
+          prevOnlyLink.className = 'ed-prev-inline';
+          prevOnlyLink.href = prev.href;
+          prevOnlyLink.textContent = '← 回上一篇：' + prev.shortTitle;
+          teaserCol.appendChild(prevOnlyLink);
+        }
       }
 
       // 3. Clean Related Old Notes Strip underneath

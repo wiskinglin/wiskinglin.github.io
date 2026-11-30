@@ -15,7 +15,8 @@ window.KLIO_FEATURED_TOPIC = {
   stageVisuals: [
     { part: 1, src: '../../assets/images/phone-history/part1/sharp-t923-white-hq.webp', label: 'SHARP WX-T923 · 2009 雙軸 90° 旋轉摺疊' },
     { part: 2, src: '../../assets/images/phone-history/part2/xperia-z1-hq.webp', label: 'Sony Xperia Z1 · 2013 全平衡黑曜石防水' },
-    { part: 3, src: '../../assets/images/phone-history/part3/rog-phone-1-hq.webp', label: 'ROG Phone 初代目 · 2018 電競散熱與硬體極限' }
+    { part: 3, src: '../../assets/images/phone-history/part3/rog-phone-1-hq.webp', label: 'ROG Phone 初代目 · 2018 電競散熱與硬體極限' },
+    { part: 4, src: '../../assets/images/phone-history/part4/moto-razr-50-ultra-hq.webp', label: 'Motorola Razr 50 Ultra · 2024 滿版外螢幕小摺疊' }
   ],
   bonusOldFile: '20260319_mobile_pc.html',
   parts: [
@@ -45,10 +46,10 @@ window.KLIO_FEATURED_TOPIC = {
     },
     {
       part: 4,
-      live: false,
-      statusText: '進行中',
+      live: true,
+      href: './phone-part4-demo.html',
       era: '2024–2025',
-      shortTitle: '摺疊復興與回歸夏普初心',
+      shortTitle: '從滿版小摺疊到方正夏普：摺疊復興與日系回歸',
       teaser: 'Motorola Razr 50 Ultra · vivo X300 · AQUOS R10'
     }
   ]
