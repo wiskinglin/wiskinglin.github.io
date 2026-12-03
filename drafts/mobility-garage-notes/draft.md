@@ -65,7 +65,7 @@
 ### 2. 精選參考網址清單
 
 #### （1）動感敘事與歷代車款演進（最貼近本專題調性）
-- **S-2K（Honda S2000 致敬站，Awwwards SOTD）**：https://www.awwwards.com/sites/s-2k
+- **S-2K（Honda S2000 致敬站，Awwwards SOTD）**： https://s-2k.webflow.io/ https://www.awwwards.com/sites/s-2k
   - 亮點：儀表板載入動效、橫向捲動、藍圖透視揭露與 GSAP 動感敘事。
 - **PORSCHEvolution（保時捷歷代演進視差站）**：http://porschevolution.com
   - 亮點：經典的捲動視差演進敘事，結構與「跨年代個人車庫演進史」高度吻合。
