@@ -12,6 +12,8 @@
 | [gaming-hardware-notes/](./gaming-hardware-notes/draft.md) | 遊戲機與 PC DIY 硬體記憶庫（SS / DC / PS2 / Xbox 360 / NDSL / NDSi / Wii / Switch / PS5＋Q6600 / 萬轉暴龍 / 6600GT） | `tech-garage`（科技玩物與車庫） | 素材收集中，尚未定題 | 持續往 [draft.md](./gaming-hardware-notes/draft.md) 丟關鍵字與回憶，待有想法再決定拆篇或定調寫 `PLAN.md` |
 | [mobility-garage-notes/](./mobility-garage-notes/draft.md) | 汽機車車庫記憶庫（G3 / G4 / Fighter / Techno 125 / GSR / 勁戰五代 / JET SL 125＋Holden VX Berlina Wagon / 柴油 Tucson / G35 / CR-V 5代 S / Model Y Juniper） | `tech-garage`（科技玩物與車庫） | 素材收集中，尚未定題 | 持續累積各車駕駛體感與回憶，待定題再建 `PLAN.md` |
 | [laptop-history-notes/](./laptop-history-notes/draft.md) | 筆電與平板演進記憶庫（ThinkPad Edge 紅 / MacBook Pro 15 / X260 / Swift 7 / LG gram / ROG Strix 1650 / MSI GF65 Thin 10UE / HP Victus 3060 / LG gram Style 16＋iPad Pro 12.9 / Acer Revo Build） | `tech-garage`（科技玩物與車庫） | 素材收集中，尚未定題 | 持續補充各機換機動因與使用體感，待定題再建 `PLAN.md` |
+| [agentic-ai-notes/](./agentic-ai-notes/draft.md) | Agentic AI 與個人算力觀察記憶庫（SpaceX / Claude Code / OpenAI / GitHub Agent HQ / Antigravity / OpenClaw / Hermes Agent / Meta Muse＋\$20 月費 vs. Mac mini / DGX Spark / 雙 RTX 3060 6GB） | `ai-dev`（AI實戰與開發） | 素材收集中，尚未定題 | 持續補充各工具體驗與本機算力想法，待定題再建 `PLAN.md` |
+| [agentic-ai-notes/](./agentic-ai-notes/draft.md) | Agentic AI 與個人算力觀察記憶庫（SpaceX / Claude Code / OpenAI / GitHub Agent HQ / Antigravity / OpenClaw / Hermes Agent / Meta Muse＋\$20 月費 vs. Mac mini / DGX Spark / 雙 RTX 3060 6GB） | `ai-dev`（AI實戰與開發） | 素材收集中，尚未定題 | 持續補充各工具體驗與本機算力想法，待定題再建 `PLAN.md` |
 
 ---
 
