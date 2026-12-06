@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-series="travel">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>我去過的國家：2011–2026 時間地圖與足跡時間軸 | KLIO.</title>
+<meta name="description" content="從 2011 年一張 AirAsia 單程機票出發，橫跨 14 個國家與地區的 15 年互動時間地圖與編年足跡時間軸。" />
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32x32.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+<style>
+@import url("../../assets/css/klio-design.css?v=20261130a") layer(shell);
+@layer shell, series, article;
+
+@view-transition { navigation: auto; }
+
+@layer series {
+  html[data-theme="dark"]  { color-scheme: dark; }
+  html[data-theme="light"] { color-scheme: light; }
+
+  html[data-series="travel"] {
+    --t-hue: 222;
+    --t-stamp-hue: 24;
+    --t-bg:        light-dark(oklch(0.968 0.008 82),  oklch(0.155 0.012 248));
+    --t-surface:   light-dark(oklch(0.992 0.004 82),  oklch(0.198 0.014 248));
+    --t-surface-2: light-dark(oklch(0.945 0.010 82),  oklch(0.235 0.016 248));
+    --t-ink:       light-dark(oklch(0.21 0.018 248),  oklch(0.94 0.010 82));
+    --t-ink-2:     light-dark(oklch(0.42 0.016 248),  oklch(0.76 0.012 82));
+    --t-muted:     light-dark(oklch(0.55 0.014 248),  oklch(0.60 0.012 82));
+    --t-rule:      color-mix(in oklch, var(--t-ink) 13%, transparent);
+    --t-accent:    light-dark(oklch(0.52 0.145 var(--t-hue)), oklch(0.73 0.14 var(--t-hue)));
+    --t-accent-soft: color-mix(in oklch, var(--t-accent) 14%, transparent);
+    --t-stamp:     light-dark(oklch(0.57 0.165 var(--t-stamp-hue)), oklch(0.73 0.15 var(--t-stamp-hue)));
+    --t-stamp-soft: color-mix(in oklch, var(--t-stamp) 15%, transparent);
+
+    --t-sans: "Instrument Sans", "Noto Sans TC", system-ui, sans-serif;
+    --t-mono: "JetBrains Mono", ui-monospace, monospace;
+    --t-wrap: 1320px;
+    --t-pad: clamp(16px, 3.6vw, 40px);
+    --t-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --t-radius: 14px;
+  }
+
+  html[data-series="travel"] body {
+    background: var(--t-bg);
+    background-image: none;
+    color: var(--t-ink);
+    font-family: var(--t-sans);
+    overflow-x: clip;
+  }
+}
+
+@layer article {
+  *, *::before, *::after { box-sizing: border-box; }
+  .mono { font-family: var(--t-mono); letter-spacing: 0.02em; }
+  .wrap { width: 100%; max-width: var(--t-wrap); margin-inline: auto; padding-inline: var(--t-pad); }
+  :focus-visible { outline: 2px solid var(--t-accent); outline-offset: 2px; border-radius: 6px; }
+  h1, h2, h3 { text-wrap: balance; margin: 0; }
+  p { text-wrap: pretty; }
+
+  /* Top scroll progress bar */
+  .t-progress {
+    position: fixed; inset: var(--klio-header-height, 64px) 0 auto 0; height: 2px; z-index: 80;
+    background: var(--t-accent); transform-origin: left; transform: scaleX(0); pointer-events: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .t-progress { animation: t-grow linear both; animation-timeline: scroll(root); }
+  }
+  @keyframes t-grow { to { transform: scaleX(1); } }
+
+  /* ---------- HERO ---------- */
+  .t-hero {
+    padding-block: clamp(24px, 4.5vh, 48px) clamp(20px, 3.5vh, 32px);
+    border-bottom: 1px solid var(--t-rule);
+  }
+  .t-hero-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px 32px;
+  }
+  .t-hero-top > * { min-width: 0; max-width: 100%; }
+  .t-kicker {
+    font-size: 0.72rem; color: var(--t-accent); text-transform: uppercase; margin: 0 0 10px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .t-kicker::before {
+    content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--t-stamp);
+    box-shadow: 0 0 0 4px var(--t-stamp-soft);
+  }
+  .t-hero h1 {
+    font-size: clamp(2rem, 6.2vw, 3.6rem); line-height: 1.06; letter-spacing: -0.03em; font-weight: 800;
+  }
+  .t-hero h1 .sub {
+    display: block; margin-top: 8px; font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+    font-weight: 500; color: var(--t-ink-2); letter-spacing: 0; line-height: 1.45;
+  }
+
+  .t-stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    width: 100%; max-width: 520px;
+  }
+  .t-stat {
+    background: var(--t-surface); border: 1px solid var(--t-rule); border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .t-stat b {
+    display: block; font-size: clamp(1.12rem, 2.2vw, 1.45rem); line-height: 1.15; color: var(--t-ink);
+    white-space: nowrap;
+  }
+  .t-stat small {
+    display: block; margin-top: 4px; font-size: 0.7rem; color: var(--t-muted);
+  }
+
+  /* Country Passport Strip */
+  .t-passport-bar {
+    margin-top: 18px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+    max-width: 100%; scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+  }
+  .t-country-pill {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 36px; padding: 0 12px; border-radius: 99px; cursor: pointer;
+    background: var(--t-surface); border: 1px solid var(--t-rule); color: var(--t-ink-2);
+    font-family: var(--t-sans); font-size: 0.8rem; font-weight: 500; white-space: nowrap;
+    transition: background-color .2s var(--t-ease), border-color .2s, color .2s, transform .15s;
+  }
+  .t-country-pill:hover { border-color: var(--t-accent); color: var(--t-ink); }
+  .t-country-pill[aria-pressed="true"] {
+    background: var(--t-ink); color: var(--t-bg); border-color: var(--t-ink);
+  }
+  .t-country-pill .yr { font-size: 0.68rem; opacity: 0.72; }
+  .t-country-pill.is-locked { opacity: 0.36; }
+
+  /* ---------- MAIN ATLAS + TIMELINE WORKSPACE ---------- */
+  .t-workspace {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px;
+    padding-block: 18px 56px; align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .t-workspace {
+      grid-template-columns: minmax(0, 1.18fr) minmax(380px, 0.82fr);
+      gap: 24px;
+    }
+  }
+
+  /* ---------- TIME-MAP PANEL ---------- */
+  .t-map-panel {
+    min-width: 0; max-width: 100%;
+    background: var(--t-surface); border: 1px solid var(--t-rule); border-radius: var(--t-radius);
+    overflow: hidden; box-shadow: 0 10px 30px color-mix(in oklch, var(--t-ink) 6%, transparent);
+  }
+  @media (min-width: 1024px) {
+    .t-map-panel {
+      position: sticky; top: calc(var(--klio-header-height, 64px) + 16px);
+    }
+  }
+
+  .t-map-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 14px; border-bottom: 1px solid var(--t-rule); background: var(--t-surface);
+  }
+  .t-map-hud { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; flex: 1 1 220px; }
+  .t-hud-year {
+    flex: 0 0 auto; font-size: 1.05rem; font-weight: 700; color: var(--t-stamp);
+    background: var(--t-stamp-soft); padding: 3px 10px; border-radius: 8px;
+  }
+  .t-hud-meta { min-width: 0; flex: 1; }
+  .t-hud-title {
+    font-size: 0.86rem; font-weight: 700; color: var(--t-ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .t-hud-sub {
+    font-size: 0.7rem; color: var(--t-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .t-map-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .t-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 36px; padding: 0 12px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--t-rule); background: var(--t-surface-2); color: var(--t-ink);
+    font-family: var(--t-sans); font-size: 0.78rem; font-weight: 600;
+    transition: background-color .2s, border-color .2s, color .2s, transform .15s;
+  }
+  .t-btn:hover { border-color: var(--t-accent); }
+  .t-btn:active { transform: scale(0.97); }
+  .t-btn.primary { background: var(--t-accent); color: #fff; border-color: transparent; }
+  .t-btn.primary:hover { filter: brightness(1.06); }
+  .t-btn[aria-pressed="true"]:not(.primary) {
+    background: var(--t-accent-soft); border-color: var(--t-accent); color: var(--t-accent);
+  }
+
+  /* Map Canvas */
+  .t-map-stage {
+    position: relative; width: 100%; height: 300px;
+    background: light-dark(#e8eef4, #141a24);
+    transition: height .3s var(--t-ease);
+  }
+  .t-map-panel.is-expanded .t-map-stage { height: 62svh; }
+  @media (min-width: 1024px) {
+    .t-map-stage { height: calc(100svh - var(--klio-header-height, 64px) - 210px); min-height: 440px; max-height: 640px; }
+  }
+  #travel-map { width: 100%; height: 100%; z-index: 1; }
+
+  /* Floating legend inside map */
+  .t-map-legend {
+    position: absolute; left: 10px; bottom: 10px; z-index: 400;
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 10px; border-radius: 10px;
+    background: color-mix(in oklch, var(--t-surface) 88%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--t-rule); font-size: 0.68rem; color: var(--t-ink-2);
+    pointer-events: none;
+  }
+  .t-leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .t-leg-dot { width: 8px; height: 8px; border-radius: 99px; }
+
+  .t-expand-btn {
+    position: absolute; right: 10px; top: 10px; z-index: 400;
+    min-height: 34px; padding: 0 11px; border-radius: 9px; cursor: pointer;
+    background: color-mix(in oklch, var(--t-surface) 92%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--t-rule); color: var(--t-ink);
+    font-size: 0.72rem; font-weight: 600;
+  }
+  @media (min-width: 1024px) { .t-expand-btn { display: none; } }
+
+  /* Time Scrubber Dock */
+  .t-scrubber {
+    padding: 12px 14px 14px; border-top: 1px solid var(--t-rule); background: var(--t-surface);
+  }
+  .t-scrub-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px; min-width: 0;
+  }
+  .t-range {
+    flex: 1 1 auto; min-width: 0; width: 100%; accent-color: var(--t-stamp); cursor: pointer; height: 6px;
+  }
+  .t-scrub-count { font-size: 0.72rem; color: var(--t-muted); white-space: nowrap; }
+
+  .t-year-ticks {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+  }
+  .t-year-ticks::-webkit-scrollbar { display: none; }
+  .t-tick {
+    flex: 0 0 auto; min-height: 30px; padding: 0 9px; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--t-rule); background: transparent; color: var(--t-ink-2);
+    font-family: var(--t-mono); font-size: 0.72rem; font-weight: 600;
+    transition: background-color .18s, color .18s, border-color .18s;
+  }
+  .t-tick:hover { border-color: var(--t-accent); color: var(--t-ink); }
+  .t-tick[aria-pressed="true"] {
+    background: var(--t-stamp); border-color: var(--t-stamp); color: #fff;
+  }
+
+  /* ---------- TIMELINE COLUMN ---------- */
+  .t-timeline-col { min-width: 0; }
+  .t-filter-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .t-filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .t-pill {
+    min-height: 34px; padding: 0 11px; border-radius: 99px; cursor: pointer;
+    border: 1px solid var(--t-rule); background: var(--t-surface); color: var(--t-ink-2);
+    font-family: var(--t-sans); font-size: 0.78rem; font-weight: 600;
+    transition: all .2s var(--t-ease);
+  }
+  .t-pill:hover { border-color: var(--t-accent); color: var(--t-ink); }
+  .t-pill[aria-pressed="true"] {
+    background: var(--t-accent); border-color: var(--t-accent); color: #fff;
+  }
+  .t-result-note { font-size: 0.74rem; color: var(--t-muted); }
+
+  /* Timeline Rail & Cards */
+  .t-rail {
+    position: relative; list-style: none; margin: 0; padding: 0 0 0 22px;
+    display: grid; gap: 12px;
+  }
+  .t-rail::before {
+    content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px;
+    background: linear-gradient(to bottom, var(--t-accent), var(--t-rule) 30%, var(--t-rule) 85%, var(--t-stamp));
+  }
+
+  .t-era-sep {
+    position: relative; margin-top: 8px; padding: 2px 0 0;
+    font-size: 0.74rem; font-weight: 700; color: var(--t-accent); letter-spacing: 0.06em;
+  }
+  .t-era-sep:first-child { margin-top: 0; }
+  .t-era-sep::before {
+    content: ""; position: absolute; left: -19px; top: 7px; width: 10px; height: 10px;
+    border-radius: 99px; background: var(--t-bg); border: 2px solid var(--t-accent);
+  }
+
+  .t-card {
+    position: relative; background: var(--t-surface); border: 1px solid var(--t-rule);
+    border-radius: var(--t-radius); padding: 14px 15px; cursor: pointer;
+    transition: border-color .2s var(--t-ease), transform .2s var(--t-ease), box-shadow .2s var(--t-ease), opacity .25s;
+  }
+  .t-card::before {
+    content: ""; position: absolute; left: -19px; top: 20px; width: 8px; height: 8px;
+    border-radius: 99px; background: var(--t-muted); border: 2px solid var(--t-bg);
+    transition: background-color .2s, transform .2s;
+  }
+  .t-card:hover { border-color: var(--t-accent); transform: translateY(-1px); }
+  .t-card.is-active {
+    border-color: var(--t-stamp);
+    box-shadow: 0 0 0 1px var(--t-stamp), 0 10px 24px color-mix(in oklch, var(--t-stamp) 14%, transparent);
+  }
+  .t-card.is-active::before {
+    background: var(--t-stamp); transform: scale(1.45);
+  }
+  .t-card.is-future { opacity: 0.36; }
+
+  .t-card-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px;
+    margin-bottom: 6px;
+  }
+  .t-date { font-size: 0.74rem; font-weight: 700; color: var(--t-stamp); }
+  .t-badge {
+    font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 99px;
+    background: var(--t-surface-2); color: var(--t-ink-2); border: 1px solid var(--t-rule);
+  }
+  .t-badge[data-cat="whv"]   { background: oklch(0.62 0.14 155 / 0.14); color: light-dark(oklch(0.42 0.14 155), oklch(0.78 0.14 155)); border-color: transparent; }
+  .t-badge[data-cat="biz"]   { background: oklch(0.58 0.14 250 / 0.14); color: light-dark(oklch(0.44 0.14 250), oklch(0.78 0.14 250)); border-color: transparent; }
+  .t-badge[data-cat="study"] { background: oklch(0.58 0.15 305 / 0.14); color: light-dark(oklch(0.44 0.15 305), oklch(0.78 0.14 305)); border-color: transparent; }
+  .t-badge[data-cat="trip"]  { background: var(--t-stamp-soft); color: var(--t-stamp); border-color: transparent; }
+
+  .t-card h3 {
+    font-size: 1rem; font-weight: 700; line-height: 1.35; color: var(--t-ink);
+  }
+  .t-route-code {
+    margin-top: 5px; font-size: 0.72rem; color: var(--t-accent);
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+  .t-card-desc {
+    margin: 8px 0 0; font-size: 0.85rem; line-height: 1.62; color: var(--t-ink-2);
+  }
+
+  .t-spots {
+    margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--t-rule);
+  }
+  .t-spots summary {
+    font-size: 0.74rem; font-weight: 600; color: var(--t-muted); cursor: pointer;
+    list-style: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .t-spots summary::-webkit-details-marker { display: none; }
+  .t-spots[open] summary { color: var(--t-accent); }
+  .t-spot-chips {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+  }
+  .t-spot-chip {
+    font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;
+    background: var(--t-surface-2); color: var(--t-ink-2); border: 1px solid var(--t-rule);
+    cursor: pointer; transition: border-color .15s, color .15s;
+  }
+  .t-spot-chip:hover { border-color: var(--t-stamp); color: var(--t-ink); }
+
+  /* Custom Leaflet Marker & Popup */
+  .t-pin {
+    width: 14px; height: 14px; border-radius: 99px;
+    background: var(--pin-color, #3b6fd8); border: 2.5px solid #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    transition: transform .2s var(--t-ease);
+  }
+  .t-pin.is-active {
+    width: 18px; height: 18px; background: #e05d2c;
+    box-shadow: 0 0 0 6px rgba(224, 93, 44, 0.28), 0 3px 10px rgba(0, 0, 0, 0.4);
+  }
+  .t-pin.is-home {
+    width: 14px; height: 14px; background: #10b981; border: 2.5px solid #fff;
+  }
+  .leaflet-popup-content-wrapper {
+    border-radius: 12px !important;
+    background: var(--t-surface) !important;
+    color: var(--t-ink) !important;
+    border: 1px solid var(--t-rule);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22) !important;
+  }
+  .leaflet-popup-tip { background: var(--t-surface) !important; }
+  .t-pop-date { font-family: var(--t-mono); font-size: 0.7rem; color: var(--t-stamp); font-weight: 700; }
+  .t-pop-title { font-size: 0.9rem; font-weight: 700; margin: 2px 0 4px; }
+  .t-pop-desc { font-size: 0.78rem; color: var(--t-ink-2); line-height: 1.5; margin: 0; }
+
+  @media (max-width: 639px) {
+    .t-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .t-map-head { padding: 10px 12px; }
+    .t-map-legend { left: 8px; bottom: 26px; gap: 6px; padding: 4px 8px; font-size: 0.64rem; }
+    .t-scrubber { padding: 10px 12px 12px; }
+    .t-rail { padding-left: 18px; }
+    .t-rail::before { left: 5px; }
+    .t-era-sep::before { left: -17px; }
+    .t-card::before { left: -17px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::view-transition-group(*) { transition-duration: 0s !important; animation-duration: 0s !important; }
+  }
+}
+</style>
+
+<script src="../../assets/js/klio-shell.js?v=20261130b" data-klio-shell data-base="../../" data-active="reports"></script>
+</head>
+
+<body>
+<div class="t-progress" aria-hidden="true"></div>
+
+<main>
+  <!-- ===== HERO ===== -->
+  <section class="t-hero">
+    <div class="wrap">
+      <div class="t-hero-top">
+        <div>
+          <p class="t-kicker mono">life-design · TRAVEL ATLAS 2011–2026</p>
+          <h1>我去過的國家<span class="sub">從 2011 年一張 AirAsia 單程機票到 2026 英法海外研習——15 年時間地圖與足跡時間軸</span></h1>
+        </div>
+        <div class="t-stats">
+          <div class="t-stat"><b class="mono" id="stat-countries">14</b><small>國家／地區</small></div>
+          <div class="t-stat"><b class="mono" id="stat-trips">17</b><small>段旅程節點</small></div>
+          <div class="t-stat"><b class="mono" id="stat-spots">58+</b><small>座標城市與地標</small></div>
+          <div class="t-stat"><b class="mono">2011–26</b><small>橫跨 15 年</small></div>
+        </div>
+      </div>
+
+      <!-- 14 Country Passport Filter Strip -->
+      <div class="t-passport-bar" id="country-bar" role="group" aria-label="依國家篩選足跡"></div>
+    </div>
+  </section>
+
+  <!-- ===== WORKSPACE: TIME-MAP + TIMELINE ===== -->
+  <section class="wrap t-workspace">
+    <!-- LEFT / TOP: INTERACTIVE TIME-MAP -->
+    <div class="t-map-panel" id="map-panel">
+      <div class="t-map-head">
+        <div class="t-map-hud">
+          <span class="t-hud-year mono" id="hud-year">2011–2026</span>
+          <div class="t-hud-meta">
+            <div class="t-hud-title" id="hud-title">全覽：14 個國家與地區</div>
+            <div class="t-hud-sub mono" id="hud-sub">拖動時間軸或按播放，重播 15 年移動軌跡</div>
+          </div>
+        </div>
+        <div class="t-map-actions">
+          <button class="t-btn primary" id="btn-play" type="button">▶ 播放足跡</button>
+          <button class="t-btn" id="btn-mode" type="button" aria-pressed="true" title="切換累積軌跡或只看當趟">累積軌跡</button>
+          <button class="t-btn" id="btn-world" type="button">全覽</button>
+        </div>
+      </div>
+
+      <div class="t-map-stage">
+        <div id="travel-map" aria-label="互動世界時間地圖"></div>
+        <div class="t-map-legend mono" aria-hidden="true">
+          <span class="t-leg-item"><i class="t-leg-dot" style="background:#10b981"></i>台灣起點</span>
+          <span class="t-leg-item"><i class="t-leg-dot" style="background:#e05d2c"></i>目前焦點</span>
+          <span class="t-leg-item"><i class="t-leg-dot" style="background:#3b6fd8"></i>已踏足地點</span>
+        </div>
+        <button class="t-expand-btn mono" id="btn-expand" type="button">展開地圖 ⤢</button>
+      </div>
+
+      <div class="t-scrubber">
+        <div class="t-scrub-row">
+          <button class="t-btn mono" id="btn-prev" type="button" aria-label="上一站">←</button>
+          <input class="t-range" id="time-slider" type="range" min="0" max="16" value="16" aria-label="時間地圖進度滑桿" />
+          <button class="t-btn mono" id="btn-next" type="button" aria-label="下一站">→</button>
+          <span class="t-scrub-count mono" id="scrub-count">17 / 17</span>
+        </div>
+        <div class="t-year-ticks" id="year-ticks" role="group" aria-label="依年份跳轉"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT / BOTTOM: SYNCHRONIZED TIMELINE -->
+    <div class="t-timeline-col">
+      <div class="t-filter-bar">
+        <div class="t-filter-pills" role="group" aria-label="依旅程類型篩選">
+          <button class="t-pill" data-cat="all" aria-pressed="true" type="button">全部</button>
+          <button class="t-pill" data-cat="trip" aria-pressed="false" type="button">自由行／旅遊</button>
+          <button class="t-pill" data-cat="whv" aria-pressed="false" type="button">澳洲 WHV</button>
+          <button class="t-pill" data-cat="biz" aria-pressed="false" type="button">商務出差</button>
+          <button class="t-pill" data-cat="study" aria-pressed="false" type="button">EMBA 研習</button>
+        </div>
+        <span class="t-result-note mono" id="result-note">顯示 17 段旅程</span>
+      </div>
+
+      <ol class="t-rail" id="timeline-rail"></ol>
+    </div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(function () {
+  var TAIPEI = [25.0797, 121.2342];
+
+  var COUNTRIES = [
+    { code: 'MY', name: '馬來西亞', year: 2011 },
+    { code: 'IN', name: '印度',     year: 2011 },
+    { code: 'AU', name: '澳洲',     year: 2011 },
+    { code: 'SG', name: '新加坡',   year: 2012 },
+    { code: 'HK', name: '香港',     year: 2013 },
+    { code: 'PH', name: '菲律賓',   year: 2015 },
+    { code: 'GB', name: '英國',     year: 2016 },
+    { code: 'MO', name: '澳門',     year: 2016 },
+    { code: 'JP', name: '日本',     year: 2016 },
+    { code: 'CN', name: '中國大陸', year: 2017 },
+    { code: 'US', name: '美國',     year: 2018 },
+    { code: 'NL', name: '荷蘭',     year: 2019 },
+    { code: 'BE', name: '比利時',   year: 2019 },
+    { code: 'FR', name: '法國',     year: 2019 }
+  ];
+
+  var CAT_LABELS = {
+    trip: '自由行／旅遊',
+    whv: '澳洲 WHV',
+    biz: '商務出差',
+    study: 'EMBA 研習'
+  };
+
+  var TRIPS = [
+    {
+      id: '2011-my', year: 2011, era: '2011 – 2012 · 第一次出國大冒險',
+      date: '2011/11/01–02', title: '馬來西亞吉隆坡｜第一次出國首站',
+      countries: ['MY'], cat: 'trip',
+      route: 'AirAsia 單程 · TPE → KUL',
+      desc: '人生第一次出國！在馬來西亞轉機入境，特地把要去澳洲用的大行李箱扛去朋友家借放，輕裝回機場與旅伴會合飛印度。',
+      arcs: [[TAIPEI, [2.7456, 101.7072]]],
+      spots: [
+        { name: '吉隆坡 (KUL)', lat: 2.7456, lng: 101.7072, note: 'AirAsia 轉機入境、寄放澳洲大行李箱於朋友家' }
+      ]
+    },
+    {
+      id: '2011-in', year: 2011, era: '2011 – 2012 · 第一次出國大冒險',
+      date: '2011/11/03 – 11/29', title: '印度北印＋西印大縱走（18 地點）',
+      countries: ['IN'], cat: 'trip',
+      route: 'AirAsia 單程 · KUL → DEL ⇢ BOM',
+      desc: '第一次出國就直接挑戰近一個月的印度！北至喜馬偕爾邦山城與黃金廟、中經泰姬瑪哈陵、收齊拉賈斯坦四色城市（粉紅／藍／金／白），最後南下埃洛拉石窟與孟買。',
+      arcs: [
+        [[2.7456, 101.7072], [28.5562, 77.1000]],
+        [[28.6139, 77.2090], [31.1048, 77.1734]],
+        [[31.1048, 77.1734], [32.2190, 76.3234]],
+        [[32.2190, 76.3234], [31.6340, 74.8723]],
+        [[31.6340, 74.8723], [27.1767, 78.0081]],
+        [[27.1767, 78.0081], [26.9124, 75.7873]],
+        [[26.9124, 75.7873], [26.9157, 70.9083]],
+        [[26.9157, 70.9083], [24.5854, 73.7125]],
+        [[24.5854, 73.7125], [19.8762, 75.3433]],
+        [[19.8762, 75.3433], [19.0760, 72.8777]]
+      ],
+      spots: [
+        { name: '新德里 (DEL)', lat: 28.6139, lng: 77.2090, note: '11/03 落地首站（含國際機場）' },
+        { name: 'Kalka 卡爾卡', lat: 30.8380, lng: 76.9390, note: '喜馬偕爾邦山城鐵路起點' },
+        { name: 'Shimla 西姆拉', lat: 31.1048, lng: 77.1734, note: '北印避暑山城' },
+        { name: 'Dharamsala 達蘭薩拉', lat: 32.2190, lng: 76.3234, note: '喜馬偕爾邦山城' },
+        { name: 'Pathankot 帕坦科特', lat: 32.2643, lng: 75.6421, note: '旁遮普邦北端轉運站' },
+        { name: 'Amritsar / 黃金廟', lat: 31.6200, lng: 74.8765, note: 'Golden Temple 錫克教聖地' },
+        { name: 'Agra / 泰姬瑪哈陵', lat: 27.1751, lng: 78.0421, note: 'Taj Mahal Agra' },
+        { name: 'Jaipur 齋浦爾', lat: 26.9124, lng: 75.7873, note: '拉賈斯坦・粉紅城市' },
+        { name: 'Ajmer 阿傑梅爾', lat: 26.4499, lng: 74.6399, note: '拉賈斯坦邦' },
+        { name: 'Jodhpur 焦特布爾', lat: 26.2389, lng: 73.0243, note: '拉賈斯坦・藍色城市' },
+        { name: 'Jaisalmer 齋沙默爾', lat: 26.9157, lng: 70.9083, note: '拉賈斯坦・黃金城市／塔爾沙漠' },
+        { name: 'Udaipur 烏代浦', lat: 24.5854, lng: 73.7125, note: '拉賈斯坦・白色城市' },
+        { name: 'Aurangabad / 埃洛拉石窟', lat: 20.0268, lng: 75.1771, note: 'Ellora Caves 世界遺產' },
+        { name: 'Mumbai 孟買 (BOM)', lat: 19.0760, lng: 72.8777, note: '西印離境飛往澳洲' }
+      ]
+    },
+    {
+      id: '2011-au', year: 2011, era: '2011 – 2012 · 第一次出國大冒險',
+      date: '2011/11/30 – 2012/10/31', title: '澳洲 WHV 一簽｜黃金海岸 → 布里斯本 → 跨年 → Warragul',
+      countries: ['AU'], cat: 'whv',
+      route: 'AirAsia 單程 · BOM → OOL · 11 個月',
+      desc: '11/30 飛抵黃金海岸，後於布里斯本分租套房住一個月，期間去雪梨與墨爾本跨年；原本回布里斯本找不到工作差點回台灣，最後關頭錄取維州 Warragul 番茄農場 Flavorite 留下來！',
+      arcs: [
+        [[19.0760, 72.8777], [-28.1644, 153.5047]],
+        [[-28.1644, 153.5047], [-27.4698, 153.0251]],
+        [[-27.4698, 153.0251], [-33.8688, 151.2093]],
+        [[-33.8688, 151.2093], [-37.8136, 144.9631]],
+        [[-37.8136, 144.9631], [-38.1636, 145.9325]]
+      ],
+      spots: [
+        { name: '黃金海岸 (OOL)', lat: -28.1644, lng: 153.5047, note: '2011/11/30 澳洲首站落地' },
+        { name: '布里斯本 (Brisbane)', lat: -27.4698, lng: 153.0251, note: '分租套房住 1 個月、求職低谷差點回台' },
+        { name: '雪梨 (Sydney)', lat: -33.8688, lng: 151.2093, note: '2011 → 2012 跨年之旅' },
+        { name: '墨爾本 (Melbourne)', lat: -37.8136, lng: 144.9631, note: '跨年＆維州生活圈' },
+        { name: 'Warragul · Flavorite', lat: -38.1636, lng: 145.9325, note: '維州小鎮大型溫室番茄農場，人生轉折點' }
+      ]
+    },
+    {
+      id: '2012-sg', year: 2012, era: '2011 – 2012 · 第一次出國大冒險',
+      date: '2012/10/31 – 11/05', title: '新加坡順遊 5 天 → 無預警驚喜返台',
+      countries: ['SG'], cat: 'trip',
+      route: 'Jetstar JQ7 (MEL → SIN) · 3K723 (SIN → TPE)',
+      desc: '結束澳洲一簽，10/31 搭 JQ7 抵新加坡玩 5 天（18 個地圖標記）；11/05 搭紅眼班機 3K723 早上 6:00 落地桃園，完全沒先通知就直接回家，把家人都嚇了一跳！',
+      arcs: [
+        [[-37.6690, 144.8410], [1.3644, 103.9915]],
+        [[1.3644, 103.9915], TAIPEI]
+      ],
+      spots: [
+        { name: '牛車水原貌館', lat: 1.2835, lng: 103.8443, note: 'Chinatown Heritage Centre' },
+        { name: '魚尾獅公園', lat: 1.2868, lng: 103.8545, note: 'Merlion' },
+        { name: '新加坡摩天觀景輪', lat: 1.2893, lng: 103.8631, note: 'Singapore Flyer' },
+        { name: '新加坡環球影城', lat: 1.2540, lng: 103.8238, note: 'Universal Studios Singapore（聖淘沙）' }
+      ]
+    },
+    {
+      id: '2013-hk', year: 2013, era: '2013 · 帶家人初出國 ＆ 重返澳洲',
+      date: '2013/01/21 – 01/23', title: '香港家庭旅遊｜帶從沒出過國的家人出發',
+      countries: ['HK'], cat: 'trip',
+      route: 'CX 464 / KA 5464 · HKG → TPE',
+      desc: '回台後發現家人都還沒出過國，決定帶全家去香港自由行！地圖共 28 個點，前三個標記就是銅鑼灣、又一城、ifc 三間 Apple Store，外加黃大仙廟與銅鑼灣午炮。',
+      arcs: [[TAIPEI, [22.3080, 113.9185]]],
+      spots: [
+        { name: '銅鑼灣午炮 / Apple Store', lat: 22.2825, lng: 114.1840, note: '01/21 午炮打卡＋希慎廣場 Apple Store' },
+        { name: 'Apple Store ifc mall', lat: 22.2855, lng: 114.1581, note: '中環國際金融中心' },
+        { name: 'Apple Store Festival Walk', lat: 22.3372, lng: 114.1745, note: '九龍塘又一城' },
+        { name: '黃大仙廟', lat: 22.3426, lng: 114.1936, note: '香港經典參拜點' }
+      ]
+    },
+    {
+      id: '2013-au', year: 2013, era: '2013 · 帶家人初出國 ＆ 重返澳洲',
+      date: '2013/02/24 – 03/15', title: '重返澳洲｜雪梨 → 墨爾本 → 經新加坡返台',
+      countries: ['AU', 'SG'], cat: 'whv',
+      route: 'JQ507 (SYD → MEL) · JQ7 + 3K723 (MEL → SIN → TPE)',
+      desc: '01/30 收到 Flavorite 回鍋錄取信；02/24 搭 JQ507 從雪梨飛墨爾本（10:54 AM 搭 SkyBus 進市區）；03/14–15 搭捷星聯程經新加坡轉機回台北。',
+      arcs: [
+        [TAIPEI, [-33.9399, 151.1753]],
+        [[-33.9399, 151.1753], [-37.6690, 144.8410]],
+        [[-37.6690, 144.8410], [1.3644, 103.9915]],
+        [[1.3644, 103.9915], TAIPEI]
+      ],
+      spots: [
+        { name: '雪梨機場 (SYD T2)', lat: -33.9399, lng: 151.1753, note: '02/24 搭 JQ507 前往墨爾本' },
+        { name: '墨爾本機場 (MEL)', lat: -37.6690, lng: 144.8410, note: '02/24 搭 SkyBus $17 進城；03/14 搭 JQ7 離澳' },
+        { name: '新加坡樟宜 (SIN 轉機)', lat: 1.3644, lng: 103.9915, note: '03/14–15 轉乘 3K723 返台' }
+      ]
+    },
+    {
+      id: '2015-au', year: 2015, era: '2015 · 三訪澳洲 ＆ 長灘島',
+      date: '2015/02/18 – 03/01', title: '三訪澳洲｜Warragul 敘舊、墨爾本 ＆ 雪梨',
+      countries: ['AU', 'HK'], cat: 'trip',
+      route: 'Cathay Pacific · TPE → HKG → MEL / SYD → TPE',
+      desc: '02/12 貼 Warragul 圓環街景倒數「5 days to go!.」；02/18 經香港機場轉國泰飛澳洲，走訪墨爾本 Flinders Street、雪梨歌劇院夜景與新南威爾斯美術館，03/01 返台。',
+      arcs: [
+        [TAIPEI, [22.3080, 113.9185]],
+        [[22.3080, 113.9185], [-37.8183, 144.9671]],
+        [[-37.8183, 144.9671], [-33.8568, 151.2153]]
+      ],
+      spots: [
+        { name: '香港機場轉機 (HKG)', lat: 22.3080, lng: 113.9185, note: '02/18 Boarding again!' },
+        { name: '墨爾本 Flinders St.', lat: -37.8183, lng: 144.9671, note: '02/23 Hello Melbourne!!' },
+        { name: 'Warragul 小鎮', lat: -38.1636, lng: 145.9325, note: '重返當年打工小鎮見老朋友' },
+        { name: '雪梨歌劇院 ＆ 美術館', lat: -33.8568, lng: 151.2153, note: '02/24 夜景、02/26 Art Gallery of NSW' }
+      ]
+    },
+    {
+      id: '2015-ph', year: 2015, era: '2015 · 三訪澳洲 ＆ 長灘島',
+      date: '2015/06/09 – 06/13', title: '菲律賓長灘島｜陽光、沙灘、比基尼',
+      countries: ['PH'], cat: 'trip',
+      route: 'TPE ⇄ 長灘島 Boracay · 5 天 4 夜',
+      desc: '06/09 出發海島放空，06/12 拍下絕美長灘島夕陽（Last sunset in Boracay!），06/13 返抵桃園機場。',
+      arcs: [[TAIPEI, [11.9674, 121.9248]]],
+      spots: [
+        { name: '長灘島 Boracay Island', lat: 11.9674, lng: 121.9248, note: '06/09–13 海島度假與夕陽' }
+      ]
+    },
+    {
+      id: '2016-gb', year: 2016, era: '2016 · 英國出差、澳門 ＆ 東京首訪',
+      date: '2016/03/19 – 03/22+', title: '英國商務出差｜倫敦、諾里奇 ＆ Genite 辦公室',
+      countries: ['GB'], cat: 'biz',
+      route: 'TPE ⇄ LHR · UK bz trip',
+      desc: '03/19 倫敦大笨鐘合影，03/22 左右赴 Genite 辦公室開會（Hethel Engineering Centre of Excellence／諾里奇），並造訪倫敦塔橋、福爾摩斯紀念品店與 Flat Iron 牛排。',
+      arcs: [
+        [TAIPEI, [51.4700, -0.4543]],
+        [[51.5007, -0.1246], [52.5597, 1.2392]]
+      ],
+      spots: [
+        { name: '倫敦大笨鐘 / 塔橋 / Flat Iron', lat: 51.5007, lng: -0.1246, note: '03/19 Big Ben 合影、福爾摩斯店與兩間 Flat Iron' },
+        { name: 'Hethel Engineering Centre', lat: 52.5597, lng: 1.2392, note: '03/22 左右 Genite 辦公室出差' },
+        { name: '諾里奇 (Norwich)', lat: 52.6309, lng: 1.2974, note: '英國東岸古城' }
+      ]
+    },
+    {
+      id: '2016-mo', year: 2016, era: '2016 · 英國出差、澳門 ＆ 東京首訪',
+      date: '2016/04/02', title: '澳門｜新濠天地 Hard Rock Hotel',
+      countries: ['MO'], cat: 'trip',
+      route: 'TPE ⇄ MFM',
+      desc: '2016/04/02 打卡澳門新濠天地 Hard Rock Hotel（「我終於收集到七顆龍珠了！」）。',
+      arcs: [[TAIPEI, [22.1489, 113.5673]]],
+      spots: [
+        { name: '澳門新濠天地 Hard Rock', lat: 22.1489, lng: 113.5673, note: 'City of Dreams, Macau' }
+      ]
+    },
+    {
+      id: '2016-jp', year: 2016, era: '2016 · 英國出差、澳門 ＆ 東京首訪',
+      date: '2016/08/19', title: '日本東京｜首訪日本・銀座膠囊初體驗',
+      countries: ['JP'], cat: 'trip',
+      route: 'TPE ⇄ TYO',
+      desc: '人生第一次踏上日本！在東京銀座體驗膠囊旅館（「膠囊初體驗！」），從此開啟多趟日本之旅。',
+      arcs: [[TAIPEI, [35.6717, 139.7649]]],
+      spots: [
+        { name: '東京銀座 (Ginza)', lat: 35.6717, lng: 139.7649, note: '08/19 膠囊旅館初體驗' }
+      ]
+    },
+    {
+      id: '2017-cn', year: 2017, era: '2017 · 首訪中國大陸 ＆ 九州 10 天自駕',
+      date: '2017/02 底 – 03/05', title: '中國大陸｜第一次赴大陸商務出差（約一週）',
+      countries: ['CN'], cat: 'biz',
+      route: 'TPE ⇄ 中國大陸 · 約一週',
+      desc: '第一次赴中國大陸出差約一週，2017/03/05 返台（「I\'m back!」）。',
+      arcs: [[TAIPEI, [31.2304, 121.4737]]],
+      spots: [
+        { name: '中國大陸（首訪出差）', lat: 31.2304, lng: 121.4737, note: '2017/03/05 結束一週出差返台' }
+      ]
+    },
+    {
+      id: '2017-jp', year: 2017, era: '2017 · 首訪中國大陸 ＆ 九州 10 天自駕',
+      date: '2017/10/05 – 10/14', title: '日本九州 10 天自駕｜博多、長崎稻佐山 ＆ 溫泉旅館',
+      countries: ['JP'], cat: 'trip',
+      route: '中華航空 · TPE ⇄ FUK · 10 天 9 夜',
+      desc: '10/05 搭華航飛福岡，在博多車站 Budget 租車自駕，入住 Dormy Inn 博多與溫泉旅館黎明；10/09 登上長崎稻佐山看世界三大夜景＋吃和牛，10/14 自福岡機場返台。',
+      arcs: [
+        [TAIPEI, [33.5859, 130.4507]],
+        [[33.5902, 130.4017], [32.7525, 129.8492]]
+      ],
+      spots: [
+        { name: '福岡博多 / 天神', lat: 33.5902, lng: 130.4017, note: 'Budget 租車、Dormy Inn PREMIUM 博多、Plaza Hotel Tenjin' },
+        { name: '長崎稻佐山', lat: 32.7525, lng: 129.8492, note: '10/09 世界三大夜景＋吃和牛' },
+        { name: '福岡機場 (FUK)', lat: 33.5859, lng: 130.4507, note: '10/14 國際線返台' }
+      ]
+    },
+    {
+      id: '2018-us', year: 2018, era: '2018 · 美國加州出差 ＆ 再訪東京',
+      date: '2018/02/06', title: '美國加州｜Verathon 辦公室商務會議',
+      countries: ['US'], cat: 'biz',
+      route: 'TPE ⇄ California (CA)',
+      desc: '跨太平洋赴美商務出差，前往 Verathon 位於加州（CA）的辦公室開會。',
+      arcs: [[TAIPEI, [37.3382, -121.8863]]],
+      spots: [
+        { name: '美國加州 Verathon', lat: 37.3382, lng: -121.8863, note: '2018/02/06 商務會議' }
+      ]
+    },
+    {
+      id: '2018-jp', year: 2018, era: '2018 · 美國加州出差 ＆ 再訪東京',
+      date: '2018/05/08 – 05/10', title: '日本東京｜淺草雷門 ＆ 東京迪士尼煙火',
+      countries: ['JP'], cat: 'trip',
+      route: 'TPE ⇄ TYO',
+      desc: '05/08 淺草寺雷門（「雷雷雷雷！」），05/10 在東京迪士尼樂園冷風中看城堡煙火（Final!!! — 覺得好冷）。',
+      arcs: [[TAIPEI, [35.7111, 139.7964]]],
+      spots: [
+        { name: '淺草寺雷門', lat: 35.7111, lng: 139.7964, note: '05/08 雷雷雷雷！' },
+        { name: '東京迪士尼樂園', lat: 35.6329, lng: 139.8804, note: '05/10 城堡煙火 Final!!!' }
+      ]
+    },
+    {
+      id: '2019-eu', year: 2019, era: '2019 · 歐洲荷比法 ＆ 中國大陸出差',
+      date: '2019/02（確認 02/15）', title: '歐洲荷比法之旅｜荷蘭、比利時布魯塞爾 ＆ 法國',
+      countries: ['NL', 'BE', 'FR'], cat: 'trip',
+      route: '荷蘭 ⇢ 比利時 ⇢ 法國',
+      desc: '一次解鎖荷、比、法三個歐洲國家！02/15 在布魯塞爾 Starbucks Belgium 打卡：「第一次走到一間星巴克有八種杯子…直接走人」。',
+      arcs: [
+        [TAIPEI, [52.3676, 4.9041]],
+        [[52.3676, 4.9041], [50.8503, 4.3517]],
+        [[50.8503, 4.3517], [48.8566, 2.3522]]
+      ],
+      spots: [
+        { name: '荷蘭 (Netherlands)', lat: 52.3676, lng: 4.9041, note: '荷比法之旅（城市細節待補）' },
+        { name: '比利時布魯塞爾', lat: 50.8503, lng: 4.3517, note: '02/15 Starbucks 八種杯子直接走人' },
+        { name: '法國 (France)', lat: 48.8566, lng: 2.3522, note: '荷比法之旅（城市細節待補）' }
+      ]
+    },
+    {
+      id: '2019-cn', year: 2019, era: '2019 · 歐洲荷比法 ＆ 中國大陸出差',
+      date: '2019/06/27 左右', title: '中國大陸商務出差｜Brewi China 多城巡迴',
+      countries: ['CN'], cat: 'biz',
+      route: '上海 ⇢ 昆山／蘇州 ⇢ 深圳／湛江 ⇢ 重慶',
+      desc: 'Brewi China 客戶與供應商地圖共 11 個標記點，橫跨華東（上海、昆山、蘇州）、華南（深圳、湛江）與西南（重慶）。',
+      arcs: [
+        [TAIPEI, [31.2304, 121.4737]],
+        [[31.2304, 121.4737], [31.3000, 120.5853]],
+        [[31.3000, 120.5853], [22.5431, 114.0579]],
+        [[22.5431, 114.0579], [21.2707, 110.3594]],
+        [[21.2707, 110.3594], [29.5630, 106.5516]]
+      ],
+      spots: [
+        { name: '上海', lat: 31.2304, lng: 121.4737, note: '上海豐藝、上海 Diodes、上海麥隆' },
+        { name: '昆山 ＆ 蘇州', lat: 31.3000, lng: 120.5853, note: '昆山 SunJuice、飛力達、蘇州享樂咖啡、同里湖大飯店' },
+        { name: '深圳', lat: 22.5431, lng: 114.0579, note: '深圳嘉合豐（豐藝）、深圳威健電子' },
+        { name: '湛江', lat: 21.2707, lng: 110.3594, note: '湛江 Sapoe' },
+        { name: '重慶', lat: 29.5630, lng: 106.5516, note: '重慶飛力達' }
+      ]
+    },
+    {
+      id: '2024-jp', year: 2024, era: '2024 · 再訪日本九州',
+      date: '2024/10/13 – 10/14', title: '日本熊本｜阿蘇中岳火山口 ＆ 合志',
+      countries: ['JP'], cat: 'trip',
+      route: 'TPE ⇄ 熊本',
+      desc: '隔了 7 年再訪九州！10/13 登上阿蘇中岳火山口（「覺得好冷」），10/14 打卡熊本合志 Hotel AZ。',
+      arcs: [
+        [TAIPEI, [32.8841, 131.0840]],
+        [[32.8841, 131.0840], [32.8780, 130.7486]]
+      ],
+      spots: [
+        { name: '阿蘇中岳火山口', lat: 32.8841, lng: 131.0840, note: '10/13 覺得好冷' },
+        { name: '熊本合志 Hotel AZ', lat: 32.8780, lng: 130.7486, note: '10/14 ホテルAZ熊本合志北バイパス店' }
+      ]
+    },
+    {
+      id: '2026-eu', year: 2026, era: '2026 · 臺科大 EMBA 英法海外研習',
+      date: '2026/06/17 – 06/28', title: '臺科大 EMBA 英法 12 日海外研習',
+      countries: ['GB', 'FR'], cat: 'study',
+      route: '長榮 BR067 (TPE → LHR) · Eurostar · BR088 (CDG → TPE)',
+      desc: '隔 10 年再訪英國、隔 7 年再訪法國！走訪劍橋撐篙、牛津基督堂學院、大英博物館、西敏寺，搭歐洲之星直達巴黎造訪羅浮宮、凡爾賽宮、莫內花園與塞納河船餐。',
+      arcs: [
+        [TAIPEI, [51.4700, -0.4543]],
+        [[51.5072, -0.1276], [52.2053, 0.1218]],
+        [[51.5072, -0.1276], [51.7520, -1.2577]],
+        [[51.5319, -0.1263], [48.8809, 2.3553]],
+        [[48.8566, 2.3522], TAIPEI]
+      ],
+      spots: [
+        { name: '倫敦 (LHR / 西敏寺 / 大英博物館)', lat: 51.5072, lng: -0.1276, note: '06/17–21 住 Holiday Inn Heathrow、Mercure Earls Court' },
+        { name: '劍橋 (Cambridge)', lat: 52.2053, lng: 0.1218, note: '康河撐篙、國王學院' },
+        { name: '牛津 (Oxford)', lat: 51.7520, lng: -1.2577, note: '基督堂學院' },
+        { name: '巴黎 (羅浮宮 / 左岸 / 塞納河)', lat: 48.8566, lng: 2.3522, note: '06/22 歐洲之星抵達，住 Courtyard & Pullman La Défense' },
+        { name: '凡爾賽宮 ＆ 莫內花園', lat: 48.8049, lng: 2.1204, note: '06/27 搭 BR088 直飛返台' }
+      ]
+    }
+  ];
+
+  // Update Hero trip count dynamically
+  document.getElementById('stat-trips').textContent = TRIPS.length;
+  var totalSpots = TRIPS.reduce(function (acc, t) { return acc + t.spots.length; }, 0);
+  document.getElementById('stat-spots').textContent = totalSpots + '+';
+
+  // State
+  var state = {
+    stepIndex: TRIPS.length - 1,
+    cumulative: true,
+    catFilter: 'all',
+    countryFilter: null,
+    playing: false,
+    playTimer: null
+  };
+
+  // ---------- MAP SETUP (Leaflet) ----------
+  var map = L.map('travel-map', {
+    center: [24, 92],
+    zoom: 2,
+    minZoom: 2,
+    maxZoom: 14,
+    worldCopyJump: true,
+    zoomControl: true
+  });
+
+  var baseLayer = null;
+  var labelLayer = null;
+  function applyMapTheme() {
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+      (!document.documentElement.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var baseUrl = isDark
+      ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+      : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+    var refUrl = isDark
+      ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
+      : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+    if (baseLayer) map.removeLayer(baseLayer);
+    if (labelLayer) map.removeLayer(labelLayer);
+    baseLayer = L.tileLayer(baseUrl, {
+      attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
+      maxZoom: 16
+    }).addTo(map);
+    labelLayer = L.tileLayer(refUrl, {
+      maxZoom: 16,
+      opacity: isDark ? 0.78 : 0.88
+    }).addTo(map);
+  }
+  applyMapTheme();
+
+  // Watch KLIO theme toggle
+  new MutationObserver(applyMapTheme).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['data-theme']
+  });
+
+  var arcLayer = L.layerGroup().addTo(map);
+  var markerLayer = L.layerGroup().addTo(map);
+
+  // Curved arc generator (quadratic bezier in lat/lng space)
+  function buildCurve(p1, p2) {
+    var pts = [];
+    var dLat = p2[0] - p1[0];
+    var dLng = p2[1] - p1[1];
+    // Handle trans-Pacific wrap (e.g. Taipei to California)
+    if (Math.abs(dLng) > 180) {
+      dLng = dLng > 0 ? dLng - 360 : dLng + 360;
+    }
+    var dist = Math.hypot(dLat, dLng);
+    var lift = Math.min(18, dist * 0.18);
+    var midLat = p1[0] + dLat * 0.5 + lift;
+    var midLng = p1[1] + dLng * 0.5;
+    var steps = 28;
+    for (var i = 0; i <= steps; i++) {
+      var t = i / steps;
+      var lat = (1 - t) * (1 - t) * p1[0] + 2 * (1 - t) * t * midLat + t * t * p2[0];
+      var lng = (1 - t) * (1 - t) * p1[1] + 2 * (1 - t) * t * midLng + t * t * p2[1];
+      pts.push([lat, lng]);
+    }
+    return pts;
+  }
+
+  function makeIcon(cls) {
+    return L.divIcon({
+      className: '',
+      html: '<div class="t-pin ' + cls + '"></div>',
+      iconSize: cls.indexOf('is-active') >= 0 ? [18, 18] : [14, 14],
+      iconAnchor: cls.indexOf('is-active') >= 0 ? [9, 9] : [7, 7]
+    });
+  }
+
+  // ---------- BUILD COUNTRY STRIP ----------
+  var countryBar = document.getElementById('country-bar');
+  function renderCountryBar() {
+    var unlocked = {};
+    TRIPS.forEach(function (t, idx) {
+      if (idx <= state.stepIndex) {
+        t.countries.forEach(function (c) { unlocked[c] = true; });
+      }
+    });
+    document.getElementById('stat-countries').textContent = Object.keys(unlocked).length;
+
+    countryBar.innerHTML = '<button class="t-country-pill" data-country="ALL" aria-pressed="' +
+      (state.countryFilter === null ? 'true' : 'false') + '" type="button">全部 14 國</button>' +
+      COUNTRIES.map(function (c) {
+        var isUnlocked = !!unlocked[c.code];
+        var pressed = state.countryFilter === c.code;
+        return '<button class="t-country-pill' + (isUnlocked ? '' : ' is-locked') + '" data-country="' + c.code +
+          '" aria-pressed="' + (pressed ? 'true' : 'false') + '" type="button">' +
+          c.name + '<span class="yr mono">' + c.year + '</span></button>';
+      }).join('');
+  }
+
+  countryBar.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-country]');
+    if (!btn) return;
+    stopPlay();
+    var code = btn.dataset.country;
+    state.countryFilter = (code === 'ALL' || state.countryFilter === code) ? null : code;
+    if (state.countryFilter) {
+      state.stepIndex = TRIPS.length - 1;
+      slider.value = state.stepIndex;
+    }
+    renderAll(true);
+  });
+
+  // ---------- BUILD YEAR TICKS ----------
+  var yearTicksEl = document.getElementById('year-ticks');
+  var uniqueYears = [];
+  TRIPS.forEach(function (t, idx) {
+    if (!uniqueYears.some(function (u) { return u.year === t.year; })) {
+      uniqueYears.push({ year: t.year, firstIdx: idx });
+    }
+  });
+  yearTicksEl.innerHTML = uniqueYears.map(function (u) {
+    return '<button class="t-tick" data-year-idx="' + u.firstIdx + '" data-year="' + u.year + '" type="button">' + u.year + '</button>';
+  }).join('');
+
+  yearTicksEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-year-idx]');
+    if (!btn) return;
+    stopPlay();
+    state.countryFilter = null;
+    state.stepIndex = Number(btn.dataset.yearIdx);
+    slider.value = state.stepIndex;
+    renderAll(true);
+    scrollCardIntoView(TRIPS[state.stepIndex].id);
+  });
+
+  // ---------- BUILD TIMELINE CARDS ----------
+  var railEl = document.getElementById('timeline-rail');
+  function renderTimeline() {
+    var lastEra = '';
+    var visibleCount = 0;
+    var html = TRIPS.map(function (t, idx) {
+      var matchCat = state.catFilter === 'all' || t.cat === state.catFilter;
+      var matchCountry = !state.countryFilter || t.countries.indexOf(state.countryFilter) >= 0;
+      if (!matchCat || !matchCountry) return '';
+      visibleCount++;
+
+      var eraHtml = '';
+      if (t.era !== lastEra) {
+        lastEra = t.era;
+        eraHtml = '<li class="t-era-sep mono">' + t.era + '</li>';
+      }
+
+      var isActive = idx === state.stepIndex;
+      var isFuture = idx > state.stepIndex;
+      var spotsHtml = t.spots.map(function (s, sIdx) {
+        return '<button class="t-spot-chip" type="button" data-trip-idx="' + idx + '" data-spot-idx="' + sIdx + '">' + s.name + '</button>';
+      }).join('');
+
+      return eraHtml +
+        '<li class="t-card' + (isActive ? ' is-active' : '') + (isFuture ? ' is-future' : '') +
+        '" data-trip-id="' + t.id + '" data-trip-idx="' + idx + '">' +
+          '<div class="t-card-top">' +
+            '<span class="t-date mono">' + t.date + '</span>' +
+            '<span class="t-badge" data-cat="' + t.cat + '">' + CAT_LABELS[t.cat] + '</span>' +
+          '</div>' +
+          '<h3>' + t.title + '</h3>' +
+          '<div class="t-route-code mono">' + t.route + '</div>' +
+          '<p class="t-card-desc">' + t.desc + '</p>' +
+          '<details class="t-spots"' + (isActive ? ' open' : '') + '>' +
+            '<summary class="mono">地圖座標 · ' + t.spots.length + ' 個地點 ▾</summary>' +
+            '<div class="t-spot-chips">' + spotsHtml + '</div>' +
+          '</details>' +
+        '</li>';
+    }).join('');
+
+    railEl.innerHTML = html;
+    document.getElementById('result-note').textContent = '顯示 ' + visibleCount + ' 段旅程';
+  }
+
+  railEl.addEventListener('click', function (e) {
+    // Spot chip click -> zoom directly to that spot!
+    var chip = e.target.closest('.t-spot-chip');
+    if (chip) {
+      e.stopPropagation();
+      stopPlay();
+      var tIdx = Number(chip.dataset.tripIdx);
+      var sIdx = Number(chip.dataset.spotIdx);
+      var spot = TRIPS[tIdx].spots[sIdx];
+      state.stepIndex = tIdx;
+      slider.value = tIdx;
+      renderAll(false);
+      map.flyTo([spot.lat, spot.lng], 8, { duration: 0.9 });
+      return;
+    }
+    if (e.target.closest('summary')) return;
+    var card = e.target.closest('.t-card');
+    if (!card) return;
+    stopPlay();
+    state.stepIndex = Number(card.dataset.tripIdx);
+    slider.value = state.stepIndex;
+    renderAll(true);
+  });
+
+  function scrollCardIntoView(tripId) {
+    var el = railEl.querySelector('[data-trip-id="' + tripId + '"]');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ---------- RENDER MAP ----------
+  function renderMap(shouldFly) {
+    arcLayer.clearLayers();
+    markerLayer.clearLayers();
+
+    // Always pin Taipei Home Base
+    L.marker(TAIPEI, { icon: makeIcon('is-home'), zIndexOffset: 200 })
+      .bindPopup('<div class="t-pop-date">HOME BASE</div><div class="t-pop-title">台灣・台北 (TPE)</div><p class="t-pop-desc">每一段旅程的出發與歸宿。</p>')
+      .addTo(markerLayer);
+
+    var activeTrip = TRIPS[state.stepIndex];
+    var boundsPts = [];
+
+    TRIPS.forEach(function (t, idx) {
+      var matchCat = state.catFilter === 'all' || t.cat === state.catFilter;
+      var matchCountry = !state.countryFilter || t.countries.indexOf(state.countryFilter) >= 0;
+      if (!matchCat || !matchCountry) return;
+
+      var inWindow = state.cumulative ? (idx <= state.stepIndex) : (idx === state.stepIndex);
+      if (!inWindow) return;
+
+      var isCurrent = idx === state.stepIndex && !state.countryFilter;
+
+      // Draw arcs
+      t.arcs.forEach(function (pair) {
+        var curve = buildCurve(pair[0], pair[1]);
+        L.polyline(curve, {
+          color: isCurrent ? '#e05d2c' : '#3b6fd8',
+          weight: isCurrent ? 2.8 : 1.5,
+          opacity: isCurrent ? 0.92 : 0.38,
+          dashArray: isCurrent ? null : '4 5'
+        }).addTo(arcLayer);
+      });
+
+      // Draw spot markers
+      t.spots.forEach(function (s) {
+        var m = L.marker([s.lat, s.lng], {
+          icon: makeIcon(isCurrent ? 'is-active' : ''),
+          zIndexOffset: isCurrent ? 500 : 100
+        }).bindPopup(
+          '<div class="t-pop-date">' + t.date + '</div>' +
+          '<div class="t-pop-title">' + s.name + '</div>' +
+          '<p class="t-pop-desc">' + s.note + '</p>'
+        ).addTo(markerLayer);
+
+        m.on('click', function () {
+          stopPlay();
+          state.stepIndex = idx;
+          slider.value = idx;
+          renderCountryBar();
+          renderTimeline();
+          updateHud();
+          scrollCardIntoView(t.id);
+        });
+
+        if (isCurrent || state.countryFilter) {
+          boundsPts.push([s.lat, s.lng]);
+        }
+      });
+    });
+
+    if (shouldFly && boundsPts.length > 0) {
+      if (boundsPts.length === 1) {
+        map.flyTo(boundsPts[0], 6, { duration: 0.9 });
+      } else {
+        map.flyToBounds(L.latLngBounds(boundsPts), {
+          padding: [42, 42], maxZoom: 6, duration: 0.95
+        });
+      }
+    }
+  }
+
+  function updateHud() {
+    var t = TRIPS[state.stepIndex];
+    document.getElementById('hud-year').textContent = state.countryFilter
+      ? COUNTRIES.find(function (c) { return c.code === state.countryFilter; }).name
+      : String(t.year);
+    document.getElementById('hud-title').textContent = state.countryFilter
+      ? '篩選國家：' + COUNTRIES.find(function (c) { return c.code === state.countryFilter; }).name
+      : t.title;
+    document.getElementById('hud-sub').textContent = state.countryFilter
+      ? '點擊「全部 14 國」回到完整時間地圖'
+      : (t.date + ' · ' + t.route);
+    document.getElementById('scrub-count').textContent = (state.stepIndex + 1) + ' / ' + TRIPS.length;
+
+    yearTicksEl.querySelectorAll('.t-tick').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', Number(btn.dataset.year) === t.year ? 'true' : 'false');
+    });
+  }
+
+  function renderAll(shouldFly) {
+    renderCountryBar();
+    renderTimeline();
+    renderMap(shouldFly);
+    updateHud();
+  }
+
+  // ---------- CONTROLS ----------
+  var slider = document.getElementById('time-slider');
+  slider.max = TRIPS.length - 1;
+  slider.value = state.stepIndex;
+
+  slider.addEventListener('input', function () {
+    stopPlay();
+    state.countryFilter = null;
+    state.stepIndex = Number(slider.value);
+    renderAll(true);
+    scrollCardIntoView(TRIPS[state.stepIndex].id);
+  });
+
+  document.getElementById('btn-prev').addEventListener('click', function () {
+    stopPlay();
+    state.countryFilter = null;
+    state.stepIndex = Math.max(0, state.stepIndex - 1);
+    slider.value = state.stepIndex;
+    renderAll(true);
+    scrollCardIntoView(TRIPS[state.stepIndex].id);
+  });
+
+  document.getElementById('btn-next').addEventListener('click', function () {
+    stopPlay();
+    state.countryFilter = null;
+    state.stepIndex = Math.min(TRIPS.length - 1, state.stepIndex + 1);
+    slider.value = state.stepIndex;
+    renderAll(true);
+    scrollCardIntoView(TRIPS[state.stepIndex].id);
+  });
+
+  var btnPlay = document.getElementById('btn-play');
+  function stopPlay() {
+    state.playing = false;
+    clearInterval(state.playTimer);
+    btnPlay.textContent = '▶ 播放足跡';
+  }
+  btnPlay.addEventListener('click', function () {
+    if (state.playing) { stopPlay(); return; }
+    state.countryFilter = null;
+    state.playing = true;
+    btnPlay.textContent = '❚❚ 暫停';
+    if (state.stepIndex >= TRIPS.length - 1) state.stepIndex = 0;
+    else state.stepIndex++;
+    slider.value = state.stepIndex;
+    renderAll(true);
+    scrollCardIntoView(TRIPS[state.stepIndex].id);
+
+    state.playTimer = setInterval(function () {
+      if (state.stepIndex >= TRIPS.length - 1) {
+        stopPlay();
+        return;
+      }
+      state.stepIndex++;
+      slider.value = state.stepIndex;
+      renderAll(true);
+      scrollCardIntoView(TRIPS[state.stepIndex].id);
+    }, 2400);
+  });
+
+  var btnMode = document.getElementById('btn-mode');
+  btnMode.addEventListener('click', function () {
+    state.cumulative = !state.cumulative;
+    btnMode.setAttribute('aria-pressed', state.cumulative ? 'true' : 'false');
+    btnMode.textContent = state.cumulative ? '累積軌跡' : '只看當趟';
+    renderMap(false);
+  });
+
+  document.getElementById('btn-world').addEventListener('click', function () {
+    stopPlay();
+    state.countryFilter = null;
+    state.stepIndex = TRIPS.length - 1;
+    state.cumulative = true;
+    btnMode.setAttribute('aria-pressed', 'true');
+    btnMode.textContent = '累積軌跡';
+    slider.value = state.stepIndex;
+    renderAll(false);
+    map.flyTo([20, 72], 2, { duration: 0.9 });
+  });
+
+  var mapPanel = document.getElementById('map-panel');
+  var btnExpand = document.getElementById('btn-expand');
+  btnExpand.addEventListener('click', function () {
+    var expanded = mapPanel.classList.toggle('is-expanded');
+    btnExpand.textContent = expanded ? '收合地圖 ⤡' : '展開地圖 ⤢';
+    setTimeout(function () { map.invalidateSize(); }, 320);
+  });
+
+  document.querySelectorAll('.t-pill[data-cat]').forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      stopPlay();
+      state.catFilter = pill.dataset.cat;
+      document.querySelectorAll('.t-pill[data-cat]').forEach(function (p) {
+        p.setAttribute('aria-pressed', p.dataset.cat === state.catFilter ? 'true' : 'false');
+      });
+      renderAll(false);
+    });
+  });
+
+  // Initial render: show full 15-year cumulative footprint on world view!
+  renderAll(false);
+  map.setView([20, 72], 2);
+})();
+</script>
+</body>
+</html>
