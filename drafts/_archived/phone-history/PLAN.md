@@ -37,3 +37,14 @@
 
 1. 先從最有記憶點的一篇開始補完 `[待補充]` 欄位（通常 **第 1 篇** 或 **第 4 篇** 最容易動筆）。
 2. 每完成一篇草稿，即可直接轉成 `reports/` HTML 並更新 `assets/js/klio-reports-data.js`，透過 `relatedFiles` 把四篇串成完整閱讀路徑。
+
+---
+
+## 補遺機型待整併（遺漏回補）
+
+已先補入對應時代草稿（標註【補遺草稿】），待確認個人回憶與既有已發佈文章的整併方式（直接插回原篇、改為「十九支手機」或另立補遺註記）：
+
+| 型號 | 年份 | 對應篇別 | 核心定位 | 參考連結 |
+| :--- | :--- | :--- | :--- | :--- |
+| Nokia 7390 | 2006 | [part1-feature-era.md](./part1-feature-era.md) | L'Amour 傾慕系列首款 3G 時尚摺疊機（陶瓷＋皮革異材質） | https://www.mobilephonemuseum.com/phone-detail/nokia-7390 |
+| Nokia 6 | 2017 | [part3-ecosystem-experiments.md](./part3-ecosystem-experiments.md) | HMD 時代 Nokia 回歸 Android 首作（台灣全球首發、6000 系鋁合金、雙喇叭） | https://www.sogi.com.tw/products/nokia_6/13044 |
