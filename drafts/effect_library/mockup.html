@@ -1,0 +1,2382 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KLIO. Motion Lab — 9 種網頁互動技術 × 編輯室實戰樣本</title>
+  <meta name="description" content="用 KLIO 真實攝影、硬體檔案與研究專題，示範 9 種現代網頁互動技術如何真正服務敘事，而非無意義的視覺特效。" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32x32.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Instrument Sans', 'Noto Sans TC', 'sans-serif'],
+            display: ['Instrument Sans', 'Noto Sans TC', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090c',
+            elevated: '#111116',
+            subtle: '#18181f',
+            alabaster: '#f4f1ea',
+            muted: '#9e978f',
+            gold: '#d4af37',
+            techBlue: '#60a5fa',
+            bizGreen: '#34d399',
+            lifeAmber: '#f59e0b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background-color: #09090c;
+      background-image: radial-gradient(rgba(244, 241, 234, 0.055) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #f4f1ea;
+      overflow-x: hidden;
+      font-family: 'Instrument Sans', 'Noto Sans TC', sans-serif;
+    }
+
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Precision KLIO Range Sliders */
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 3px;
+      background: rgba(244, 241, 234, 0.16);
+      border-radius: 999px;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 14px;
+      width: 14px;
+      border-radius: 50%;
+      background: #f4f1ea;
+      border: 2px solid #09090c;
+      margin-top: -5.5px;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.45);
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.22);
+      background: #d4af37;
+    }
+
+    /* 3D Helpers */
+    .perspective-1400 { perspective: 1400px; }
+    .preserve-3d { transform-style: preserve-3d; }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Stage Panel Transition */
+    .stage-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .stage-panel.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Brushed Hardware Surface */
+    .klio-hardware-surface {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.014) 0px, rgba(255,255,255,0.014) 1px, transparent 1px, transparent 3px),
+        linear-gradient(145deg, #1d1e24 0%, #111116 55%, #09090c 100%);
+    }
+
+    /* Holographic Foil Layer */
+    .holo-foil {
+      background: linear-gradient(
+        115deg,
+        transparent 16%,
+        rgba(96, 165, 250, 0.22) 34%,
+        rgba(212, 175, 55, 0.28) 50%,
+        rgba(52, 211, 153, 0.20) 66%,
+        transparent 84%
+      );
+      background-size: 220% 220%;
+      mix-blend-mode: color-dodge;
+    }
+
+    /* Editorial Pill Active Helper */
+    .pill-active {
+      background-color: #f4f1ea !important;
+      color: #09090c !important;
+      font-weight: 600;
+      border-color: #f4f1ea !important;
+    }
+    .pill-idle {
+      background-color: rgba(244, 241, 234, 0.04);
+      color: rgba(244, 241, 234, 0.72);
+      border-color: rgba(244, 241, 234, 0.12);
+    }
+    .pill-idle:hover {
+      color: #f4f1ea;
+      border-color: rgba(244, 241, 234, 0.28);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-alabaster antialiased selection:bg-gold/30 selection:text-alabaster">
+
+  <!-- KLIO Sticky Header & Effect Navigation -->
+  <header class="sticky top-0 z-50 backdrop-blur-xl bg-obsidian/88 border-b border-alabaster/[0.10]">
+    <div class="max-w-[1320px] mx-auto px-3.5 sm:px-7 py-2.5 sm:py-3 flex flex-col gap-2.5">
+      <!-- Top Brand Bar -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <a href="../../index.html" class="flex items-baseline gap-0.5 font-display font-extrabold text-xl tracking-tight text-alabaster hover:opacity-90 transition shrink-0">
+            KLIO<span class="text-gold">.</span>
+          </a>
+          <span class="h-3.5 w-[1px] bg-alabaster/15 shrink-0"></span>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-[11px] tracking-[0.14em] uppercase text-gold font-semibold shrink-0">MOTION LAB</span>
+            <span class="hidden md:inline text-xs text-muted truncate">9 種互動技術 × KLIO 真實專題素材（拒絕無意義特效）</span>
+          </div>
+        </div>
+
+        <!-- Prev / Next Switcher -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden lg:inline font-mono text-[11px] text-alabaster/40">← / → 切換</span>
+          <div class="flex items-center gap-1 bg-elevated border border-alabaster/12 rounded-full px-2 py-1">
+            <button id="nav-prev" title="上一個效果 (←)" aria-label="上一個效果" class="p-1 text-alabaster/65 hover:text-alabaster transition active:scale-90 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <span id="nav-index-label" class="font-mono text-xs text-gold font-semibold px-1.5 tabular-nums">01 / 09</span>
+            <button id="nav-next" title="下一個效果 (→)" aria-label="下一個效果" class="p-1 text-alabaster/65 hover:text-alabaster transition active:scale-90 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sliding Pill Navigation -->
+      <div class="relative flex items-center">
+        <nav id="pill-nav" class="relative flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-full bg-elevated/90 border border-alabaster/[0.09] w-full">
+          <div id="nav-sliding-pill" class="absolute top-1 bottom-1 rounded-full bg-alabaster shadow-[0_2px_14px_rgba(244,241,234,0.18)] transition-all duration-300 ease-out pointer-events-none"></div>
+          <!-- Buttons injected by JS -->
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage Container -->
+  <main class="flex-1 max-w-[1320px] w-full mx-auto px-3.5 sm:px-7 py-4 sm:py-6 flex flex-col">
+
+    <!-- =======================================================================
+         01. CLIP-PATH — 實拍光學對照（Leica vs Zeiss / 日夜 / 焦段）
+    ======================================================================== -->
+    <section id="stage-0" class="stage-panel active flex-col gap-3.5 flex-1">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-2.5 border-b border-alabaster/[0.09]">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-gold uppercase">
+            <span>01 / CLIP-PATH</span>
+            <span class="text-alabaster/25">·</span>
+            <span class="text-alabaster/65">應用場景：十七支手機 Part 4 實拍對照</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-alabaster mt-1">鏡頭實拍光影遮罩對照（Leica × Zeiss）</h1>
+          <p class="text-xs sm:text-sm text-alabaster/65 mt-0.5 leading-relaxed">
+            不再只是炫技遮罩——滑動滑鼠或手指，用慣性平滑插值（Lerp）直接對比 KLIO 實拍原圖的發色、日夜動態範圍與焦段壓縮感。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-clippair="leica" class="clip-pair-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-active transition cursor-pointer">R10 日/夜</button>
+          <button data-clippair="zeiss" class="clip-pair-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">X300 廣/長焦</button>
+          <button data-clippair="macro" class="clip-pair-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">微距 / T*夜拍</button>
+        </div>
+      </div>
+
+      <!-- Mode Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-clipmode="curtain" class="clip-mode-btn px-2.5 py-1 rounded-full text-[11px] font-mono border pill-active transition cursor-pointer">雙幕對比 Curtain</button>
+          <button data-clipmode="iris" class="clip-mode-btn px-2.5 py-1 rounded-full text-[11px] font-mono border pill-idle transition cursor-pointer">光圈圓鏡 Iris</button>
+          <button data-clipmode="blob" class="clip-mode-btn px-2.5 py-1 rounded-full text-[11px] font-mono border pill-idle transition cursor-pointer">有機液態 Blob</button>
+          <button data-clipmode="slice" class="clip-mode-btn px-2.5 py-1 rounded-full text-[11px] font-mono border pill-idle transition cursor-pointer">斜切比較 Slice</button>
+        </div>
+        <span id="clip-telemetry" class="font-mono text-[11px] text-muted tabular-nums">X: 50% · Y: 50%</span>
+      </div>
+
+      <div id="clip-hero" class="no-select relative w-full h-[430px] sm:h-[540px] rounded-xl overflow-hidden border border-alabaster/15 bg-elevated cursor-crosshair shadow-2xl touch-none">
+        <!-- Base Photo Layer -->
+        <img id="clip-img-base" src="../../assets/images/phone-history/part4/samples/sharp-r10-leica-color-crop.webp" alt="Base comparison sample" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/45 pointer-events-none"></div>
+
+        <!-- Base Layer Metadata -->
+        <div class="absolute inset-0 p-4 sm:p-7 flex flex-col justify-between pointer-events-none">
+          <div class="flex justify-between items-start gap-2">
+            <span id="clip-base-badge" class="px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md border border-alabaster/15 font-mono text-[11px] text-alabaster">BASE · SHARP AQUOS R10 日間直出</span>
+            <span class="hidden sm:inline font-mono text-[11px] text-alabaster/70 bg-black/50 px-2 py-0.5 rounded">滑動或拖曳比較</span>
+          </div>
+          <div class="pb-12 sm:pb-10">
+            <p id="clip-base-sub" class="font-mono text-[11px] tracking-widest text-alabaster/75 uppercase">LEICA SUMMICRON // DAYLIGHT</p>
+            <h2 id="clip-base-title" class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-alabaster drop-shadow">自然發色與高光層次</h2>
+          </div>
+        </div>
+
+        <!-- Clipped Comparison Photo Layer -->
+        <div id="clip-revealed-wrapper" class="absolute inset-0 pointer-events-none" style="clip-path: inset(0 0 0 50%);">
+          <img id="clip-img-reveal" src="../../assets/images/phone-history/part4/samples/sharp-r10-leica-night-crop.webp" alt="Revealed comparison sample" class="absolute inset-0 w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/45"></div>
+          <div class="absolute inset-0 p-4 sm:p-7 flex flex-col justify-between">
+            <div class="flex justify-end items-start">
+              <span id="clip-reveal-badge" class="px-2.5 py-1 rounded-md bg-gold/90 text-obsidian font-mono text-[11px] font-bold shadow">COMPARE · SHARP R10 夜景實拍</span>
+            </div>
+            <div class="pb-12 sm:pb-10 text-right">
+              <p id="clip-reveal-sub" class="font-mono text-[11px] tracking-widest text-gold uppercase">LEICA SUMMICRON // NIGHT</p>
+              <h2 id="clip-reveal-title" class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-alabaster drop-shadow">暗部純淨與霓虹壓制</h2>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aperture / Divider Slider -->
+        <div class="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 px-4 py-2 rounded-full bg-obsidian/85 backdrop-blur-xl border border-alabaster/15 shadow-xl max-w-[92%]">
+          <span class="font-mono text-[11px] text-alabaster/75 whitespace-nowrap">遮罩孔徑</span>
+          <input id="clip-aperture" type="range" min="15" max="85" value="36" class="w-28 sm:w-44" />
+          <span id="clip-aperture-label" class="font-mono text-xs text-gold w-9 text-right tabular-nums">36%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         02. CLICK PHYSICS — 有無「按壓物理回饋」的 KLIO 真實元件體感對照
+    ======================================================================== -->
+    <section id="stage-1" class="stage-panel flex-col gap-3.5 flex-1">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-2.5 border-b border-alabaster/[0.09]">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-gold uppercase">
+            <span>02 / CLICK PHYSICS</span>
+            <span class="text-alabaster/25">·</span>
+            <span class="text-alabaster/65">應用場景：CALCUKLIO 鍵盤、主題開關與報告收藏鈕</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-alabaster mt-1">按壓物理回饋：一按就懂「死板按鈕 vs 實體手感」</h1>
+          <p class="text-xs sm:text-sm text-alabaster/65 mt-0.5 leading-relaxed">
+            Click Physics 不是噴火星特效，而是給網頁元件「下壓深度、陰影貼合與彈簧回彈」。切換下方 <strong class="text-alabaster">ON / OFF</strong>，直接操作這三個 KLIO 真實元件感受差別。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="cp-toggle-physics" class="px-3 py-1.5 rounded-full text-xs font-mono border pill-active transition cursor-pointer">物理回饋：ON</button>
+          <button id="cp-toggle-sound" class="px-3 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">按鍵微音效：OFF</button>
+        </div>
+      </div>
+
+      <div id="click-stage" class="no-select relative w-full rounded-xl overflow-hidden border border-alabaster/15 bg-elevated grid grid-cols-1 md:grid-cols-12 shadow-2xl">
+
+        <!-- Left: Real Working CALCUKLIO Mini Mechanical Keypad -->
+        <div class="md:col-span-6 p-5 sm:p-7 flex flex-col justify-between gap-4 border-b md:border-b-0 md:border-r border-alabaster/10 bg-obsidian/55">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-[10px] tracking-widest text-gold uppercase">KLIO TOOL · CALCUKLIO</span>
+              <h2 class="font-display text-base sm:text-lg font-bold text-alabaster">實體鍵帽計算機（真的能算）</h2>
+            </div>
+            <span id="cp-mode-badge" class="px-2 py-0.5 rounded font-mono text-[10px] bg-gold/15 text-gold border border-gold/30">SPRING ON</span>
+          </div>
+
+          <!-- LCD Screen -->
+          <div class="rounded-lg bg-black/80 border border-alabaster/15 px-4 py-3 text-right">
+            <div id="calc-expr" class="font-mono text-[11px] text-muted h-4 truncate">17 × 20</div>
+            <div id="calc-display" class="font-mono text-2xl sm:text-3xl font-bold text-alabaster tabular-nums tracking-tight">340</div>
+          </div>
+
+          <!-- 4x4 Tactile Keycaps -->
+          <div id="calc-keypad" class="grid grid-cols-4 gap-2 sm:gap-2.5">
+            <!-- Injected by JS -->
+          </div>
+          <p class="font-mono text-[11px] text-muted">試試按幾組數字，再點右上角「物理回饋：OFF」對比一般扁平按鈕。</p>
+        </div>
+
+        <!-- Right: 2 Real KLIO Editorial UI Controls -->
+        <div class="md:col-span-6 p-5 sm:p-7 flex flex-col justify-between gap-5">
+
+          <!-- Widget A: KLIO Obsidian / Ivory Theme Lever -->
+          <div id="cp-theme-preview" class="rounded-xl p-4 sm:p-5 border border-alabaster/15 bg-obsidian transition-colors duration-300 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <span class="font-mono text-[10px] tracking-widest uppercase text-gold">KLIO SHELL · 雙主題切換</span>
+                <h3 id="cp-theme-title" class="font-display text-base font-bold text-alabaster mt-0.5">黑曜石閱讀模式</h3>
+              </div>
+              <!-- Physical Toggle Track -->
+              <button id="cp-theme-switch" type="button" aria-label="切換深淺主題" class="relative w-16 h-9 rounded-full bg-subtle border border-alabaster/20 p-1 cursor-pointer focus:outline-none shrink-0">
+                <div id="cp-theme-knob" class="w-7 h-7 rounded-full bg-gold shadow-md flex items-center justify-center text-[11px] font-bold text-obsidian">☾</div>
+              </button>
+            </div>
+            <p id="cp-theme-desc" class="text-xs text-alabaster/65 leading-relaxed">
+              點擊開關切換 KLIO 的黑曜石／象牙紙本卡片。開啟物理回饋時，撥桿會有明顯的慣性過衝與卡榫落位感。
+            </p>
+          </div>
+
+          <!-- Widget B: KLIO Report Save / Bookmark Button -->
+          <div class="rounded-xl p-4 sm:p-5 border border-alabaster/12 bg-obsidian/65 flex flex-col gap-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="font-mono text-[10px] tracking-widest uppercase text-techBlue">KLIO REPORT · 報告底部互動</span>
+                <h3 class="font-display text-base font-bold text-alabaster mt-0.5">十七支手機，二十年手感</h3>
+                <p class="text-xs text-muted mt-0.5">長按或點擊收藏，感受壓縮形變與回彈確認。</p>
+              </div>
+              <span id="cp-save-count" class="font-mono text-xs px-2.5 py-1 rounded-md bg-elevated border border-alabaster/12 text-gold tabular-nums shrink-0">★ 52</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="cp-save-btn" type="button" class="relative overflow-hidden px-4 py-2.5 rounded-lg bg-gold text-obsidian font-display font-bold text-xs sm:text-sm cursor-pointer focus:outline-none flex items-center gap-2">
+                <span id="cp-save-icon" class="inline-block">☆</span>
+                <span id="cp-save-text">收藏這篇筆記</span>
+              </button>
+              <button id="cp-copy-btn" type="button" class="px-3.5 py-2.5 rounded-lg bg-elevated border border-alabaster/18 text-alabaster font-mono text-xs cursor-pointer focus:outline-none">
+                複製連結
+              </button>
+            </div>
+          </div>
+
+          <!-- Why it matters summary -->
+          <div class="rounded-lg px-3.5 py-2.5 bg-gold/[0.07] border border-gold/25 flex items-center justify-between gap-3">
+            <span class="text-xs text-alabaster/80">
+              <strong class="text-gold">差別在哪？</strong> 物理回饋 = 按下縮 4px（陰影壓扁）→ 放開彈簧過衝回彈，不需要花俏特效就能讓整個網站顯得高級。
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         03. CURSOR REVEAL — 硬體外觀 ↔ 微距細節 / 熱成像透視鏡
+    ======================================================================== -->
+    <section id="stage-2" class="stage-panel flex-col gap-3.5 flex-1">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-2.5 border-b border-alabaster/[0.09]">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-gold uppercase">
+            <span>03 / CURSOR REVEAL</span>
+            <span class="text-alabaster/25">·</span>
+            <span class="text-alabaster/65">應用場景：硬體開箱與工藝微距檢視</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-alabaster mt-1">硬體光學透視鏡：整機外觀 ↔ 背面／微距工藝</h1>
+          <p class="text-xs sm:text-sm text-alabaster/65 mt-0.5 leading-relaxed">
+            取代假想的 3D 齒輪——直接用 KLIO 筆電與手機檔案的成對實拍圖，滑過機身即可透視背面散熱幾何、蔡司鏡頭模組與小紅點鍵盤細節。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-xrayitem="rog" class="xray-item-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-active transition cursor-pointer">ROG Phone 正/背</button>
+          <button data-xrayitem="vivo" class="xray-item-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">vivo X300 鏡頭</button>
+          <button data-xrayitem="x260" class="xray-item-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">ThinkPad X260</button>
+          <button data-xrayitem="mbp" class="xray-item-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">MBP 15 Retina</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button data-xraymode="detail" class="xray-mode-btn px-2.5 py-1 rounded-full text-[11px] font-mono border pill-active transition cursor-pointer">細節透視 Detail</button>
+          <button data-xraymode="thermal" class="xray-mode-btn px-2.5 py-1 rounded-full text-[11px] font-mono border pill-idle transition cursor-pointer">熱像高對比 Thermal</button>
+        </div>
+        <div class="flex items-center gap-2 bg-elevated px-3 py-1 rounded-full border border-alabaster/10">
+          <span class="font-mono text-[11px] text-muted">鏡片半徑</span>
+          <input id="xray-radius" type="range" min="65" max="195" value="125" class="w-24 sm:w-32" />
+        </div>
+      </div>
+
+      <div id="xray-container" class="no-select relative w-full h-[430px] sm:h-[540px] rounded-xl overflow-hidden border border-alabaster/15 bg-obsidian cursor-none shadow-2xl touch-none">
+        <canvas id="xray-canvas" class="w-full h-full block"></canvas>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         04. PARTICLE VORTEX — KLIO 52 篇研究知識星雲
+    ======================================================================== -->
+    <section id="stage-3" class="stage-panel flex-col gap-3.5 flex-1">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-2.5 border-b border-alabaster/[0.09]">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-gold uppercase">
+            <span>04 / PARTICLE VORTEX</span>
+            <span class="text-alabaster/25">·</span>
+            <span class="text-alabaster/65">應用場景：KLIO 知識圖譜與專題氛圍場</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-alabaster mt-1">KLIO 52 篇研究筆記 × 四大專題引力場</h1>
+          <p class="text-xs sm:text-sm text-alabaster/65 mt-0.5 leading-relaxed">
+            以全站四大主題色系（AI 藍、商業綠、車庫金、生活琥珀）驅動 1,800 條流體軌跡。按住畫面觸發「知識收斂」，放開時向外發散。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-vpalette="all" class="vortex-pal-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-active transition cursor-pointer">全站 52 篇</button>
+          <button data-vpalette="ai" class="vortex-pal-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">AI 實戰</button>
+          <button data-vpalette="garage" class="vortex-pal-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">科技車庫</button>
+          <button data-vpalette="biz" class="vortex-pal-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">商業一人公司</button>
+        </div>
+      </div>
+
+      <div class="no-select relative w-full h-[430px] sm:h-[540px] rounded-xl overflow-hidden border border-alabaster/15 bg-obsidian shadow-2xl touch-none">
+        <canvas id="vortex-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+        <!-- Floating Topic Telemetry -->
+        <div class="absolute top-3.5 left-3.5 right-3.5 flex flex-wrap justify-between items-start gap-2 pointer-events-none">
+          <div class="px-3 py-1.5 rounded-lg bg-obsidian/75 backdrop-blur-md border border-alabaster/12">
+            <span id="vortex-series-name" class="font-mono text-xs text-gold font-semibold block">ALL SERIES · 52 REPORTS</span>
+            <span id="vortex-series-desc" class="text-[11px] text-alabaster/70">科技與 AI · 商業與市場 · 科技玩物 · 生活與設計</span>
+          </div>
+          <span class="hidden sm:inline-block px-2.5 py-1 rounded-md bg-obsidian/70 border border-alabaster/10 font-mono text-[10px] text-alabaster/65">長按畫面：知識收斂 · 放開：發散</span>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="absolute bottom-3.5 left-3.5 right-3.5 sm:left-auto sm:right-3.5 z-10 flex flex-wrap items-center justify-between sm:justify-end gap-3.5 px-3.5 py-2 rounded-xl bg-obsidian/85 backdrop-blur-xl border border-alabaster/15">
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[11px] text-muted">角速度</span>
+            <input id="vortex-swirl" type="range" min="0.4" max="2.6" step="0.1" value="1.2" class="w-20 sm:w-24" />
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-[11px] text-muted">擾動度</span>
+            <input id="vortex-turb" type="range" min="0" max="2.4" step="0.1" value="0.9" class="w-20 sm:w-24" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         05. CURSOR REPEL — KLIO 品牌標語與 8 大隱私工具磁感力場
+    ======================================================================== -->
+    <section id="stage-4" class="stage-panel flex-col gap-3.5 flex-1">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-2.5 border-b border-alabaster/[0.09]">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-gold uppercase">
+            <span>05 / CURSOR REPEL</span>
+            <span class="text-alabaster/25">·</span>
+            <span class="text-alabaster/65">應用場景：品牌視覺宣言 &amp; 工具箱導覽</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-alabaster mt-1">品牌標語動態排斥 × 8 大本地工具磁感場</h1>
+          <p class="text-xs sm:text-sm text-alabaster/65 mt-0.5 leading-relaxed">
+            以平方反比排斥力場呈現 KLIO 品牌標語「THINK SMART」與 8 個零上傳本地工具（PDF、RMBG、CALCUKLIO 等）的磁感互動。
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button data-repelview="typography" class="repel-view-btn px-3 py-1.5 rounded-full text-xs font-mono border pill-active transition cursor-pointer">KLIO 品牌字場</button>
+          <button data-repelview="needles" class="repel-view-btn px-3 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">8 工具磁感微針</button>
+        </div>
+      </div>
+
+      <div class="no-select relative w-full h-[430px] sm:h-[540px] rounded-xl overflow-hidden border border-alabaster/15 bg-obsidian shadow-2xl touch-none">
+        <canvas id="repel-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+        <!-- Real KLIO 8 Tools Legend -->
+        <div id="repel-tools-strip" class="hidden absolute bottom-3.5 left-3.5 right-3.5 pointer-events-none flex-wrap justify-center gap-1.5">
+          <span class="px-2 py-0.5 rounded bg-obsidian/80 border border-alabaster/15 font-mono text-[10px] text-alabaster/80">PDF</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian/80 border border-alabaster/15 font-mono text-[10px] text-alabaster/80">CALCUKLIO</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian/80 border border-alabaster/15 font-mono text-[10px] text-alabaster/80">RMBG</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian/80 border border-alabaster/15 font-mono text-[10px] text-alabaster/80">PHOTO</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian/80 border border-alabaster/15 font-mono text-[10px] text-alabaster/80">COLOR</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian/80 border border-alabaster/15 font-mono text-[10px] text-alabaster/80">SCREENTEST</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian/80 border border-alabaster/15 font-mono text-[10px] text-alabaster/80">FLY</span>
+          <span class="px-2 py-0.5 rounded bg-obsidian/80 border border-alabaster/15 font-mono text-[10px] text-alabaster/80">EBOOK</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         06. IMAGE SEQUENCE — 小摺疊外螢幕進化史 & 17 支手機時間軸
+    ======================================================================== -->
+    <section id="stage-5" class="stage-panel flex-col gap-3.5 flex-1">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-2.5 border-b border-alabaster/[0.09]">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-gold uppercase">
+            <span>06 / IMAGE SEQUENCE</span>
+            <span class="text-alabaster/25">·</span>
+            <span class="text-alabaster/65">應用場景：硬體演進史滾動敘事</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-alabaster mt-1">硬體演進序列軸：小摺疊外螢幕 &amp; 二十年手機史</h1>
+          <p class="text-xs sm:text-sm text-alabaster/65 mt-0.5 leading-relaxed">
+            在畫布上滾動滑鼠滾輪、左右拖曳或拉動下方時間軸，逐幀檢視真實機種演進，並同步切換對應年代的編輯筆記。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-seqtrack="flip" class="seq-track-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-active transition cursor-pointer">小摺疊 2020→2024</button>
+          <button data-seqtrack="phones" class="seq-track-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">手機史 2001→2025</button>
+          <span id="seq-timecode" class="font-mono text-xs text-gold font-semibold px-2.5 py-1 rounded-full bg-elevated border border-alabaster/12 tabular-nums">01 / 120F</span>
+        </div>
+      </div>
+
+      <div id="seq-container" class="no-select relative w-full h-[460px] sm:h-[540px] rounded-xl overflow-hidden border border-alabaster/15 bg-gradient-to-b from-elevated to-obsidian shadow-2xl flex flex-col justify-between touch-none">
+        <canvas id="seq-canvas" class="absolute inset-0 w-full h-full block cursor-ew-resize"></canvas>
+
+        <!-- Synchronized Editorial Callout -->
+        <div class="relative z-10 p-4 sm:p-7 flex justify-between items-start gap-3 pointer-events-none">
+          <div class="max-w-md bg-obsidian/70 backdrop-blur-md border border-alabaster/12 rounded-xl px-4 py-3">
+            <span id="seq-callout-era" class="font-mono text-[11px] tracking-[0.16em] text-gold uppercase">2020 · GALAXY Z FLIP</span>
+            <h2 id="seq-callout-title" class="font-display text-lg sm:text-2xl font-extrabold text-alabaster mt-0.5">1.1 吋條狀通知副螢幕</h2>
+            <p id="seq-callout-desc" class="text-xs text-alabaster/70 mt-1 leading-relaxed">初代小摺疊的外螢幕僅能看時間與來電，幾乎所有操作都仍得掀開機身。</p>
+          </div>
+          <div class="hidden sm:flex flex-col items-end font-mono text-[11px] text-alabaster/55 bg-obsidian/65 px-3 py-2 rounded-lg border border-alabaster/10">
+            <span>滾輪 / 左右拖曳檢視</span>
+            <span id="seq-camera-angle" class="text-gold mt-0.5 tabular-nums">STAGE 1 / 4</span>
+          </div>
+        </div>
+
+        <!-- Scrubber Console -->
+        <div class="relative z-10 p-3.5 sm:px-7 sm:py-4 bg-gradient-to-t from-black/95 via-black/80 to-transparent flex items-center gap-3 sm:gap-4">
+          <button id="seq-autoplay-btn" class="px-3 py-1.5 rounded-full bg-alabaster/10 hover:bg-alabaster/20 border border-alabaster/15 font-mono text-xs text-alabaster transition shrink-0 cursor-pointer">
+            ▶ 播放
+          </button>
+          <div class="flex-1 flex flex-col gap-1.5 min-w-0">
+            <input id="seq-slider" type="range" min="0" max="119" value="0" class="w-full" />
+            <div id="seq-ticks" class="flex justify-between font-mono text-[10px] text-alabaster/45 px-0.5">
+              <span>2020 Z Flip</span>
+              <span>2021 Z Flip3</span>
+              <span>2023 Z Flip5</span>
+              <span>2024 Razr 50U</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         07. SPRING PHYSICS — KLIO 三大硬體專題卡片（可抓取甩動）
+    ======================================================================== -->
+    <section id="stage-6" class="stage-panel flex-col gap-3.5 flex-1">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-2.5 border-b border-alabaster/[0.09]">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-gold uppercase">
+            <span>07 / SPRING PHYSICS</span>
+            <span class="text-alabaster/25">·</span>
+            <span class="text-alabaster/65">應用場景：科技玩物與車庫三大長篇專題</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-alabaster mt-1">編輯室專題實體吊牌（二維彈簧與力矩擺盪）</h1>
+          <p class="text-xs sm:text-sm text-alabaster/65 mt-0.5 leading-relaxed">
+            抓住任意一張 KLIO 專題卡片邊角並甩出！依據抓取點的偏心位置即時計算力矩擺盪，並可調整剛性、阻尼與質量改變物理手感。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-springpreset="snappy" class="spring-preset-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-active transition cursor-pointer">清脆回彈</button>
+          <button data-springpreset="jelly" class="spring-preset-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">果凍 Q 彈</button>
+          <button data-springpreset="heavy" class="spring-preset-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">厚重阻尼</button>
+        </div>
+      </div>
+
+      <div id="spring-stage" class="no-select relative w-full h-[500px] sm:h-[550px] rounded-xl overflow-hidden border border-alabaster/15 bg-obsidian shadow-2xl flex flex-col justify-between">
+        <canvas id="spring-lines-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+        <!-- 3 Draggable Real KLIO Series Cards -->
+        <div id="spring-cards-layer" class="relative flex-1 w-full touch-none">
+          <!-- Card 1: Phone History -->
+          <div data-cardidx="0" class="spring-pass-card absolute w-44 sm:w-60 p-3.5 sm:p-4 rounded-xl klio-hardware-surface border border-gold/35 shadow-[0_22px_44px_rgba(0,0,0,0.85)] cursor-grab active:cursor-grabbing">
+            <div class="flex justify-between items-center mb-2 pointer-events-none">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-gold/15 text-gold border border-gold/30">SERIES 01</span>
+              <span class="font-mono text-[10px] text-muted">17 DEVICES</span>
+            </div>
+            <div class="h-20 sm:h-24 rounded-lg bg-black/45 border border-alabaster/10 flex items-center justify-center p-2 mb-2.5 pointer-events-none overflow-hidden">
+              <img src="../../assets/images/phone-history/part1/sharp-t923-white-hq.webp" alt="SHARP WX-T923" class="h-full object-contain" />
+            </div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-alabaster pointer-events-none leading-snug">十七支手機，二十年手感</h3>
+            <p class="text-[11px] text-muted mt-1 pointer-events-none line-clamp-2">從 Nokia 8310 到 AQUOS R10 的硬體設計史。</p>
+          </div>
+
+          <!-- Card 2: Mobility Garage -->
+          <div data-cardidx="1" class="spring-pass-card absolute w-44 sm:w-60 p-3.5 sm:p-4 rounded-xl bg-gradient-to-br from-emerald-950/70 via-elevated to-obsidian border border-bizGreen/35 shadow-[0_22px_44px_rgba(0,0,0,0.85)] cursor-grab active:cursor-grabbing">
+            <div class="flex justify-between items-center mb-2 pointer-events-none">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-bizGreen/15 text-bizGreen border border-bizGreen/30">SERIES 02</span>
+              <span class="font-mono text-[10px] text-muted">12 VEHICLES</span>
+            </div>
+            <div class="h-20 sm:h-24 rounded-lg bg-black/45 border border-alabaster/10 mb-2.5 pointer-events-none overflow-hidden">
+              <img src="../mobility-garage-notes/images/12-tesla-modely-juniper.jpg" alt="Tesla Model Y Juniper" class="w-full h-full object-cover" />
+            </div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-alabaster pointer-events-none leading-snug">十二台車的移動車庫</h3>
+            <p class="text-[11px] text-muted mt-1 pointer-events-none line-clamp-2">從白牌速克達、G35 到 Model Y Juniper。</p>
+          </div>
+
+          <!-- Card 3: Gaming Hardware -->
+          <div data-cardidx="2" class="spring-pass-card absolute w-44 sm:w-60 p-3.5 sm:p-4 rounded-xl bg-gradient-to-br from-sky-950/70 via-elevated to-obsidian border border-techBlue/35 shadow-[0_22px_44px_rgba(0,0,0,0.85)] cursor-grab active:cursor-grabbing">
+            <div class="flex justify-between items-center mb-2 pointer-events-none">
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-techBlue/15 text-techBlue border border-techBlue/30">SERIES 03</span>
+              <span class="font-mono text-[10px] text-muted">12 SYSTEMS</span>
+            </div>
+            <div class="h-20 sm:h-24 rounded-lg bg-black/45 border border-alabaster/10 mb-2.5 pointer-events-none overflow-hidden">
+              <img src="../gaming-hardware-notes/images/ps5.jpg" alt="PlayStation 5" class="w-full h-full object-cover" />
+            </div>
+            <h3 class="font-display text-sm sm:text-base font-bold text-alabaster pointer-events-none leading-snug">電玩與 PC 硬體編年史</h3>
+            <p class="text-[11px] text-muted mt-1 pointer-events-none line-clamp-2">Sega Saturn、Q6600 到 PS5 的世代記憶。</p>
+          </div>
+        </div>
+
+        <!-- Physics Tuning Console -->
+        <div class="relative z-20 px-4 py-3 bg-obsidian/90 backdrop-blur-xl border-t border-alabaster/10 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4">
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-[11px] text-muted whitespace-nowrap">剛性 K</span>
+            <input id="sp-stiffness" type="range" min="60" max="420" value="210" class="flex-1" />
+            <span id="sp-stiffness-val" class="font-mono text-xs text-gold w-8 text-right tabular-nums">210</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-[11px] text-muted whitespace-nowrap">阻尼 C</span>
+            <input id="sp-damping" type="range" min="3" max="32" value="14" class="flex-1" />
+            <span id="sp-damping-val" class="font-mono text-xs text-gold w-8 text-right tabular-nums">14</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-[11px] text-muted whitespace-nowrap">質量 M</span>
+            <input id="sp-mass" type="range" min="0.5" max="3.5" step="0.1" value="1.1" class="flex-1" />
+            <span id="sp-mass-val" class="font-mono text-xs text-gold w-8 text-right tabular-nums">1.1</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         08. 3D PRODUCT FLIP — 雙面硬體檔案卡（正反實機 + 規格短評）
+    ======================================================================== -->
+    <section id="stage-7" class="stage-panel flex-col gap-3.5 flex-1">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-2.5 border-b border-alabaster/[0.09]">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-gold uppercase">
+            <span>08 / 3D PRODUCT FLIP</span>
+            <span class="text-alabaster/25">·</span>
+            <span class="text-alabaster/65">應用場景：硬體檔案卡正反翻閱</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-alabaster mt-1">真實收藏硬體 3D 雙面檔案卡</h1>
+          <p class="text-xs sm:text-sm text-alabaster/65 mt-0.5 leading-relaxed">
+            具備真實金屬厚度邊框的 3D 檔案卡：正面看實機外觀，點擊翻面或按住 360° 自由旋轉，檢視背面結構、關鍵規格與 KLIO 編輯短評。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-flipitem="rog" class="flip-item-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-active transition cursor-pointer">ROG Phone</button>
+          <button data-flipitem="razr" class="flip-item-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">Razr 50U</button>
+          <button data-flipitem="r10" class="flip-item-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">AQUOS R10</button>
+          <button data-flipitem="x260" class="flip-item-btn px-2.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">ThinkPad X260</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="flip-to-front" class="px-3 py-1 rounded-full text-xs font-mono border pill-active transition cursor-pointer">正面外觀 Front</button>
+          <button id="flip-to-back" class="px-3 py-1 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">背面規格 Back</button>
+        </div>
+        <span class="font-mono text-[11px] text-muted">點擊翻面 · 拖曳 360° 旋轉</span>
+      </div>
+
+      <div id="flip3d-arena" class="no-select relative w-full h-[460px] sm:h-[540px] rounded-xl overflow-hidden border border-alabaster/15 bg-obsidian flex flex-col items-center justify-center perspective-1400 cursor-grab active:cursor-grabbing shadow-2xl touch-none">
+        <div class="absolute w-80 h-80 rounded-full bg-gold/[0.08] blur-3xl pointer-events-none"></div>
+        <div id="flip3d-floor-shadow" class="absolute bottom-8 w-56 h-8 rounded-full bg-black/90 blur-xl pointer-events-none transition-transform duration-200"></div>
+
+        <!-- 3D Extruded Hardware Dossier Card -->
+        <div id="flip3d-chassis" class="relative w-[276px] sm:w-[310px] h-[380px] sm:h-[410px] preserve-3d">
+          <!-- FRONT FACE -->
+          <div class="absolute inset-0 rounded-2xl klio-hardware-surface border border-alabaster/22 p-5 flex flex-col justify-between backface-hidden shadow-2xl" style="transform: translateZ(12px);">
+            <div class="flex justify-between items-center">
+              <span id="flip-front-kicker" class="font-mono text-[10px] tracking-widest text-gold uppercase">2018 · PART 3</span>
+              <span class="px-2 py-0.5 rounded bg-alabaster/10 font-mono text-[10px] text-alabaster/75">FRONT</span>
+            </div>
+
+            <div class="my-auto flex items-center justify-center h-48 sm:h-52 py-2">
+              <img id="flip-front-img" src="../../assets/images/phone-history/part3/rog-phone-1-hq.webp" alt="Hardware front" class="max-h-full max-w-[88%] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.75)]" />
+            </div>
+
+            <div>
+              <h2 id="flip-front-title" class="font-display text-xl font-extrabold text-alabaster">ROG Phone 初代目</h2>
+              <p id="flip-front-sub" class="text-xs text-muted mt-0.5">把手機做成電競行李箱的極致年代</p>
+              <div class="mt-3 pt-2.5 border-t border-alabaster/10 flex justify-between font-mono text-[10px] text-alabaster/55">
+                <span>KLIO HARDWARE ARCHIVE</span>
+                <span class="text-gold">FLIP FOR SPECS ↻</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BACK FACE -->
+          <div class="absolute inset-0 rounded-2xl bg-gradient-to-b from-elevated via-obsidian to-black border border-gold/40 p-5 flex flex-col justify-between backface-hidden shadow-2xl" style="transform: rotateY(180deg) translateZ(12px);">
+            <div class="flex justify-between items-center border-b border-alabaster/10 pb-2">
+              <span id="flip-back-kicker" class="font-mono text-[11px] text-gold font-semibold">ARCHIVE SPEC SHEET</span>
+              <span class="font-mono text-[10px] text-muted">BACK</span>
+            </div>
+
+            <div class="h-28 sm:h-32 rounded-xl bg-black/55 border border-alabaster/10 flex items-center justify-center p-2 overflow-hidden">
+              <img id="flip-back-img" src="../../assets/images/phone-history/part3/rog-phone-1-back.webp" alt="Hardware back" class="max-h-full max-w-full object-contain" />
+            </div>
+
+            <div id="flip-back-specs" class="space-y-1.5 font-mono text-[11px]">
+              <!-- Populated by JS -->
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-gold/10 border border-gold/25">
+              <p id="flip-back-note" class="text-[11px] text-alabaster/85 leading-relaxed">附贈雙螢幕底座、散熱風扇與手把，是智慧型手機最不計成本的硬體實驗。</p>
+            </div>
+          </div>
+
+          <!-- 3D Extruded Metallic Side Walls (24px thickness) -->
+          <div class="absolute top-3 bottom-3 left-0 w-[24px] bg-gradient-to-r from-zinc-600 to-zinc-800 border-y border-alabaster/20" style="transform: rotateY(-90deg) translateZ(12px);"></div>
+          <div class="absolute top-3 bottom-3 right-0 w-[24px] bg-gradient-to-l from-zinc-600 to-zinc-800 border-y border-alabaster/20" style="transform: rotateY(90deg) translateZ(12px);"></div>
+          <div class="absolute left-3 right-3 top-0 h-[24px] bg-zinc-700 border-x border-alabaster/20" style="transform: rotateX(90deg) translateZ(12px);"></div>
+          <div class="absolute left-3 right-3 bottom-0 h-[24px] bg-zinc-900 border-x border-alabaster/20" style="transform: rotateX(-90deg) translateZ(12px);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         09. 3D HOVER TILT — KLIO 精選深度報告五層景深典藏卡
+    ======================================================================== -->
+    <section id="stage-8" class="stage-panel flex-col gap-3.5 flex-1">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-2.5 border-b border-alabaster/[0.09]">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wider text-gold uppercase">
+            <span>09 / 3D HOVER TILT</span>
+            <span class="text-alabaster/25">·</span>
+            <span class="text-alabaster/65">應用場景：首頁精選封面與典藏卡</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-alabaster mt-1">KLIO 精選報告五層景深典藏海報</h1>
+          <p class="text-xs sm:text-sm text-alabaster/65 mt-0.5 leading-relaxed">
+            以 KLIO 真實報告封面視覺打造 5 層 Z 軸視差（<code class="text-gold">-15px</code> 至 <code class="text-gold">+50px</code>）與全息高光折射；手機端可開啟自動懸浮演示或手指滑動體驗。
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="tilt-autofloat-btn" class="px-3.5 py-1.5 rounded-full text-xs font-mono border pill-idle transition cursor-pointer">
+            自動懸浮演示：OFF
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full rounded-xl border border-alabaster/15 bg-obsidian p-4 sm:p-8 flex items-center justify-center shadow-2xl">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl perspective-1400">
+
+          <!-- Card 1: AI Image Prompt Style Guide -->
+          <div class="holo-tilt-card no-select relative h-[370px] sm:h-[400px] rounded-2xl bg-elevated border border-alabaster/15 p-5 flex flex-col justify-between preserve-3d cursor-pointer shadow-2xl overflow-hidden">
+            <img src="../../assets/images/prompt_hero.png" alt="AI 生圖排版實戰" class="absolute inset-0 w-full h-full object-cover opacity-45 pointer-events-none" />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/60 to-obsidian/35 pointer-events-none"></div>
+            <div class="holo-layer holo-foil absolute inset-0 rounded-2xl pointer-events-none opacity-0 transition-opacity duration-300"></div>
+            <div class="glare-layer absolute inset-0 rounded-2xl pointer-events-none opacity-0 transition-opacity duration-300"></div>
+            <div class="absolute inset-3 rounded-xl border border-gold/20 pointer-events-none" style="transform: translateZ(-12px);"></div>
+
+            <div class="relative flex justify-between items-center" style="transform: translateZ(20px);">
+              <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-lifeAmber/20 text-lifeAmber border border-lifeAmber/40 backdrop-blur-sm">生活與設計</span>
+              <span class="font-mono text-[10px] text-alabaster/70">2026-07-08</span>
+            </div>
+
+            <div class="relative my-auto pt-16" style="transform: translateZ(46px);">
+              <span class="font-mono text-[10px] tracking-widest text-gold uppercase">18 PROMPTS · 5-LAYER SYSTEM</span>
+              <h3 class="font-display text-2xl font-extrabold text-alabaster tracking-tight mt-1 leading-snug">AI 生圖排版實戰</h3>
+              <p class="text-xs text-alabaster/75 mt-1.5 leading-relaxed">拆解五層海報結構、字體配置與模型視覺差異。</p>
+            </div>
+
+            <div class="relative pt-3 border-t border-alabaster/15 flex justify-between items-center font-mono text-[10px]" style="transform: translateZ(32px);">
+              <span class="text-alabaster/65">Z-DEPTH: 5 LAYERS</span>
+              <a href="../../reports/20260708_ai_image_prompt_style_guide.html" class="text-gold hover:underline">閱讀報告 →</a>
+            </div>
+          </div>
+
+          <!-- Card 2: ARRI Cinematography / AI Trend -->
+          <div class="holo-tilt-card no-select relative h-[370px] sm:h-[400px] rounded-2xl bg-elevated border border-alabaster/15 p-5 flex flex-col justify-between preserve-3d cursor-pointer shadow-2xl overflow-hidden">
+            <img src="../../assets/images/202608/arri_cinematography.jpg" alt="ARRI 影像與主權" class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none" />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/60 to-obsidian/35 pointer-events-none"></div>
+            <div class="holo-layer holo-foil absolute inset-0 rounded-2xl pointer-events-none opacity-0 transition-opacity duration-300"></div>
+            <div class="glare-layer absolute inset-0 rounded-2xl pointer-events-none opacity-0 transition-opacity duration-300"></div>
+            <div class="absolute inset-3 rounded-xl border border-techBlue/20 pointer-events-none" style="transform: translateZ(-12px);"></div>
+
+            <div class="relative flex justify-between items-center" style="transform: translateZ(20px);">
+              <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-techBlue/20 text-techBlue border border-techBlue/40 backdrop-blur-sm">科技與 AI</span>
+              <span class="font-mono text-[10px] text-alabaster/70">2026-08-17</span>
+            </div>
+
+            <div class="relative my-auto pt-16" style="transform: translateZ(46px);">
+              <span class="font-mono text-[10px] tracking-widest text-techBlue uppercase">SOVEREIGNTY &amp; MICRO UNICORN</span>
+              <h3 class="font-display text-2xl font-extrabold text-alabaster tracking-tight mt-1 leading-snug">小國 AI 避險策略</h3>
+              <p class="text-xs text-alabaster/75 mt-1.5 leading-relaxed">主權算力邊界、合規浮水印盲點與兩人微型獨角獸。</p>
+            </div>
+
+            <div class="relative pt-3 border-t border-alabaster/15 flex justify-between items-center font-mono text-[10px]" style="transform: translateZ(32px);">
+              <span class="text-alabaster/65">SPECULAR: RADIAL</span>
+              <a href="../../reports/20260817_ai_trend_sovereignty.html" class="text-techBlue hover:underline">閱讀報告 →</a>
+            </div>
+          </div>
+
+          <!-- Card 3: AI Infrastructure & Power -->
+          <div class="holo-tilt-card no-select relative h-[370px] sm:h-[400px] rounded-2xl bg-elevated border border-alabaster/15 p-5 flex flex-col justify-between preserve-3d cursor-pointer shadow-2xl overflow-hidden">
+            <img src="../../assets/images/power_plant_cover.png" alt="AI 算力的能源賽局" class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none" />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/60 to-obsidian/35 pointer-events-none"></div>
+            <div class="holo-layer holo-foil absolute inset-0 rounded-2xl pointer-events-none opacity-0 transition-opacity duration-300"></div>
+            <div class="glare-layer absolute inset-0 rounded-2xl pointer-events-none opacity-0 transition-opacity duration-300"></div>
+            <div class="absolute inset-3 rounded-xl border border-bizGreen/20 pointer-events-none" style="transform: translateZ(-12px);"></div>
+
+            <div class="relative flex justify-between items-center" style="transform: translateZ(20px);">
+              <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] bg-bizGreen/20 text-bizGreen border border-bizGreen/40 backdrop-blur-sm">算力與能源</span>
+              <span class="font-mono text-[10px] text-alabaster/70">2026-08-05</span>
+            </div>
+
+            <div class="relative my-auto pt-16" style="transform: translateZ(46px);">
+              <span class="font-mono text-[10px] tracking-widest text-bizGreen uppercase">INFRASTRUCTURE · POWER GRID</span>
+              <h3 class="font-display text-2xl font-extrabold text-alabaster tracking-tight mt-1 leading-snug">AI 算力的能源賽局</h3>
+              <p class="text-xs text-alabaster/75 mt-1.5 leading-relaxed">從 18 層寶塔架構到摩爾定律放緩下的台股供電鏈。</p>
+            </div>
+
+            <div class="relative pt-3 border-t border-alabaster/15 flex justify-between items-center font-mono text-[10px]" style="transform: translateZ(32px);">
+              <span class="text-alabaster/65">FOIL: IRIDESCENT</span>
+              <a href="../../reports/20260805_ai_infrastructure.html" class="text-bizGreen hover:underline">閱讀報告 →</a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       00. SLIDING PILL NAVIGATION & KEYBOARD CONTROLLER
+    ========================================================================= */
+    const NAV_ITEMS = [
+      { id: 0, num: '01', name: '實拍遮罩' },
+      { id: 1, num: '02', name: '按壓回饋' },
+      { id: 2, num: '03', name: '微距透視' },
+      { id: 3, num: '04', name: '知識星雲' },
+      { id: 4, num: '05', name: '品牌力場' },
+      { id: 5, num: '06', name: '演進序列' },
+      { id: 6, num: '07', name: '專題吊牌' },
+      { id: 7, num: '08', name: '3D 檔案卡' },
+      { id: 8, num: '09', name: '景深海報' },
+    ];
+
+    let currentTab = 0;
+    const pillNav = document.getElementById('pill-nav');
+    const slidingPill = document.getElementById('nav-sliding-pill');
+    const navIndexLabel = document.getElementById('nav-index-label');
+
+    NAV_ITEMS.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.className = 'nav-pill-item relative z-10 shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 flex items-center gap-1.5 cursor-pointer';
+      btn.dataset.idx = item.id;
+      btn.innerHTML = `<span class="font-mono text-[10px] opacity-60">${item.num}</span><span>${item.name}</span>`;
+      btn.addEventListener('click', () => activateTab(item.id));
+      pillNav.appendChild(btn);
+    });
+
+    function positionSlidingPill(btn) {
+      if (!btn) return;
+      slidingPill.style.left = `${btn.offsetLeft}px`;
+      slidingPill.style.width = `${btn.offsetWidth}px`;
+    }
+
+    function activateTab(idx) {
+      if (idx < 0) idx = NAV_ITEMS.length - 1;
+      if (idx >= NAV_ITEMS.length) idx = 0;
+      currentTab = idx;
+
+      document.querySelectorAll('.nav-pill-item').forEach((b, i) => {
+        if (i === currentTab) {
+          b.classList.add('text-obsidian', 'font-semibold');
+          b.classList.remove('text-alabaster/65', 'hover:text-alabaster');
+          positionSlidingPill(b);
+          b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          b.classList.remove('text-obsidian', 'font-semibold');
+          b.classList.add('text-alabaster/65', 'hover:text-alabaster');
+        }
+      });
+
+      document.querySelectorAll('.stage-panel').forEach((panel, i) => {
+        panel.classList.toggle('active', i === currentTab);
+      });
+
+      navIndexLabel.textContent = `${String(currentTab + 1).padStart(2, '0')} / 09`;
+      window.dispatchEvent(new Event('resize'));
+    }
+
+    document.getElementById('nav-prev').addEventListener('click', () => activateTab(currentTab - 1));
+    document.getElementById('nav-next').addEventListener('click', () => activateTab(currentTab + 1));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') activateTab(currentTab + 1);
+      if (e.key === 'ArrowLeft') activateTab(currentTab - 1);
+    });
+
+    window.addEventListener('resize', () => {
+      positionSlidingPill(document.querySelectorAll('.nav-pill-item')[currentTab]);
+    });
+    setTimeout(() => activateTab(0), 25);
+
+    /* Helper for pill button group toggle */
+    function setActivePill(selector, activeEl) {
+      document.querySelectorAll(selector).forEach((el) => {
+        el.classList.remove('pill-active');
+        el.classList.add('pill-idle');
+      });
+      activeEl.classList.remove('pill-idle');
+      activeEl.classList.add('pill-active');
+    }
+
+    /* =========================================================================
+       01. CLIP-PATH — REAL PHOTO COMPARISON (LEICA / ZEISS)
+    ========================================================================= */
+    (function initClipPathComparison() {
+      const PAIRS = {
+        leica: {
+          baseImg: '../../assets/images/phone-history/part4/samples/sharp-r10-leica-color-crop.webp',
+          baseBadge: 'BASE · SHARP AQUOS R10 日間直出',
+          baseSub: 'LEICA SUMMICRON // DAYLIGHT',
+          baseTitle: '自然發色與高光層次',
+          revImg: '../../assets/images/phone-history/part4/samples/sharp-r10-leica-night-crop.webp',
+          revBadge: 'COMPARE · SHARP R10 夜景實拍',
+          revSub: 'LEICA SUMMICRON // NIGHT',
+          revTitle: '暗部純淨與霓虹壓制',
+        },
+        zeiss: {
+          baseImg: '../../assets/images/phone-history/part4/samples/vivo-x300-main-200mp-crop.webp',
+          baseBadge: 'BASE · vivo X300 200MP 主鏡',
+          baseSub: 'ZEISS OPTICS // 200MP MAIN',
+          baseTitle: '廣角解析與空間張力',
+          revImg: '../../assets/images/phone-history/part4/samples/vivo-x300-apo-tele-crop.webp',
+          revBadge: 'COMPARE · vivo X300 APO 長焦',
+          revSub: 'ZEISS APO // TELEPHOTO',
+          revTitle: '長焦壓縮與色散控制',
+        },
+        macro: {
+          baseImg: '../../assets/images/phone-history/part4/samples/vivo-x300-macro-crop.webp',
+          baseBadge: 'BASE · vivo X300 長焦微距',
+          baseSub: 'ZEISS APO // TELE-MACRO',
+          baseTitle: '淺景深與微距質感',
+          revImg: '../../assets/images/phone-history/part4/samples/vivo-x300-night-tstar-crop.webp',
+          revBadge: 'COMPARE · vivo X300 T* 鍍膜夜拍',
+          revSub: 'ZEISS T* COATING // NIGHT',
+          revTitle: '逆光耀光與低光細節',
+        }
+      };
+
+      const hero = document.getElementById('clip-hero');
+      const wrapper = document.getElementById('clip-revealed-wrapper');
+      const telemetry = document.getElementById('clip-telemetry');
+      const apertureInput = document.getElementById('clip-aperture');
+      const apertureLabel = document.getElementById('clip-aperture-label');
+
+      let mode = 'curtain';
+      let targetX = 50, targetY = 50;
+      let curX = 50, curY = 50;
+      let aperture = 36;
+      let t = 0;
+
+      document.querySelectorAll('.clip-pair-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActivePill('.clip-pair-btn', btn);
+          const p = PAIRS[btn.dataset.clippair];
+          document.getElementById('clip-img-base').src = p.baseImg;
+          document.getElementById('clip-base-badge').textContent = p.baseBadge;
+          document.getElementById('clip-base-sub').textContent = p.baseSub;
+          document.getElementById('clip-base-title').textContent = p.baseTitle;
+          document.getElementById('clip-img-reveal').src = p.revImg;
+          document.getElementById('clip-reveal-badge').textContent = p.revBadge;
+          document.getElementById('clip-reveal-sub').textContent = p.revSub;
+          document.getElementById('clip-reveal-title').textContent = p.revTitle;
+        });
+      });
+
+      document.querySelectorAll('.clip-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActivePill('.clip-mode-btn', btn);
+          mode = btn.dataset.clipmode;
+        });
+      });
+
+      apertureInput.addEventListener('input', (e) => {
+        aperture = Number(e.target.value);
+        apertureLabel.textContent = `${aperture}%`;
+      });
+
+      function updatePos(clientX, clientY) {
+        const r = hero.getBoundingClientRect();
+        targetX = Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100));
+        targetY = Math.max(0, Math.min(100, ((clientY - r.top) / r.height) * 100));
+      }
+
+      hero.addEventListener('pointermove', (e) => updatePos(e.clientX, e.clientY));
+      hero.addEventListener('pointerdown', (e) => updatePos(e.clientX, e.clientY));
+
+      function tick() {
+        if (currentTab === 0) {
+          t += 0.03;
+          curX += (targetX - curX) * 0.14;
+          curY += (targetY - curY) * 0.14;
+          telemetry.textContent = `X: ${curX.toFixed(0)}% · Y: ${curY.toFixed(0)}%`;
+
+          if (mode === 'curtain') {
+            wrapper.style.clipPath = `inset(0 0 0 ${curX.toFixed(2)}%)`;
+          } else if (mode === 'iris') {
+            wrapper.style.clipPath = `circle(${aperture}% at ${curX.toFixed(1)}% ${curY.toFixed(1)}%)`;
+          } else if (mode === 'slice') {
+            const skew = 14;
+            const xTop = Math.max(0, Math.min(100, curX + skew));
+            const xBot = Math.max(0, Math.min(100, curX - skew));
+            wrapper.style.clipPath = `polygon(${xTop}% 0%, 100% 0%, 100% 100%, ${xBot}% 100%)`;
+          } else if (mode === 'blob') {
+            const pts = [];
+            const steps = 20;
+            const rBase = aperture * 0.88;
+            for (let i = 0; i < steps; i++) {
+              const a = (i / steps) * Math.PI * 2;
+              const wobble = 1 + 0.12 * Math.sin(a * 3 + t * 1.4) + 0.07 * Math.cos(a * 5 - t * 1.9);
+              const px = curX + Math.cos(a) * rBase * wobble * 0.72;
+              const py = curY + Math.sin(a) * rBase * wobble;
+              pts.push(`${px.toFixed(1)}% ${py.toFixed(1)}%`);
+            }
+            wrapper.style.clipPath = `polygon(${pts.join(',')})`;
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    /* =========================================================================
+       02. CLICK PHYSICS — REAL KLIO UI TACTILE COMPARISON (CALCUKLIO + SHELL)
+    ========================================================================= */
+    (function initClickPhysics() {
+      let physicsOn = true;
+      let soundOn = false;
+      let audioCtx = null;
+
+      const togglePhysBtn = document.getElementById('cp-toggle-physics');
+      const toggleSoundBtn = document.getElementById('cp-toggle-sound');
+      const modeBadge = document.getElementById('cp-mode-badge');
+
+      function playClickSound(freq = 520, dur = 0.025) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.45, audioCtx.currentTime + dur);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (_) {}
+      }
+
+      /* Spring press helper for any tactile button */
+      function attachTactilePress(el, { depth = 4, lipColor = '#050507', onPress, onRelease } = {}) {
+        let y = 0, v = 0, pressed = false, animId = null;
+
+        function applyStyle() {
+          if (!physicsOn) {
+            el.style.transform = '';
+            el.style.boxShadow = '';
+            return;
+          }
+          const lip = Math.max(0, depth - y);
+          const scale = 1 - Math.max(-0.025, Math.min(0.04, y * 0.008));
+          el.style.transform = `translateY(${y.toFixed(2)}px) scale(${scale.toFixed(4)})`;
+          el.style.boxShadow = `0 ${lip.toFixed(1)}px 0 ${lipColor}, 0 ${(lip * 2 + 2).toFixed(1)}px ${(lip * 3 + 4).toFixed(1)}px rgba(0,0,0,0.45)`;
+        }
+
+        function tick() {
+          if (!physicsOn) { animId = null; applyStyle(); return; }
+          const target = pressed ? depth : 0;
+          const force = (target - y) * 380 - v * 17;
+          v += force * 0.016;
+          y += v * 0.016;
+          applyStyle();
+          if (!pressed && Math.abs(y) < 0.04 && Math.abs(v) < 0.04) {
+            y = 0; v = 0; applyStyle(); animId = null;
+            return;
+          }
+          animId = requestAnimationFrame(tick);
+        }
+
+        el.addEventListener('pointerdown', (e) => {
+          pressed = true;
+          if (physicsOn) {
+            playClickSound(580, 0.022);
+            if (!animId) animId = requestAnimationFrame(tick);
+          }
+          if (onPress) onPress(e);
+        });
+
+        const release = (e) => {
+          if (!pressed) return;
+          pressed = false;
+          if (physicsOn) {
+            v = -24; // Crisp upward spring overshoot
+            playClickSound(760, 0.018);
+            if (!animId) animId = requestAnimationFrame(tick);
+          }
+          if (onRelease) onRelease(e);
+        };
+        el.addEventListener('pointerup', release);
+        el.addEventListener('pointerleave', () => { if (pressed) { pressed = false; if (physicsOn && !animId) animId = requestAnimationFrame(tick); } });
+        el.addEventListener('pointercancel', release);
+
+        applyStyle();
+        return applyStyle;
+      }
+
+      const refreshers = [];
+
+      // 1. Working CALCUKLIO Mini Mechanical Keypad
+      const KEYS = [
+        '7','8','9','÷',
+        '4','5','6','×',
+        '1','2','3','−',
+        'C','0','=','+'
+      ];
+      const keypad = document.getElementById('calc-keypad');
+      const exprEl = document.getElementById('calc-expr');
+      const dispEl = document.getElementById('calc-display');
+
+      let curInput = '340';
+      let prevVal = null;
+      let op = null;
+      let resetNext = true;
+
+      function handleCalc(key) {
+        if (key === 'C') {
+          curInput = '0'; prevVal = null; op = null; resetNext = false;
+          exprEl.textContent = '';
+          dispEl.textContent = '0';
+          return;
+        }
+        if ('0123456789'.includes(key)) {
+          curInput = (resetNext || curInput === '0') ? key : (curInput.length < 10 ? curInput + key : curInput);
+          resetNext = false;
+          dispEl.textContent = curInput;
+          return;
+        }
+        if ('+−×÷'.includes(key)) {
+          prevVal = parseFloat(curInput);
+          op = key;
+          resetNext = true;
+          exprEl.textContent = `${prevVal} ${op}`;
+          return;
+        }
+        if (key === '=' && op && prevVal !== null) {
+          const b = parseFloat(curInput);
+          let res = prevVal;
+          if (op === '+') res = prevVal + b;
+          if (op === '−') res = prevVal - b;
+          if (op === '×') res = prevVal * b;
+          if (op === '÷') res = b === 0 ? 'ERR' : Number((prevVal / b).toFixed(4));
+          exprEl.textContent = `${prevVal} ${op} ${b} =`;
+          curInput = String(res);
+          dispEl.textContent = curInput;
+          prevVal = null; op = null; resetNext = true;
+        }
+      }
+
+      KEYS.forEach((k) => {
+        const isOp = '+−×÷'.includes(k);
+        const isEq = k === '=';
+        const isClr = k === 'C';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = k;
+        btn.className = `h-11 sm:h-12 rounded-lg font-mono text-sm sm:text-base font-bold border cursor-pointer focus:outline-none ${
+          isEq ? 'bg-gold text-obsidian border-gold/80' :
+          isOp ? 'bg-subtle text-gold border-gold/30' :
+          isClr ? 'bg-rose-950/60 text-rose-300 border-rose-400/25' :
+          'bg-elevated text-alabaster border-alabaster/15'
+        }`;
+        btn.addEventListener('click', () => handleCalc(k));
+        keypad.appendChild(btn);
+        refreshers.push(attachTactilePress(btn, {
+          depth: 4,
+          lipColor: isEq ? '#8a6d15' : '#050507'
+        }));
+      });
+
+      // 2. KLIO Obsidian / Ivory Theme Switch Lever
+      const themePreview = document.getElementById('cp-theme-preview');
+      const themeTitle = document.getElementById('cp-theme-title');
+      const themeDesc = document.getElementById('cp-theme-desc');
+      const themeSwitch = document.getElementById('cp-theme-switch');
+      const themeKnob = document.getElementById('cp-theme-knob');
+      let lightPreview = false;
+
+      themeSwitch.addEventListener('click', () => {
+        lightPreview = !lightPreview;
+        playClickSound(lightPreview ? 680 : 420, 0.03);
+        themeKnob.style.transition = physicsOn
+          ? 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1)'
+          : 'none';
+        themeKnob.style.transform = lightPreview ? 'translateX(28px)' : 'translateX(0px)';
+        themeKnob.textContent = lightPreview ? '☀' : '☾';
+
+        if (lightPreview) {
+          themePreview.style.backgroundColor = '#faf8f4';
+          themePreview.style.borderColor = 'rgba(20,20,19,0.22)';
+          themeTitle.style.color = '#141413';
+          themeTitle.textContent = '象牙紙本閱讀模式';
+          themeDesc.style.color = '#57534e';
+        } else {
+          themePreview.style.backgroundColor = '#09090c';
+          themePreview.style.borderColor = 'rgba(244,241,234,0.15)';
+          themeTitle.style.color = '#f4f1ea';
+          themeTitle.textContent = '黑曜石閱讀模式';
+          themeDesc.style.color = 'rgba(244,241,234,0.65)';
+        }
+      });
+
+      // 3. KLIO Report Save & Copy Buttons
+      const saveBtn = document.getElementById('cp-save-btn');
+      const saveIcon = document.getElementById('cp-save-icon');
+      const saveText = document.getElementById('cp-save-text');
+      const saveCount = document.getElementById('cp-save-count');
+      const copyBtn = document.getElementById('cp-copy-btn');
+      let saved = false;
+
+      refreshers.push(attachTactilePress(saveBtn, { depth: 4, lipColor: '#8a6d15' }));
+      refreshers.push(attachTactilePress(copyBtn, { depth: 4, lipColor: '#050507' }));
+
+      saveBtn.addEventListener('click', () => {
+        saved = !saved;
+        saveIcon.textContent = saved ? '★' : '☆';
+        saveText.textContent = saved ? '已收進 KLIO 書籤' : '收藏這篇筆記';
+        saveCount.textContent = saved ? '★ 53' : '★ 52';
+        if (physicsOn) {
+          saveIcon.style.transition = 'transform 0.35s cubic-bezier(0.34, 1.8, 0.64, 1)';
+          saveIcon.style.transform = saved ? 'scale(1.35) rotate(12deg)' : 'scale(1)';
+          setTimeout(() => { saveIcon.style.transform = 'scale(1)'; }, 260);
+        }
+      });
+
+      copyBtn.addEventListener('click', () => {
+        copyBtn.textContent = '已複製 ✓';
+        setTimeout(() => { copyBtn.textContent = '複製連結'; }, 1200);
+      });
+
+      // Master ON / OFF physics comparison toggle
+      togglePhysBtn.addEventListener('click', () => {
+        physicsOn = !physicsOn;
+        togglePhysBtn.textContent = physicsOn ? '物理回饋：ON' : '物理回饋：OFF（普通按鈕）';
+        togglePhysBtn.classList.toggle('pill-active', physicsOn);
+        togglePhysBtn.classList.toggle('pill-idle', !physicsOn);
+        modeBadge.textContent = physicsOn ? 'SPRING ON' : 'FLAT CSS';
+        modeBadge.style.opacity = physicsOn ? '1' : '0.5';
+        refreshers.forEach((fn) => fn());
+      });
+
+      toggleSoundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        toggleSoundBtn.textContent = soundOn ? '按鍵微音效：ON' : '按鍵微音效：OFF';
+        toggleSoundBtn.classList.toggle('pill-active', soundOn);
+        toggleSoundBtn.classList.toggle('pill-idle', !soundOn);
+        if (soundOn) playClickSound(640, 0.025);
+      });
+    })();
+
+    /* =========================================================================
+       03. CURSOR REVEAL — PAIRED REAL HARDWARE DETAIL LENS
+    ========================================================================= */
+    (function initCursorReveal() {
+      const ITEMS = {
+        rog: {
+          title: 'ROG Phone 初代目 (2018)',
+          sub: '正面電競螢幕 ↔ 背面 3D 均溫板與銅色散熱鰭片',
+          outer: '../../assets/images/phone-history/part3/rog-phone-1-hq.webp',
+          inner: '../../assets/images/phone-history/part3/rog-phone-1-back.webp'
+        },
+        vivo: {
+          title: 'vivo X300 (2025)',
+          sub: '整機外觀 ↔ 蔡司 T* 大眼圓形鏡頭模組細節',
+          outer: '../../assets/images/phone-history/part4/vivo-x300-hq.webp',
+          inner: '../../assets/images/phone-history/part4/vivo-x300-module.webp'
+        },
+        x260: {
+          title: 'ThinkPad X260 (2016)',
+          sub: '經典霧黑機身 ↔ 孤島鍵盤與小紅點 TrackPoint 微距',
+          outer: '../laptop-history-notes/images/thinkpad-x260-hq.webp',
+          inner: '../laptop-history-notes/images/thinkpad-x260-detail.webp'
+        },
+        mbp: {
+          title: 'MacBook Pro 15 Retina',
+          sub: '一體成型鋁合金機身 ↔ 螢幕與工藝細節特寫',
+          outer: '../laptop-history-notes/images/macbook-pro-15-retina-hq.webp',
+          inner: '../laptop-history-notes/images/macbook-pro-15-retina-detail.webp'
+        }
+      };
+
+      const container = document.getElementById('xray-container');
+      const canvas = document.getElementById('xray-canvas');
+      const ctx = canvas.getContext('2d');
+      const radiusInput = document.getElementById('xray-radius');
+
+      let currentItem = ITEMS.rog;
+      let mode = 'detail';
+      let radius = 125;
+      let imgOuter = new Image();
+      let imgInner = new Image();
+      let mx = 0.5, my = 0.5, lx = 0.5, ly = 0.5;
+
+      function loadItem(key) {
+        currentItem = ITEMS[key];
+        imgOuter = new Image();
+        imgInner = new Image();
+        imgOuter.src = currentItem.outer;
+        imgInner.src = currentItem.inner;
+      }
+      loadItem('rog');
+
+      document.querySelectorAll('.xray-item-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActivePill('.xray-item-btn', btn);
+          loadItem(btn.dataset.xrayitem);
+        });
+      });
+
+      document.querySelectorAll('.xray-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActivePill('.xray-mode-btn', btn);
+          mode = btn.dataset.xraymode;
+        });
+      });
+
+      radiusInput.addEventListener('input', (e) => { radius = Number(e.target.value); });
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = container.getBoundingClientRect();
+        if (r.width === 0) return;
+        canvas.width = r.width * dpr;
+        canvas.height = r.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+
+      function setPointer(clientX, clientY) {
+        const r = container.getBoundingClientRect();
+        mx = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+        my = Math.max(0, Math.min(1, (clientY - r.top) / r.height));
+      }
+      container.addEventListener('pointermove', (e) => setPointer(e.clientX, e.clientY));
+      container.addEventListener('pointerdown', (e) => setPointer(e.clientX, e.clientY));
+
+      function drawContained(img, cw, ch, scaleMul = 1) {
+        if (!img.complete || img.naturalWidth === 0) return;
+        const pad = 44;
+        const aw = cw - pad * 2;
+        const ah = ch - pad * 2;
+        const ratio = Math.min(aw / img.naturalWidth, ah / img.naturalHeight) * scaleMul;
+        const dw = img.naturalWidth * ratio;
+        const dh = img.naturalHeight * ratio;
+        ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      }
+
+      function render() {
+        if (currentTab === 2) {
+          const cw = container.clientWidth;
+          const ch = container.clientHeight;
+          if (cw > 0 && ch > 0) {
+            lx += (mx - lx) * 0.18;
+            ly += (my - ly) * 0.18;
+            const px = lx * cw;
+            const py = ly * ch;
+
+            // Background studio radial
+            const bg = ctx.createRadialGradient(cw / 2, ch / 2, 20, cw / 2, ch / 2, Math.max(cw, ch) * 0.7);
+            bg.addColorStop(0, '#18181f');
+            bg.addColorStop(1, '#09090c');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, cw, ch);
+
+            // Subtle blueprint grid
+            ctx.strokeStyle = 'rgba(244,241,234,0.045)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < cw; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke(); }
+            for (let y = 0; y < ch; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); }
+
+            // Outer image
+            ctx.save();
+            ctx.globalAlpha = 0.92;
+            drawContained(imgOuter, cw, ch, 0.96);
+            ctx.restore();
+
+            // Lens clipped reveal
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(px, py, radius, 0, Math.PI * 2);
+            ctx.clip();
+
+            ctx.fillStyle = mode === 'thermal' ? '#12081e' : '#0d0d12';
+            ctx.fillRect(0, 0, cw, ch);
+
+            if (mode === 'thermal') {
+              ctx.filter = 'contrast(1.45) saturate(2.4) hue-rotate(195deg) brightness(1.08)';
+            } else {
+              ctx.filter = 'contrast(1.06) brightness(1.04)';
+            }
+            drawContained(imgInner, cw, ch, 1.06);
+            ctx.filter = 'none';
+            ctx.restore();
+
+            // Optical lens bezel + crosshair
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(px, py, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = mode === 'thermal' ? '#f59e0b' : '#d4af37';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(px, py, radius + 4, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(244,241,234,0.18)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Crosshair ticks
+            ctx.strokeStyle = 'rgba(212,175,55,0.6)';
+            ctx.beginPath();
+            ctx.moveTo(px - 10, py); ctx.lineTo(px + 10, py);
+            ctx.moveTo(px, py - 10); ctx.lineTo(px, py + 10);
+            ctx.stroke();
+            ctx.restore();
+
+            // Editorial HUD caption
+            ctx.fillStyle = 'rgba(9,9,12,0.72)';
+            ctx.fillRect(14, 14, Math.min(cw - 28, 360), 50);
+            ctx.strokeStyle = 'rgba(244,241,234,0.14)';
+            ctx.strokeRect(14, 14, Math.min(cw - 28, 360), 50);
+            ctx.fillStyle = '#d4af37';
+            ctx.font = '600 12px "Instrument Sans", "Noto Sans TC", sans-serif';
+            ctx.fillText(currentItem.title, 24, 34);
+            ctx.fillStyle = 'rgba(244,241,234,0.72)';
+            ctx.font = '400 11px "Noto Sans TC", sans-serif';
+            ctx.fillText(currentItem.sub, 24, 52);
+          }
+        }
+        requestAnimationFrame(render);
+      }
+      setTimeout(resize, 80);
+      render();
+    })();
+
+    /* =========================================================================
+       04. PARTICLE VORTEX — KLIO 52 REPORTS KNOWLEDGE NEBULA
+    ========================================================================= */
+    (function initVortex() {
+      const PALETTES = {
+        all: {
+          name: 'ALL SERIES · 52 REPORTS',
+          desc: '科技與 AI · 商業與市場 · 科技玩物 · 生活與設計',
+          colors: ['#60a5fa', '#34d399', '#d4af37', '#f59e0b'],
+          nodes: ['AI 實戰與開發', '商業與一人公司', '科技玩物與車庫', '思考生活與設計']
+        },
+        ai: {
+          name: 'AI 實戰與開發 · TECH & AI',
+          desc: '算力能源賽局 · 小國主權避險 · 迴圈工程 · 本機工作流',
+          colors: ['#60a5fa', '#38bdf8', '#93c5fd', '#e0f2fe'],
+          nodes: ['算力能源賽局', 'AI 主權避險', 'Loop 工程', 'GitHub 生態']
+        },
+        garage: {
+          name: '科技玩物與車庫 · HARDWARE',
+          desc: '十七支手機 · 十二台車 · 筆電演進 · 電玩硬體編年史',
+          colors: ['#d4af37', '#f59e0b', '#fde68a', '#f4f1ea'],
+          nodes: ['十七支手機', '十二台車庫', '筆電演進史', '電玩編年史']
+        },
+        biz: {
+          name: '商業與一人公司 · STRATEGY',
+          desc: '輝達早年三堂課 · 雙軌考核 · 微型獨角獸 · 領導羅盤',
+          colors: ['#34d399', '#10b981', '#6ee7b7', '#d4af37'],
+          nodes: ['輝達三堂課', '微型獨角獸', '雙軌考核', '領導羅盤']
+        }
+      };
+
+      const canvas = document.getElementById('vortex-canvas');
+      const ctx = canvas.getContext('2d');
+      const swirlInput = document.getElementById('vortex-swirl');
+      const turbInput = document.getElementById('vortex-turb');
+
+      let palette = PALETTES.all;
+      let swirl = 1.2, turb = 0.9;
+      let collapsing = false;
+      let ptrX = 0.5, ptrY = 0.5;
+      let time = 0;
+
+      const COUNT = 1400;
+      const pts = [];
+      for (let i = 0; i < COUNT; i++) {
+        pts.push({
+          angle: Math.random() * Math.PI * 2,
+          radius: 28 + Math.random() * 290,
+          speed: 0.004 + Math.random() * 0.014,
+          size: 0.8 + Math.random() * 1.5,
+          ci: i % 4
+        });
+      }
+
+      document.querySelectorAll('.vortex-pal-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActivePill('.vortex-pal-btn', btn);
+          palette = PALETTES[btn.dataset.vpalette];
+          document.getElementById('vortex-series-name').textContent = palette.name;
+          document.getElementById('vortex-series-desc').textContent = palette.desc;
+        });
+      });
+
+      swirlInput.addEventListener('input', (e) => { swirl = Number(e.target.value); });
+      turbInput.addEventListener('input', (e) => { turb = Number(e.target.value); });
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = canvas.getBoundingClientRect();
+        if (r.width === 0) return;
+        canvas.width = r.width * dpr;
+        canvas.height = r.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+
+      canvas.addEventListener('pointermove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        ptrX = (e.clientX - r.left) / r.width;
+        ptrY = (e.clientY - r.top) / r.height;
+      });
+      canvas.addEventListener('pointerdown', (e) => {
+        collapsing = true;
+        const r = canvas.getBoundingClientRect();
+        ptrX = (e.clientX - r.left) / r.width;
+        ptrY = (e.clientY - r.top) / r.height;
+      });
+      window.addEventListener('pointerup', () => { collapsing = false; });
+
+      function draw() {
+        if (currentTab === 3) {
+          const w = canvas.clientWidth;
+          const h = canvas.clientHeight;
+          if (w > 0 && h > 0) {
+            time += 0.016;
+            ctx.fillStyle = 'rgba(9, 9, 12, 0.18)';
+            ctx.fillRect(0, 0, w, h);
+
+            const cx = w * (0.5 + (ptrX - 0.5) * 0.28);
+            const cy = h * (0.5 + (ptrY - 0.5) * 0.28);
+            const scale = Math.min(w, h) / 620;
+
+            ctx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < COUNT; i++) {
+              const p = pts[i];
+              const pull = collapsing ? 0.962 : 1.003;
+              p.radius *= pull;
+              if (p.radius < 14) p.radius = 280 + Math.random() * 50;
+              if (p.radius > 340) p.radius = 30 + Math.random() * 60;
+
+              const angVel = p.speed * swirl * (140 / (p.radius + 45));
+              const ox = cx + Math.cos(p.angle) * p.radius * scale;
+              const oy = cy + Math.sin(p.angle) * p.radius * scale * 0.72;
+
+              p.angle += angVel;
+              const wobble = Math.sin(p.angle * 3 + time * 1.6) * turb * 8 * scale;
+              const nx = cx + Math.cos(p.angle) * (p.radius * scale + wobble);
+              const ny = cy + Math.sin(p.angle) * (p.radius * scale * 0.72 + wobble * 0.7);
+
+              ctx.strokeStyle = palette.colors[p.ci];
+              ctx.lineWidth = p.size;
+              ctx.globalAlpha = collapsing ? 0.85 : 0.55;
+              ctx.beginPath();
+              ctx.moveTo(ox, oy);
+              ctx.lineTo(nx, ny);
+              ctx.stroke();
+            }
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = 1;
+
+            // Orbiting real KLIO topic labels
+            palette.nodes.forEach((label, idx) => {
+              const a = time * 0.28 + (idx * Math.PI) / 2;
+              const rx = Math.min(w * 0.34, 195);
+              const ry = Math.min(h * 0.26, 125);
+              const x = cx + Math.cos(a) * rx;
+              const y = cy + Math.sin(a) * ry;
+
+              ctx.font = '600 11px "Instrument Sans", "Noto Sans TC", sans-serif';
+              const tw = ctx.measureText(label).width;
+              ctx.fillStyle = 'rgba(9,9,12,0.82)';
+              ctx.fillRect(x - tw / 2 - 10, y - 12, tw + 20, 24);
+              ctx.strokeStyle = palette.colors[idx % 4];
+              ctx.lineWidth = 1;
+              ctx.strokeRect(x - tw / 2 - 10, y - 12, tw + 20, 24);
+              ctx.fillStyle = '#f4f1ea';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(label, x, y);
+            });
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      setTimeout(resize, 90);
+      draw();
+    })();
+
+    /* =========================================================================
+       05. CURSOR REPEL — KLIO BRAND MOTTO & 8 LOCAL TOOLS MAGNETIC FIELD
+    ========================================================================= */
+    (function initRepel() {
+      const canvas = document.getElementById('repel-canvas');
+      const ctx = canvas.getContext('2d');
+      const toolsStrip = document.getElementById('repel-tools-strip');
+
+      let view = 'typography';
+      let mx = -999, my = -999;
+      let dots = [];
+
+      function buildTextDots(w, h) {
+        dots = [];
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#fff';
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+
+        const f1 = Math.max(36, Math.min(108, w * 0.13));
+        const f2 = Math.max(16, Math.min(34, w * 0.042));
+        octx.font = `800 ${f1}px "Instrument Sans", sans-serif`;
+        octx.fillText('KLIO.', w / 2, h * 0.42);
+        octx.font = `600 ${f2}px "Instrument Sans", sans-serif`;
+        octx.fillText('THINK SMART, LOOK AMAZING', w / 2, h * 0.62);
+
+        const data = octx.getImageData(0, 0, w, h).data;
+        const step = w < 520 ? 5 : 6;
+        for (let y = 0; y < h; y += step) {
+          for (let x = 0; x < w; x += step) {
+            if (data[(y * w + x) * 4 + 3] > 128) {
+              dots.push({
+                ox: x, oy: y, x, y, vx: 0, vy: 0,
+                isGold: y < h * 0.52 && x > w * 0.56
+              });
+            }
+          }
+        }
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = canvas.getBoundingClientRect();
+        if (r.width === 0) return;
+        canvas.width = r.width * dpr;
+        canvas.height = r.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildTextDots(Math.floor(r.width), Math.floor(r.height));
+      }
+      window.addEventListener('resize', resize);
+
+      document.querySelectorAll('.repel-view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActivePill('.repel-view-btn', btn);
+          view = btn.dataset.repelview;
+          toolsStrip.classList.toggle('hidden', view !== 'needles');
+          toolsStrip.classList.toggle('flex', view === 'needles');
+        });
+      });
+
+      function setPtr(e) {
+        const r = canvas.getBoundingClientRect();
+        mx = e.clientX - r.left;
+        my = e.clientY - r.top;
+      }
+      canvas.addEventListener('pointermove', setPtr);
+      canvas.addEventListener('pointerdown', setPtr);
+      canvas.addEventListener('pointerleave', () => { mx = -999; my = -999; });
+
+      function loop() {
+        if (currentTab === 4) {
+          const w = canvas.clientWidth;
+          const h = canvas.clientHeight;
+          if (w > 0 && h > 0) {
+            ctx.fillStyle = '#09090c';
+            ctx.fillRect(0, 0, w, h);
+
+            if (view === 'typography') {
+              const radius = w < 520 ? 75 : 115;
+              for (let i = 0; i < dots.length; i++) {
+                const d = dots[i];
+                const dx = d.x - mx;
+                const dy = d.y - my;
+                const dist = Math.hypot(dx, dy);
+                if (dist < radius && dist > 0.1) {
+                  const f = (1 - dist / radius) * 14;
+                  d.vx += (dx / dist) * f;
+                  d.vy += (dy / dist) * f;
+                }
+                d.vx += (d.ox - d.x) * 0.09;
+                d.vy += (d.oy - d.y) * 0.09;
+                d.vx *= 0.8;
+                d.vy *= 0.8;
+                d.x += d.vx;
+                d.y += d.vy;
+
+                ctx.fillStyle = d.isGold ? '#d4af37' : '#f4f1ea';
+                ctx.fillRect(d.x, d.y, 2.3, 2.3);
+              }
+            } else {
+              // Magnetic needles grid pointing away/around cursor
+              const gap = w < 520 ? 28 : 34;
+              const len = w < 520 ? 11 : 14;
+              for (let y = gap; y < h - 42; y += gap) {
+                for (let x = gap; x < w - gap * 0.5; x += gap) {
+                  const dx = x - mx;
+                  const dy = y - my;
+                  const dist = Math.hypot(dx, dy);
+                  const ang = mx < -100 ? -Math.PI / 4 : Math.atan2(dy, dx);
+                  const near = Math.max(0, 1 - dist / 180);
+
+                  ctx.save();
+                  ctx.translate(x, y);
+                  ctx.rotate(ang);
+                  ctx.strokeStyle = near > 0.35 ? '#d4af37' : `rgba(244,241,234,${0.22 + near * 0.6})`;
+                  ctx.lineWidth = 1.4 + near * 1.4;
+                  ctx.beginPath();
+                  ctx.moveTo(-len * 0.5, 0);
+                  ctx.lineTo(len * 0.5, 0);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+              }
+            }
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      setTimeout(resize, 100);
+      loop();
+    })();
+
+    /* =========================================================================
+       06. IMAGE SEQUENCE — REAL FLIP ERA & 20-YEAR PHONE TIMELINE SCRUBBER
+    ========================================================================= */
+    (function initImageSequence() {
+      const TRACKS = {
+        flip: {
+          ticks: ['2020 Z Flip', '2021 Z Flip3', '2023 Z Flip5', '2024 Razr 50U'],
+          frames: [
+            {
+              src: '../../assets/images/phone-history/part4/flip-era/flip-2020-zflip1.webp',
+              era: '2020 · GALAXY Z FLIP',
+              title: '1.1 吋條狀通知副螢幕',
+              desc: '初代小摺疊的外螢幕僅能看時間與來電，幾乎所有操作都仍得掀開機身。'
+            },
+            {
+              src: '../../assets/images/phone-history/part4/flip-era/flip-2021-zflip3.webp',
+              era: '2021 · GALAXY Z FLIP3',
+              title: '1.9 吋小工具外螢幕',
+              desc: '開始能預覽自拍與切換音樂、卡片式小工具，小摺疊正式走向主流。'
+            },
+            {
+              src: '../../assets/images/phone-history/part4/flip-era/flip-2023-zflip5.webp',
+              era: '2023 · GALAXY Z FLIP5',
+              title: '3.4 吋資料夾形大外螢幕',
+              desc: '無縫隙水滴轉軸搭配大面積外螢幕，免掀蓋即可回訊息與看地圖。'
+            },
+            {
+              src: '../../assets/images/phone-history/part4/flip-era/flip-2024-razr50u.webp',
+              era: '2024 · MOTOROLA RAZR 50 ULTRA',
+              title: '4.0 吋滿版全功能外螢幕',
+              desc: '鏡頭直接開孔在螢幕上，幾乎所有 App 都能在外螢幕直接操作，真正解放小摺疊。'
+            }
+          ]
+        },
+        phones: {
+          ticks: ['2001 8310', '2009 T923', '2013 Z1', '2018 ROG', '2025 R10'],
+          frames: [
+            {
+              src: '../../assets/images/phone-history/part1/nokia-8310-hq.webp',
+              era: '2001 · NOKIA 8310',
+              title: '可換彩殼與實體盲打時代',
+              desc: '單手掌握的極致輕巧，換一個彩殼就像換了一支新手機。'
+            },
+            {
+              src: '../../assets/images/phone-history/part1/sharp-t923-white-hq.webp',
+              era: '2009 · SHARP WX-T923',
+              title: '日系雙軸 90° 旋轉摺疊',
+              desc: '機械工藝巔峰，90 度橫轉螢幕搭配當年頂級 AQUOS 顯示技術。'
+            },
+            {
+              src: '../../assets/images/phone-history/part2/xperia-z1-hq.webp',
+              era: '2013 · SONY XPERIA Z1',
+              title: '全平衡雙面玻璃與防水黑曜石',
+              desc: 'OmniBalance 對稱美學與 IP58 防水，定義了智慧型手機的工業質感。'
+            },
+            {
+              src: '../../assets/images/phone-history/part3/rog-phone-1-hq.webp',
+              era: '2018 · ROG PHONE 初代目',
+              title: '電競硬體極限與專屬行李箱',
+              desc: '外接風扇、雙螢幕底座與超聲波肩鍵，把手機推向硬核玩家極致。'
+            },
+            {
+              src: '../../assets/images/phone-history/part4/sharp-aquos-r10-hq.webp',
+              era: '2025 · SHARP AQUOS R10',
+              title: '二十年後，回到夏普與徠卡',
+              desc: '經歷二十年黑玻璃演進，最後帶著 Leica 鏡頭與 IGZO 螢幕回到起點。'
+            }
+          ]
+        }
+      };
+
+      const container = document.getElementById('seq-container');
+      const canvas = document.getElementById('seq-canvas');
+      const ctx = canvas.getContext('2d');
+      const slider = document.getElementById('seq-slider');
+      const timecode = document.getElementById('seq-timecode');
+      const playBtn = document.getElementById('seq-autoplay-btn');
+      const eraEl = document.getElementById('seq-callout-era');
+      const titleEl = document.getElementById('seq-callout-title');
+      const descEl = document.getElementById('seq-callout-desc');
+      const camEl = document.getElementById('seq-camera-angle');
+      const ticksEl = document.getElementById('seq-ticks');
+
+      let trackKey = 'flip';
+      let loadedImgs = [];
+      let targetFrame = 0;
+      let curFrame = 0;
+      let autoPlay = false;
+      let dragging = false;
+      let dragStartX = 0;
+      let dragStartFrame = 0;
+
+      function loadTrack(key) {
+        trackKey = key;
+        const tr = TRACKS[key];
+        loadedImgs = tr.frames.map((f) => {
+          const im = new Image();
+          im.src = f.src;
+          return im;
+        });
+        ticksEl.innerHTML = tr.ticks.map((t) => `<span>${t}</span>`).join('');
+        targetFrame = 0;
+        curFrame = 0;
+        slider.value = 0;
+      }
+      loadTrack('flip');
+
+      document.querySelectorAll('.seq-track-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActivePill('.seq-track-btn', btn);
+          loadTrack(btn.dataset.seqtrack);
+        });
+      });
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = container.getBoundingClientRect();
+        if (r.width === 0) return;
+        canvas.width = r.width * dpr;
+        canvas.height = r.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+
+      slider.addEventListener('input', (e) => {
+        autoPlay = false;
+        playBtn.textContent = '▶ 播放';
+        targetFrame = Number(e.target.value);
+      });
+
+      playBtn.addEventListener('click', () => {
+        autoPlay = !autoPlay;
+        playBtn.textContent = autoPlay ? '⏸ 暫停' : '▶ 播放';
+      });
+
+      container.addEventListener('wheel', (e) => {
+        if (currentTab !== 5) return;
+        e.preventDefault();
+        autoPlay = false;
+        playBtn.textContent = '▶ 播放';
+        targetFrame = Math.max(0, Math.min(119, targetFrame + e.deltaY * 0.06));
+        slider.value = Math.round(targetFrame);
+      }, { passive: false });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        autoPlay = false;
+        playBtn.textContent = '▶ 播放';
+        dragStartX = e.clientX;
+        dragStartFrame = targetFrame;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const delta = (e.clientX - dragStartX) * 0.25;
+        targetFrame = Math.max(0, Math.min(119, dragStartFrame + delta));
+        slider.value = Math.round(targetFrame);
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+
+      function drawPhoto(img, cw, ch, alpha, scale, offsetX) {
+        if (!img || !img.complete || img.naturalWidth === 0) return;
+        const maxH = ch * 0.56;
+        const maxW = cw * 0.72;
+        const r = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight) * scale;
+        const dw = img.naturalWidth * r;
+        const dh = img.naturalHeight * r;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.shadowColor = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 18;
+        ctx.drawImage(img, (cw - dw) / 2 + offsetX, ch * 0.56 - dh / 2, dw, dh);
+        ctx.restore();
+      }
+
+      function render() {
+        if (currentTab === 5) {
+          if (autoPlay) {
+            targetFrame = (targetFrame + 0.45) % 120;
+            slider.value = Math.round(targetFrame);
+          }
+          curFrame += (targetFrame - curFrame) * 0.16;
+
+          const cw = container.clientWidth;
+          const ch = container.clientHeight;
+          if (cw > 0 && ch > 0) {
+            ctx.clearRect(0, 0, cw, ch);
+
+            // Studio spotlight
+            const grad = ctx.createRadialGradient(cw / 2, ch * 0.54, 10, cw / 2, ch * 0.54, Math.max(cw, ch) * 0.55);
+            grad.addColorStop(0, 'rgba(212,175,55,0.14)');
+            grad.addColorStop(1, 'rgba(9,9,12,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, cw, ch);
+
+            const frames = TRACKS[trackKey].frames;
+            const norm = (curFrame / 119) * (frames.length - 1);
+            const idxA = Math.floor(norm);
+            const idxB = Math.min(frames.length - 1, idxA + 1);
+            const blend = norm - idxA;
+
+            drawPhoto(loadedImgs[idxA], cw, ch, 1 - blend, 1 - blend * 0.08, -blend * 36);
+            if (idxB !== idxA) {
+              drawPhoto(loadedImgs[idxB], cw, ch, blend, 0.92 + blend * 0.08, (1 - blend) * 36);
+            }
+
+            const activeIdx = Math.round(norm);
+            const meta = frames[activeIdx];
+            eraEl.textContent = meta.era;
+            titleEl.textContent = meta.title;
+            descEl.textContent = meta.desc;
+            timecode.textContent = `${String(Math.round(curFrame) + 1).padStart(2, '0')} / 120F`;
+            camEl.textContent = `STAGE ${activeIdx + 1} / ${frames.length}`;
+          }
+        }
+        requestAnimationFrame(render);
+      }
+      setTimeout(resize, 110);
+      render();
+    })();
+
+    /* =========================================================================
+       07. SPRING PHYSICS — DRAGGABLE KLIO EDITORIAL SERIES CARDS
+    ========================================================================= */
+    (function initSpringPhysics() {
+      const stage = document.getElementById('spring-stage');
+      const layer = document.getElementById('spring-cards-layer');
+      const canvas = document.getElementById('spring-lines-canvas');
+      const ctx = canvas.getContext('2d');
+      const cardsEl = Array.from(document.querySelectorAll('.spring-pass-card'));
+
+      const stiffIn = document.getElementById('sp-stiffness');
+      const dampIn = document.getElementById('sp-damping');
+      const massIn = document.getElementById('sp-mass');
+      const stiffVal = document.getElementById('sp-stiffness-val');
+      const dampVal = document.getElementById('sp-damping-val');
+      const massVal = document.getElementById('sp-mass-val');
+
+      let stiffness = 210, damping = 14, mass = 1.1;
+
+      const PRESETS = {
+        snappy: { k: 240, c: 16, m: 1.0 },
+        jelly: { k: 130, c: 5, m: 1.2 },
+        heavy: { k: 170, c: 22, m: 2.6 }
+      };
+
+      const states = cardsEl.map((el, i) => ({
+        el, idx: i,
+        ax: 0, ay: 0,
+        x: 0, y: 0,
+        vx: 0, vy: 0,
+        rot: 0, vrot: 0,
+        dragging: false,
+        grabOffX: 0, grabOffY: 0,
+        lastPtrX: 0, lastPtrY: 0
+      }));
+
+      function layoutAnchors() {
+        const r = layer.getBoundingClientRect();
+        if (r.width === 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const sr = stage.getBoundingClientRect();
+        canvas.width = sr.width * dpr;
+        canvas.height = sr.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const mobile = r.width < 640;
+        states.forEach((s, i) => {
+          const cw = s.el.offsetWidth || 200;
+          const ch = s.el.offsetHeight || 220;
+          if (mobile) {
+            const cols = [0.27, 0.73, 0.5];
+            const rows = [0.30, 0.34, 0.68];
+            s.ax = r.width * cols[i] - cw / 2;
+            s.ay = r.height * rows[i] - ch / 2;
+          } else {
+            const step = r.width / 3;
+            s.ax = step * i + step / 2 - cw / 2;
+            s.ay = r.height * 0.5 - ch / 2;
+          }
+          if (!s.dragging && s.x === 0 && s.y === 0) {
+            s.x = s.ax;
+            s.y = s.ay;
+          }
+        });
+      }
+      window.addEventListener('resize', layoutAnchors);
+
+      document.querySelectorAll('.spring-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActivePill('.spring-preset-btn', btn);
+          const p = PRESETS[btn.dataset.springpreset];
+          stiffness = p.k; damping = p.c; mass = p.m;
+          stiffIn.value = p.k; stiffVal.textContent = p.k;
+          dampIn.value = p.c; dampVal.textContent = p.c;
+          massIn.value = p.m; massVal.textContent = p.m;
+        });
+      });
+
+      stiffIn.addEventListener('input', (e) => { stiffness = Number(e.target.value); stiffVal.textContent = stiffness; });
+      dampIn.addEventListener('input', (e) => { damping = Number(e.target.value); dampVal.textContent = damping; });
+      massIn.addEventListener('input', (e) => { mass = Number(e.target.value); massVal.textContent = mass; });
+
+      states.forEach((s) => {
+        s.el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          s.dragging = true;
+          s.el.style.zIndex = '30';
+          const lr = layer.getBoundingClientRect();
+          const px = e.clientX - lr.left;
+          const py = e.clientY - lr.top;
+          s.grabOffX = px - s.x;
+          s.grabOffY = py - s.y;
+          s.lastPtrX = px;
+          s.lastPtrY = py;
+          s.el.setPointerCapture(e.pointerId);
+        });
+
+        s.el.addEventListener('pointermove', (e) => {
+          if (!s.dragging) return;
+          const lr = layer.getBoundingClientRect();
+          const px = e.clientX - lr.left;
+          const py = e.clientY - lr.top;
+          const dx = px - s.lastPtrX;
+          const dy = py - s.lastPtrY;
+          s.x = px - s.grabOffX;
+          s.y = py - s.grabOffY;
+          s.vx = dx * 24;
+          s.vy = dy * 24;
+          const lever = (s.grabOffX - s.el.offsetWidth / 2) / 90;
+          s.vrot += (dx * 0.45 + dy * lever * 0.35);
+          s.lastPtrX = px;
+          s.lastPtrY = py;
+        });
+
+        const endDrag = () => {
+          if (!s.dragging) return;
+          s.dragging = false;
+          s.el.style.zIndex = '10';
+        };
+        s.el.addEventListener('pointerup', endDrag);
+        s.el.addEventListener('pointercancel', endDrag);
+      });
+
+      function step() {
+        if (currentTab === 6) {
+          const dt = 0.016;
+          ctx.clearRect(0, 0, stage.clientWidth, stage.clientHeight);
+
+          states.forEach((s) => {
+            if (!s.dragging) {
+              const fx = -stiffness * (s.x - s.ax) - damping * s.vx;
+              const fy = -stiffness * (s.y - s.ay) - damping * s.vy;
+              s.vx += (fx / mass) * dt;
+              s.vy += (fy / mass) * dt;
+              s.x += s.vx * dt;
+              s.y += s.vy * dt;
+
+              const frot = -140 * s.rot - 10 * s.vrot + s.vx * 0.03;
+              s.vrot += frot * dt;
+              s.rot += s.vrot * dt;
+            } else {
+              s.rot *= 0.88;
+              s.rot += s.vrot * 0.04;
+              s.vrot *= 0.85;
+            }
+
+            s.el.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0) rotate(${Math.max(-35, Math.min(35, s.rot)).toFixed(2)}deg)`;
+
+            // Draw spring tether line
+            const cw = s.el.offsetWidth / 2;
+            const ch = s.el.offsetHeight / 2;
+            const ax = s.ax + cw;
+            const ay = s.ay + ch;
+            const cx = s.x + cw;
+            const cy = s.y + ch;
+            const stretch = Math.hypot(cx - ax, cy - ay);
+            if (stretch > 2) {
+              ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+              ctx.lineWidth = 1.5;
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(ax, ay);
+              ctx.lineTo(cx, cy);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.fillStyle = '#d4af37';
+              ctx.beginPath();
+              ctx.arc(ax, ay, 3.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        }
+        requestAnimationFrame(step);
+      }
+      setTimeout(layoutAnchors, 120);
+      step();
+    })();
+
+    /* =========================================================================
+       08. 3D PRODUCT FLIP — REAL KLIO HARDWARE DOSSIER CARDS
+    ========================================================================= */
+    (function initProductFlip() {
+      const HARDWARE = {
+        rog: {
+          kicker: '2018 · PART 3',
+          title: 'ROG Phone 初代目',
+          sub: '把手機做成電競行李箱的極致年代',
+          frontImg: '../../assets/images/phone-history/part3/rog-phone-1-hq.webp',
+          backImg: '../../assets/images/phone-history/part3/rog-phone-1-back.webp',
+          specs: [
+            ['處理器', 'Snapdragon 845 (2.96GHz)'],
+            ['螢幕', '6.0" 90Hz AMOLED'],
+            ['亮點', 'AirTriggers + 側邊雙 Type-C']
+          ],
+          note: '附贈雙螢幕底座、散熱風扇與手把，是智慧型手機最不計成本的硬體實驗。'
+        },
+        razr: {
+          kicker: '2024 · PART 4',
+          title: 'Motorola Razr 50 Ultra',
+          sub: '滿版 4 吋外螢幕，真正好用的小摺疊',
+          frontImg: '../../assets/images/phone-history/part4/moto-razr-50-ultra-hq.webp',
+          backImg: '../../assets/images/phone-history/part4/moto-razr-50-ultra-detail.webp',
+          specs: [
+            ['外螢幕', '4.0" 165Hz pOLED 滿版'],
+            ['重量', '189g 掌心折疊手感'],
+            ['定位', '免掀蓋完成 80% 日常操作']
+          ],
+          note: '補齊了前幾代小摺疊外螢幕太小的遺憾，摺起來放口袋的手感令人上癮。'
+        },
+        r10: {
+          kicker: '2025 · PART 4',
+          title: 'SHARP AQUOS R10',
+          sub: '二十年後，帶著徠卡回到夏普起點',
+          frontImg: '../../assets/images/phone-history/part4/sharp-aquos-r10-hq.webp',
+          backImg: '../../assets/images/phone-history/part4/sharp-aquos-r10-detail.webp',
+          specs: [
+            ['光學', 'Leica 監修主鏡頭模組'],
+            ['面板', 'Pro IGZO OLED 高對比'],
+            ['情懷', '呼應 2009 年 WX-T923']
+          ],
+          note: '低調不浮誇的日系工業設計，發色克制自然，是二十年手機旅程的收束。'
+        },
+        x260: {
+          kicker: '2016 · LAPTOP ARCHIVE',
+          title: 'ThinkPad X260',
+          sub: '12.5 吋商務經典與雙電池續航傳奇',
+          frontImg: '../laptop-history-notes/images/thinkpad-x260-hq.webp',
+          backImg: '../laptop-history-notes/images/thinkpad-x260-profile.webp',
+          specs: [
+            ['尺寸', '12.5" 霧面商務螢幕'],
+            ['電力', 'Power Bridge 雙電池熱插拔'],
+            ['輸入', '經典小紅點 + 長鍵程鍵盤']
+          ],
+          note: '那個還能自己拆背蓋加記憶體、帶出門不用找插座的純粹生產力年代。'
+        }
+      };
+
+      const arena = document.getElementById('flip3d-arena');
+      const chassis = document.getElementById('flip3d-chassis');
+      const shadow = document.getElementById('flip3d-floor-shadow');
+      const btnFront = document.getElementById('flip-to-front');
+      const btnBack = document.getElementById('flip-to-back');
+
+      let rotY = -12, rotX = 6;
+      let targetY = -12, targetX = 6;
+      let dragging = false, moved = false;
+      let startX = 0, startY = 0;
+
+      function setItem(key) {
+        const d = HARDWARE[key];
+        document.getElementById('flip-front-kicker').textContent = d.kicker;
+        document.getElementById('flip-front-title').textContent = d.title;
+        document.getElementById('flip-front-sub').textContent = d.sub;
+        document.getElementById('flip-front-img').src = d.frontImg;
+        document.getElementById('flip-back-img').src = d.backImg;
+        document.getElementById('flip-back-note').textContent = d.note;
+        document.getElementById('flip-back-specs').innerHTML = d.specs.map(([k, v]) =>
+          `<div class="flex justify-between gap-2"><span class="text-muted shrink-0">${k}</span><span class="text-alabaster text-right">${v}</span></div>`
+        ).join('');
+      }
+      setItem('rog');
+
+      document.querySelectorAll('.flip-item-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setActivePill('.flip-item-btn', btn);
+          setItem(btn.dataset.flipitem);
+        });
+      });
+
+      function flipTo(side) {
+        if (side === 'front') {
+          targetY = Math.round(targetY / 360) * 360;
+          targetX = 5;
+          setActivePill('#flip-to-front, #flip-to-back', btnFront);
+        } else {
+          targetY = Math.round(targetY / 360) * 360 + 180;
+          targetX = 5;
+          setActivePill('#flip-to-front, #flip-to-back', btnBack);
+        }
+      }
+
+      btnFront.addEventListener('click', () => flipTo('front'));
+      btnBack.addEventListener('click', () => flipTo('back'));
+
+      arena.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        arena.setPointerCapture(e.pointerId);
+      });
+      arena.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+        targetY += dx * 0.65;
+        targetX = Math.max(-42, Math.min(42, targetX - dy * 0.45));
+        startX = e.clientX;
+        startY = e.clientY;
+      });
+      arena.addEventListener('pointerup', () => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) {
+          const mod = ((targetY % 360) + 360) % 360;
+          flipTo(mod > 90 && mod < 270 ? 'front' : 'back');
+        }
+      });
+
+      function loop() {
+        if (currentTab === 7) {
+          rotY += (targetY - rotY) * 0.12;
+          rotX += (targetX - rotX) * 0.12;
+          chassis.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+          const lift = Math.abs(Math.sin((rotY * Math.PI) / 180));
+          shadow.style.transform = `scale(${(1 - lift * 0.28).toFixed(2)}, 1)`;
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+
+    /* =========================================================================
+       09. 3D HOVER TILT — 5-LAYER PARALLAX EDITORIAL CARDS
+    ========================================================================= */
+    (function initTiltCards() {
+      const cards = Array.from(document.querySelectorAll('.holo-tilt-card'));
+      const autoBtn = document.getElementById('tilt-autofloat-btn');
+      let autoFloat = false;
+      let t = 0;
+
+      autoBtn.addEventListener('click', () => {
+        autoFloat = !autoFloat;
+        autoBtn.textContent = autoFloat ? '自動懸浮演示：ON' : '自動懸浮演示：OFF';
+        autoBtn.classList.toggle('pill-active', autoFloat);
+        autoBtn.classList.toggle('pill-idle', !autoFloat);
+        if (!autoFloat) {
+          cards.forEach((c) => {
+            c.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            c.querySelector('.holo-layer').style.opacity = '0';
+            c.querySelector('.glare-layer').style.opacity = '0';
+          });
+        }
+      });
+
+      cards.forEach((card) => {
+        const holo = card.querySelector('.holo-layer');
+        const glare = card.querySelector('.glare-layer');
+
+        function applyTilt(nx, ny) {
+          const rx = (0.5 - ny) * 20;
+          const ry = (nx - 0.5) * 22;
+          card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(1.02,1.02,1.02)`;
+          holo.style.opacity = '0.65';
+          holo.style.backgroundPosition = `${nx * 100}% ${ny * 100}%`;
+          glare.style.opacity = '0.5';
+          glare.style.background = `radial-gradient(circle at ${nx * 100}% ${ny * 100}%, rgba(244,241,234,0.28), transparent 62%)`;
+        }
+
+        card.addEventListener('pointermove', (e) => {
+          if (autoFloat) return;
+          const r = card.getBoundingClientRect();
+          const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+          const ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+          applyTilt(nx, ny);
+        });
+
+        card.addEventListener('pointerleave', () => {
+          if (autoFloat) return;
+          card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+          holo.style.opacity = '0';
+          glare.style.opacity = '0';
+        });
+      });
+
+      function loop() {
+        if (currentTab === 8 && autoFloat) {
+          t += 0.025;
+          cards.forEach((card, idx) => {
+            const nx = 0.5 + Math.sin(t + idx * 1.4) * 0.36;
+            const ny = 0.5 + Math.cos(t * 0.8 + idx * 1.1) * 0.32;
+            const rx = (0.5 - ny) * 18;
+            const ry = (nx - 0.5) * 20;
+            card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+            const holo = card.querySelector('.holo-layer');
+            const glare = card.querySelector('.glare-layer');
+            holo.style.opacity = '0.55';
+            holo.style.backgroundPosition = `${nx * 100}% ${ny * 100}%`;
+            glare.style.opacity = '0.35';
+            glare.style.background = `radial-gradient(circle at ${nx * 100}% ${ny * 100}%, rgba(244,241,234,0.24), transparent 60%)`;
+          });
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+  </script>
+</body>
+</html>
