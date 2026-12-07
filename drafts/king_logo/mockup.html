@@ -90,7 +90,9 @@ const P = [
   { n:'全金', d:'整組金色，閒置時點隨機閃爍，像金箔。', font:'Archivo Black', w:400, step:3, shape:'square', size:.7, color:'gold', mode:'repel', idle:'twinkle', acc:[], extra:[] },
   { n:'呼吸圓環', d:'環形點，閒置時整體緩慢脹縮如呼吸。', font:'Instrument Sans', w:800, step:5, shape:'ring', size:.8, mode:'repel', idle:'breathe', acc:[3], extra:[] },
   { n:'掃光', d:'一道高光由左往右掃過整個字，像金屬反光。', font:'Archivo Black', w:400, step:3, shape:'square', size:.72, mode:'repel', idle:'scan', acc:[], extra:['dot'] },
-  { n:'大像素復古', d:'6px 粗像素、等寬字加游標，8-bit 遊戲感，游標為漩渦。', font:'JetBrains Mono', w:800, step:6, shape:'square', size:.85, mode:'swirl', idle:'none', acc:[1], extra:['cursor'] }
+  { n:'大像素復古', d:'6px 粗像素、等寬字加游標，8-bit 遊戲感，游標為漩渦。', font:'JetBrains Mono', w:800, step:6, shape:'square', size:.85, mode:'swirl', idle:'none', acc:[1], extra:['cursor'] },
+  { n:'27＋2 白字金 K', d:'27 的粗黑字與金箔閃爍，只有 K 是金色，其餘白色。', font:'Archivo Black', w:400, step:3, shape:'square', size:.7, mode:'repel', idle:'twinkle', acc:[0], extra:[] },
+  { n:'27＋2 反轉：金字白 K', d:'整組金箔閃爍，只有 K 是白色，像皇冠上的鑽。', font:'Archivo Black', w:400, step:3, shape:'square', size:.7, color:'gold', mode:'repel', idle:'twinkle', acc:[0], extra:[] }
 ];
 
 const FG = '#f4f1ea', GOLD = '#d4af37', INK = '#14110c', GOLD_L = '#b8891b';
@@ -213,7 +215,7 @@ function makeLogo(holder, cfg, opts) {
 
   inst.colorOf = function (d) {
     const c = cfg.color || 'solid';
-    if (c === 'gold') return inst.gold;
+    if (c === 'gold') return (cfg.acc || []).includes(d.idx) ? inst.fg : inst.gold;
     if (c === 'grad') return lerpColor(inst.fg.length === 7 ? inst.fg : FG, inst.gold, (d.ox - inst.minX) / inst.spanX);
     if (d.idx < 0) return inst.gold;
     return (cfg.acc || []).includes(d.idx) ? inst.gold : inst.fg;
