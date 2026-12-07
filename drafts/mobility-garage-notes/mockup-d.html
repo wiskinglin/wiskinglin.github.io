@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>十二台車的移動車庫（2000–2026）| KLIO.</title>
+  <meta name="description" content="2000–2026 橫跨 12 台汽機車的個人車庫紀錄：橫向日夜公路互動視窗與 12 台暗色展間實錄。" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32x32.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07080c;
+      --panel: #0e1017;
+      --subtle: #141722;
+      --text: #f4f1ea;
+      --muted: #a1a1aa;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.11);
+      --red: #e11d2e;
+      --cyan: #38bdf8;
+      --line: rgba(255, 255, 255, 0.09);
+      --line-strong: rgba(255, 255, 255, 0.17);
+      --mono: 'JetBrains Mono', monospace;
+      --studio-grad: radial-gradient(circle at 50% 45%, #161b24 0%, #080a0f 82%);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Instrument Sans', 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==================== FLOATING DOCK (HOME + A/B/C/D) ==================== */
+    .float-dock {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(11, 13, 20, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .float-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      text-decoration: none;
+      color: #f4f1ea;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      margin-right: 2px;
+    }
+    .float-home span { color: var(--gold); }
+    .float-home:hover { color: var(--gold); }
+    .float-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .float-pill:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+    .float-pill.is-current { background: var(--red); color: #fff; }
+
+    /* ==================== TOP SIDE-SCROLLER STAGE (MARIO-STYLE CRUISE) ==================== */
+    .cruise-hero {
+      position: relative;
+      width: 100%;
+      height: clamp(360px, 56vh, 520px);
+      background: #06080f;
+      border-bottom: 1px solid var(--line-strong);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #cruise-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Top Minimal Telemetry Strip */
+    .cruise-top-hud {
+      position: absolute;
+      top: 16px;
+      left: clamp(14px, 3vw, 28px);
+      right: clamp(14px, 3vw, 28px);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .cruise-title-pill {
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(8, 10, 16, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+    }
+    .cruise-title-pill small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+    }
+    .cruise-title-pill strong {
+      font-size: clamp(0.95rem, 1.8vw, 1.18rem);
+      font-weight: 800;
+      color: #fff;
+    }
+    .cruise-time-pill {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(8, 10, 16, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      text-align: right;
+      font-family: var(--mono);
+    }
+    .cruise-time-pill small {
+      display: block;
+      font-size: 0.66rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .cruise-time-pill strong {
+      font-size: 0.92rem;
+      color: #fff;
+    }
+
+    /* Bottom 3-Button Minimal Bar: Left = Car (1), Right = Scene + Music (2) */
+    .cruise-controls {
+      position: absolute;
+      left: clamp(14px, 3vw, 28px);
+      right: clamp(14px, 3vw, 28px);
+      bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .ctrl-group {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+      position: relative;
+    }
+    .c-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(9, 11, 18, 0.84);
+      color: #f4f1ea;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s, transform 0.15s, background 0.2s;
+      white-space: nowrap;
+    }
+    .c-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .c-btn.is-active {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.18);
+      color: #fff;
+    }
+    .c-btn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    /* Clean Popover Drawer for Car / Scene / Music */
+    .c-drawer {
+      position: absolute;
+      bottom: 52px;
+      min-width: 240px;
+      max-width: min(86vw, 310px);
+      max-height: 270px;
+      overflow-y: auto;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(10, 12, 19, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 40;
+    }
+    .c-drawer.open { display: flex; }
+    .c-drawer.left { left: 0; }
+    .c-drawer.right { right: 0; }
+    .c-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #d4d4d8;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .c-opt:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .c-opt.active {
+      background: rgba(212, 175, 55, 0.16);
+      border-color: rgba(212, 175, 55, 0.45);
+      color: #fff;
+    }
+    .c-opt small {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .cruise-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(8, 10, 16, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: #d4d4d8;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* ==================== BELOW: 12-VEHICLE ARCHIVE ==================== */
+    .garage-page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: clamp(32px, 5vw, 56px) clamp(16px, 3vw, 32px) 120px;
+    }
+    .archive-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .archive-head h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 3.4vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .archive-head p {
+      margin: 0;
+      max-width: 56ch;
+      font-size: 0.94rem;
+      line-height: 1.72;
+      color: var(--muted);
+    }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .f-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--panel);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .f-chip.active { background: #f4f1ea; color: #07080c; border-color: #f4f1ea; }
+
+    .garage-list { display: flex; flex-direction: column; gap: 28px; }
+    .v-card {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      border-radius: 16px;
+      border: 1px solid var(--line-strong);
+      background: var(--panel);
+      overflow: hidden;
+    }
+    .v-card.is-hidden { display: none; }
+    .v-media {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--studio-grad);
+      min-height: 320px;
+      border-right: 1px solid var(--line);
+    }
+    .v-media img {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .v-idx {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(9, 9, 12, 0.84);
+      border: 1px solid rgba(244, 241, 234, 0.2);
+      color: #f4f1ea;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+    }
+    .v-type {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--red);
+      color: #fff;
+    }
+    .v-type.four { background: var(--cyan); color: #06090e; }
+
+    .v-body {
+      padding: clamp(20px, 2.8vw, 32px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .v-era { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 4px; }
+    .v-name { margin: 0 0 8px; font-size: clamp(1.25rem, 2.1vw, 1.65rem); font-weight: 800; line-height: 1.25; }
+    .v-spec { display: inline-block; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--subtle); color: #cbd5e1; font-family: var(--mono); font-size: 0.75rem; margin-bottom: 10px; }
+    .v-desc { margin: 0; font-size: 0.9rem; line-height: 1.7; color: var(--muted); }
+    .v-notes { display: grid; gap: 10px; }
+    .v-memory { padding: 10px 14px; border-radius: 8px; background: var(--subtle); border-left: 3px solid var(--red); font-size: 0.87rem; line-height: 1.68; color: var(--text); }
+    .v-highlight { padding: 10px 14px; border-radius: 8px; background: var(--gold-soft); border-left: 3px solid var(--gold); font-size: 0.84rem; line-height: 1.6; color: #d4d4d8; }
+    .v-highlight strong { display: block; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--gold); margin-bottom: 3px; }
+    .v-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .v-swatch { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
+    .v-swatch i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35); display: inline-block; }
+    .v-drive-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .v-drive-btn:hover { background: var(--gold); color: #07080c; }
+
+    @media (max-width: 900px) {
+      .v-card { grid-template-columns: 1fr; }
+      .v-media { border-right: none; border-bottom: 1px solid var(--line); min-height: 0; aspect-ratio: 16 / 9; }
+      .c-btn { height: 38px; padding: 0 11px; font-size: 0.72rem; }
+      .cruise-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating Home + A/B/C/D Dock -->
+  <nav class="float-dock" aria-label="站內與版本切換">
+    <a class="float-home" href="../../index.html">← KLIO<span>.</span></a>
+    <a class="float-pill" href="mockup-a.html" title="油門聲浪與雙車對照">A</a>
+    <a class="float-pill" href="mockup-b.html" title="3D 試駕場">B</a>
+    <a class="float-pill" href="mockup-c.html" title="純粹展間時間軸">C</a>
+    <a class="float-pill is-current" href="mockup-d.html" title="橫向日夜公路視窗">D</a>
+  </nav>
+
+  <!-- TOP SIDE-SCROLLER INTERACTIVE STAGE -->
+  <section class="cruise-hero" id="cruise-top">
+    <canvas id="cruise-canvas"></canvas>
+
+    <div class="cruise-top-hud">
+      <div class="cruise-title-pill">
+        <small id="hud-scene-name">SCENE // 桃園 ↔ 台北夜間高架</small>
+        <strong id="hud-car-name">Tesla Model Y Juniper（煥新版）</strong>
+      </div>
+      <div class="cruise-time-pill">
+        <small id="hud-phase">DAYLIGHT</small>
+        <strong id="hud-clock">09:30</strong>
+      </div>
+    </div>
+
+    <div class="cruise-hint">按住畫面或空白鍵可加速奔馳 · 天空將隨時間由白天漸變至深夜</div>
+
+    <!-- EXACTLY 3 MAIN BUTTONS: Left = Car (1), Right = Scene + Music (2) -->
+    <div class="cruise-controls">
+      <!-- Left: Car Selector -->
+      <div class="ctrl-group">
+        <div class="c-drawer left" id="drawer-car"></div>
+        <button type="button" class="c-btn" id="btn-car">
+          <span class="c-btn-dot" id="car-dot"></span>
+          <span id="btn-car-label">選車 · Model Y</span>
+        </button>
+      </div>
+
+      <!-- Right: Scene + Music -->
+      <div class="ctrl-group">
+        <div class="c-drawer right" id="drawer-scene"></div>
+        <div class="c-drawer right" id="drawer-music"></div>
+        <button type="button" class="c-btn" id="btn-scene">🌄 <span id="btn-scene-label">台北高架</span></button>
+        <button type="button" class="c-btn" id="btn-music">🎵 <span id="btn-music-label">音樂 OFF</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 VEHICLES GARAGE ARCHIVE -->
+  <main class="garage-page">
+    <div class="archive-head">
+      <div>
+        <h1>十二台車，二十五年移動紀錄</h1>
+        <p>從大學第一台銀色奔騰 G3 跑遍北台灣、澳洲大洋路遇見教會家人，到 30 歲看到就會笑的 G35 Coupe 與 40 歲桃園往返台北的純電 Model Y。</p>
+      </div>
+      <div class="filter-row">
+        <button class="f-chip active" data-filter="all">全部 12 台</button>
+        <button class="f-chip" data-filter="four">四輪 5 台</button>
+        <button class="f-chip" data-filter="two">兩輪 7 台</button>
+      </div>
+    </div>
+
+    <div class="garage-list" id="garage-list"></div>
+  </main>
+
+  <script>
+    const VEHICLES = [
+      {
+        id: '12-modely', index: '12', short: 'Model Y', type: 'four', body: 'ev', year: '2025–2026',
+        name: 'Tesla Model Y Juniper（煥新版）', powertrain: '純電動力 · 貫穿式燈組 · 軟體定義汽車',
+        img: 'images/12-tesla-modely-juniper.jpg', colorName: '消光黑', hex: '#262932', accent: '#ffffff',
+        desc: '純電休旅最新世代：消光黑外觀搭配全新貫穿式頭尾燈語彙、大幅升級的隔音靜肅性與懸吊濾震，以及持續 OTA 進化的軟體體驗。',
+        memory: '40 歲送自己的生日禮物。因為台北租金越來越高而搬到桃園，每天桃園往返台北通勤，電車自然成了選項。但從 CR-V 換過來其實不太適應——全車只剩中間一塊螢幕，許多設備很難直覺操作，車機語音又常辨識不到。最大優點是幾乎不用保養、通勤電費只有油錢一半；不過台灣售價比國外貴快一百萬，把折舊算進去其實也沒省到。',
+        highlightTitle: '桃園台北通勤的純電算盤', highlightText: '免保養、電費省一半的日常紅利，對上單一螢幕操作門檻與台灣近百萬價差折舊，最真實的油轉電車主體感。'
+      },
+      {
+        id: '07-jetsl', index: '11', short: 'JET SL 125', type: 'two', body: 'scooter-sport', year: '2023–2024',
+        name: '三陽 JET SL 125', powertrain: '125cc 水冷四汽門 · 消光紫',
+        img: 'images/07-sym-jetsl.jpg', colorName: '消光紫', hex: '#6d4c7d', accent: '#d4af37',
+        desc: '水冷 125 運動速克達王者，搭配極具辨識度的消光紫（煙燻紫）車色。',
+        memory: '現任兩輪座駕，牽車三年到現在里程還不到兩千公里——單純就是喜歡，真的很好看的一台車！外加車庫史最經典的購車時間差痛點：買完兩個禮拜原廠就出 158，當年只要多加 4,000 元就能直上！',
+        highlightTitle: '三年不到兩千公里＋兩週痛點', highlightText: '純粹因為帥氣而收進車庫的煙燻紫水冷座駕，以及剛牽 125 兩週原廠就推 158 的經典時間差回憶。'
+      },
+      {
+        id: '11-crv', index: '10', short: 'CR-V 5 代', type: 'four', body: 'suv', year: '2019',
+        name: 'Honda CR-V（5 代 2019 S 版）', powertrain: '1.5T 渦輪增壓 · Honda Sensing',
+        img: 'images/11-honda-crv-2019.jpg', colorName: '鈦色', hex: '#5f6775', accent: '#cbd5e1',
+        desc: '台灣家庭休旅標竿頂規 S 版，結合 1.5T 輕快動力、全景天窗與 Honda Sensing 輔助駕駛。',
+        memory: '陪伴我整整 6 年的夥伴。車室空間很大，雖然多數時候只坐 1–2 人；1.5T 渦輪動力不錯，但休旅車底盤偏高，開起來船感還是滿重的。最大亮點是 2019 年各家剛起步推輔助駕駛時，CR-V 的跟車與車道維持就做得相當順手——跟後來的特斯拉相比反而更喜歡它，不會有嚴重的煞車點頭，也不用每 15 秒就被警示音轟炸或在塞車時一直搖方向盤，按個按鈕開關就解決。',
+        highlightTitle: '6 年陪伴與更順手的跟車邏輯', highlightText: '2019 年起步階段就交出水準之上的 Honda Sensing；塞車跟車柔順不點頭、實體按鍵一按即切，反倒讓人換開特斯拉後更懷念。'
+      },
+      {
+        id: '06-cygnus5', index: '09', short: '勁戰五代', type: 'two', body: 'scooter-sport', year: '2018',
+        name: 'YAMAHA 勁戰五代（Cygnus-X 125）', powertrain: '125cc 噴射 · 全 LED＋ABS',
+        img: 'images/06-yamaha-cygnus5.jpg', colorName: '消光黑', hex: '#282d36', accent: '#94a3b8',
+        desc: '導入全 LED 反射式頭燈、全液晶儀表與 ABS 防鎖死煞車，在運動操控與日常通勤間取得極佳平衡。',
+        memory: '很喜歡的一台車，牽車行照日期還剛好是朋友生日 11/28，不過總共大概只騎了 2,000 公里。從 GSR 換過來卻相當意外——起步慢就算了，極速竟然比老 GSR 還低，後期環保法規真的把車子閹割得蠻慘的。',
+        highlightTitle: '11/28 行照與環保法規體感', highlightText: '外型與 ABS 配備升級很有感，但動力輸出被環保法規封印，反而讓人更懷念舊世代化油車的暢快。'
+      },
+      {
+        id: '08-holden', index: '08', short: 'Holden VX', type: 'four', body: 'wagon', year: '2011 澳洲',
+        name: 'Holden VX Berlina Station Wagon', powertrain: '3.8L Ecotec V6 · 後輪驅動旅行車',
+        img: 'images/08-holden-vx-wagon.jpg', colorName: '墨綠色', hex: '#14532d', accent: '#86efac',
+        desc: '澳洲本土傳奇品牌 Holden（2020 年謝幕）第三代 VX 中高階大尺碼後驅旅行車，搭 3.8L V6、超長後廂空間與車頂架。',
+        memory: '在澳洲存了點錢後終於買下的自己的車。有次去大洋路回程皮帶斷了，澳洲教會朋友開了一百多公里把我們接回去，隔天又陪我去租拖車把車拖回，回來後還有另一位朋友幫忙換好皮帶——真的感謝主，教會的朋友把我當家人一樣照顧。離開澳洲時車沒賣掉，一年多後寫信問牧師，剛好鎮上新來朋友前一天代禱正缺代步車，我二話不說把車送給他，成就了一段最美好的回憶。',
+        highlightTitle: '大洋路救援與代禱傳承的恩典', highlightText: '從百公里接應、租拖車換皮帶的家人情誼，到離開澳洲一年後把車送給正需要交通工具的新朋友，是車庫裡最溫暖的一章。'
+      },
+      {
+        id: '10-g35', index: '07', short: 'G35 Coupe', type: 'four', body: 'coupe', year: '2003–2008',
+        name: 'Infiniti G35 Coupe', powertrain: '3.5L VQ35 V6 自然進氣 · 後輪驅動雙門跑車',
+        img: 'images/10-infiniti-g35.jpg', colorName: '鈦色', hex: '#94a3b8', accent: '#e11d2e',
+        desc: '日系後驅雙門豪華運動跑車（V35）代表作，經典 VQ35 3.5L V6 自然進氣高亢聲浪與純粹後驅操控樂趣。',
+        memory: '30 歲送自己的生日禮物（跟 40 歲的特斯拉遙相呼應！）。接手前車主改好的全段可控閥門排氣管＋GT-R 大包＋HRE 鋁圈，雖然只持有約兩年，但真的是「看到就會笑的車」。代價是養護與油錢驚人——98 汽油加一千元、每天通勤 20 公里三天就見底；剛牽車一週下民權大橋根本沒踩油門就被拍照，還曾在國道內線跟朋友聊天，突然警車鳴笛衝上來像追逃犯一樣揮手攔停，時速 140…真的只是油門點一下而已。',
+        highlightTitle: '30 歲生日禮物：看到就會笑的車', highlightText: '可控閥門排氣＋GT-R 大包＋HRE 鋁圈的熱血配置；3 天燒光一千元 98 汽油與「沒踩就 140」的國道攔停，是最難忘的內燃機浪漫。'
+      },
+      {
+        id: '05-gsr', index: '06', short: 'GSR 125', type: 'two', body: 'scooter-classic', year: '2006–2007',
+        name: 'Suzuki GSR 125', powertrain: '125cc 化油器首波 · 32L 大車廂',
+        img: 'images/05-suzuki-gsr125.jpg', colorName: '白色', hex: '#e2e8f0', accent: '#2563eb',
+        desc: '主打 32 公升超大平整車廂的實用派長青神車，首波預購即話題十足。',
+        memory: '陪我非常久、真的很棒的一台車！當年還是首波預購拿到一件防摔衣，車廂真的無敵大。一路騎到化油器、儀錶板和零零總總零件都不知換過幾次，連鎖頭裂開、磁扣鎖蓋都不見了還在繼續騎。',
+        highlightTitle: '首波防摔衣＋戰損還在騎的 32L 神車', highlightText: '超大平整車廂與化油世代的紮實耐用，從首波預購一路陪戰到鎖頭裂開仍捨不得退役。'
+      },
+      {
+        id: '09-tucson', index: '05', short: 'Tucson', type: 'four', body: 'suv', year: '2005–2006',
+        name: 'Hyundai Tucson Diesel Turbo', powertrain: 'Diesel Turbo · 柴油渦輪休旅',
+        img: 'images/09-hyundai-tucson-jm.jpg', colorName: '黑色', hex: '#22252c', accent: '#f59e0b',
+        desc: '台灣早期國產平價柴油渦輪休旅先驅，憑藉低轉高扭力的推背感與油耗優勢，開啟四輪休旅視野。',
+        memory: '換 CR-V 之前的家用老夥伴，其實買了蠻久只是平常很少開。隨著車齡越來越高，每次進保養廠的養護費用也不斷墊高，最後便順勢換成了主要由我開的 CR-V。',
+        highlightTitle: '老車養護與換車轉折', highlightText: '少開卻逐年墊高的進廠保養成本，讓這台早期國產柴油休旅成為車庫交棒給 5 代 CR-V 的關鍵起點。'
+      },
+      {
+        id: '03-fighter', index: '04', short: 'Fighter 150', type: 'two', body: 'scooter-sport', year: '2005',
+        name: '三陽 Fighter 悍將 150', powertrain: '150cc 高轉速運動單缸 · 化油器',
+        img: 'images/03-sym-fighter.jpg', colorName: '白色', hex: '#f8fafc', accent: '#e11d2e',
+        desc: '三陽反攻運動速克達的代表作，鮮明的高轉動力性格與當年極具張力的銳利外型。',
+        memory: '三陽終於出了一台能跟勁戰正面 PK 的車！雖然前面沒有開放式置物箱有點慘，只能轉鑰匙把左邊暗格打開放抹布，但整台車身偏高而且非常有力量，當年路上遇到「戰鬥邀請」基本上都是絕對奉陪啦！',
+        highlightTitle: '力拼勁戰＋路上戰鬥邀請必奉陪', highlightText: '少了前置物空間的實用妥協，換來高轉飽滿動力與高車身氣勢，堪稱 2005 年熱血街頭代表。'
+      },
+      {
+        id: '04-techno', index: '03', short: '鐵克諾 125', type: 'two', body: 'scooter-naked', year: '2004–2006',
+        name: '光陽 鐵克諾 Techno 125', powertrain: '125cc · 外露裸把＋魚眼大燈',
+        img: 'images/04-kymco-techno.jpg', colorName: '黑色', hex: '#1e2430', accent: '#e11d2e',
+        desc: '大膽取消傳統塑膠龍頭殼，採用外露金屬裸把、獨立儀表與斜板魚眼大燈，當年最具侵略性的非典型速克達。',
+        memory: '當年第一批取消傳統大塊龍頭殼、改採外露裸把設計的速克達。視野不錯、整體也算好騎，只是少了龍頭罩擋著，騎起來撞風的感覺蠻明顯的。',
+        highlightTitle: '外露裸把的開闊視野與撞風感', highlightText: '跳脫傳統塑膠龍頭框架的叛逆造型，換來極佳騎乘視野，同時也真實體會到毫無遮蔽的迎面撞風。'
+      },
+      {
+        id: '02-g4', index: '02', short: '奔騰 G4/SR', type: 'two', body: 'scooter-classic', year: '2003–2004',
+        name: '光陽 奔騰 G4 / SR（125 特仕版）', powertrain: '125cc 陶瓷汽缸 · 化油器 · 特仕版',
+        img: 'images/02-kymco-g4.jpg', colorName: '金屬鐵灰（特仕版）', hex: '#64748b', accent: '#f97316',
+        desc: 'G3 進化版特仕車型，採用金屬鐵灰烤漆搭配碳纖前飾蓋、紅 K 標與燻藍長條方向燈，陶瓷汽缸與加速口碑稱霸 2000 年代初期街頭。',
+        memory: '應該是我們家持有最久的一台車，搞不好有將近 20 年的歷史！我只騎了一陣子後來都由家人代步，因為太少騎加上潮濕導致車台鏽蝕，最後在一次意外中正式報廢。這外型堪稱速克達史上的經典範本，直到現在許多車款的設計元素都還是從它演變而來。',
+        highlightTitle: '近 20 年家族最長壽＋經典速克達範本', highlightText: '金屬鐵灰特仕版搭陶瓷汽缸，不只陪伴家族走過近二十載，更奠定了往後無數國產運動速克達的視覺基因。'
+      },
+      {
+        id: '01-g3', index: '01', short: '奔騰 G3', type: 'two', body: 'scooter-classic', year: '2000',
+        name: '光陽 奔騰 G3（125）', powertrain: '125cc 氣冷化油器 · KDU 引擎',
+        img: 'images/01-kymco-g3.jpg', colorName: '銀色', hex: '#cbd5e1', accent: '#94a3b8',
+        desc: '經典 KDU 引擎化油器世代，耐操好改的國民運動速克達，開啟兩輪車庫記憶的起點。',
+        memory: '機車史上最輝煌的車款之一，甚至至今還有復刻版！這是我大學時期的第一台摩托車，陪我跑遍基隆、陽明山、坪林、淡水、白沙灣和數不清的地方。當年還遇過朋友的朋友把 G3 爆改到尾速 170–180，聽了都覺得超恐怖——這種車體配上那個動力應該隨時會飛出去吧！',
+        highlightTitle: '大學第一台車：青春北台灣壯遊起點', highlightText: '從陽明山、坪林一路騎到基隆與白沙灣，KDU 世代的耐操與改裝傳奇，正式開啟整趟 25 年車庫旅程。'
+      }
+    ];
+
+    const SCENES = [
+      { id: 'taipei', name: '台北高架', full: '桃園 ↔ 台北高架通勤線', sign: '往 台北 101 / 民權大橋' },
+      { id: 'coast', name: '陽明山海線', full: '陽明山 · 坪林 · 白沙灣', sign: '往 白沙灣 / 基隆海岸' },
+      { id: 'ocean', name: '澳洲大洋路', full: 'Great Ocean Road · 維多利亞州', sign: 'GREAT OCEAN RD · 12 APOSTLES' }
+    ];
+
+    const TRACKS = [
+      {
+        id: 0, name: 'City Drive', full: '01 · Midnight City Drive', bpm: 108,
+        notes: [261.6, 329.6, 392.0, 493.9, 440.0, 392.0, 329.6, 293.7, 261.6, 329.6, 392.0, 523.3, 493.9, 440.0, 392.0, 329.6],
+        bass: [130.8, 130.8, 110.0, 110.0, 87.3, 87.3, 98.0, 98.0]
+      },
+      {
+        id: 1, name: 'Ocean Sunset', full: '02 · Great Ocean Sunset', bpm: 88,
+        notes: [293.7, 370.0, 440.0, 554.4, 493.9, 440.0, 370.0, 329.6, 293.7, 370.0, 440.0, 587.3, 554.4, 493.9, 440.0, 370.0],
+        bass: [146.8, 146.8, 123.5, 123.5, 98.0, 98.0, 110.0, 110.0]
+      },
+      {
+        id: 2, name: 'Touge 140', full: '03 · Touge 140 BPM', bpm: 132,
+        notes: [329.6, 392.0, 493.9, 659.3, 587.3, 493.9, 392.0, 440.0, 329.6, 392.0, 523.3, 659.3, 587.3, 523.3, 493.9, 392.0],
+        bass: [164.8, 164.8, 130.8, 130.8, 146.8, 146.8, 123.5, 123.5]
+      }
+    ];
+
+    /* ===================== STATE & 3-BUTTON DRAWERS ===================== */
+    let activeCar = VEHICLES[0];
+    let activeScene = SCENES[0];
+    let activeTrackIdx = 0;
+    let musicPlaying = false;
+    let boost = false;
+
+    const drawerCar = document.getElementById('drawer-car');
+    const drawerScene = document.getElementById('drawer-scene');
+    const drawerMusic = document.getElementById('drawer-music');
+    const btnCar = document.getElementById('btn-car');
+    const btnScene = document.getElementById('btn-scene');
+    const btnMusic = document.getElementById('btn-music');
+
+    function closeAllDrawers() {
+      [drawerCar, drawerScene, drawerMusic].forEach((d) => d.classList.remove('open'));
+    }
+
+    function renderDrawers() {
+      drawerCar.innerHTML = VEHICLES.map((v) => `
+        <button class="c-opt ${v.id === activeCar.id ? 'active' : ''}" data-car="${v.id}">
+          <span>#${v.index} ${v.short}</span><small>${v.year}</small>
+        </button>`).join('');
+      drawerCar.querySelectorAll('.c-opt').forEach((b) => b.addEventListener('click', () => {
+        activeCar = VEHICLES.find((v) => v.id === b.dataset.car);
+        syncHud();
+        renderDrawers();
+        closeAllDrawers();
+      }));
+
+      drawerScene.innerHTML = SCENES.map((s) => `
+        <button class="c-opt ${s.id === activeScene.id ? 'active' : ''}" data-scene="${s.id}">
+          <span>${s.name}</span><small>${s.full.slice(0, 10)}</small>
+        </button>`).join('');
+      drawerScene.querySelectorAll('.c-opt').forEach((b) => b.addEventListener('click', () => {
+        activeScene = SCENES.find((s) => s.id === b.dataset.scene);
+        syncHud();
+        renderDrawers();
+        closeAllDrawers();
+      }));
+
+      drawerMusic.innerHTML = `
+        <button class="c-opt ${!musicPlaying ? 'active' : ''}" data-music="off">
+          <span>🔇 關閉音樂</span><small>MUTE</small>
+        </button>
+        ${TRACKS.map((t) => `
+          <button class="c-opt ${musicPlaying && activeTrackIdx === t.id ? 'active' : ''}" data-music="${t.id}">
+            <span>🎵 ${t.full}</span><small>輪播</small>
+          </button>`).join('')}
+      `;
+      drawerMusic.querySelectorAll('.c-opt').forEach((b) => b.addEventListener('click', () => {
+        if (b.dataset.music === 'off') {
+          stopMusic();
+        } else {
+          startMusic(Number(b.dataset.music));
+        }
+        syncHud();
+        renderDrawers();
+        closeAllDrawers();
+      }));
+    }
+
+    function syncHud() {
+      document.getElementById('hud-car-name').textContent = activeCar.name;
+      document.getElementById('hud-scene-name').textContent = `SCENE // ${activeScene.full}`;
+      document.getElementById('btn-car-label').textContent = `選車 · ${activeCar.short}`;
+      document.getElementById('car-dot').style.background = activeCar.hex;
+      document.getElementById('btn-scene-label').textContent = activeScene.name;
+      document.getElementById('btn-music-label').textContent = musicPlaying ? `${TRACKS[activeTrackIdx].name}` : '音樂 OFF';
+      btnMusic.classList.toggle('is-active', musicPlaying);
+    }
+
+    btnCar.addEventListener('click', (e) => { e.stopPropagation(); const o = drawerCar.classList.contains('open'); closeAllDrawers(); if (!o) drawerCar.classList.add('open'); });
+    btnScene.addEventListener('click', (e) => { e.stopPropagation(); const o = drawerScene.classList.contains('open'); closeAllDrawers(); if (!o) drawerScene.classList.add('open'); });
+    btnMusic.addEventListener('click', (e) => { e.stopPropagation(); const o = drawerMusic.classList.contains('open'); closeAllDrawers(); if (!o) drawerMusic.classList.add('open'); });
+    document.addEventListener('click', closeAllDrawers);
+
+    /* ===================== 3-TRACK AUTO-ROTATING WEB AUDIO MUSIC ===================== */
+    let audioCtx = null, stepTimer = null, stepCount = 0;
+
+    function playNote(freq, dur, type, vol) {
+      if (!audioCtx) return;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      const f = audioCtx.createBiquadFilter();
+      o.type = type;
+      o.frequency.value = freq;
+      f.type = 'lowpass';
+      f.frequency.value = 1400;
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
+      o.connect(f); f.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur + 0.02);
+    }
+
+    function startMusic(idx) {
+      activeTrackIdx = idx;
+      musicPlaying = true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && AC) audioCtx = new AC();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (stepTimer) clearInterval(stepTimer);
+      stepCount = 0;
+
+      const schedule = () => {
+        const t = TRACKS[activeTrackIdx];
+        const ms = (60 / t.bpm) * 500;
+        stepTimer = setInterval(() => {
+          if (!musicPlaying) return;
+          const n = t.notes[stepCount % t.notes.length];
+          const b = t.bass[Math.floor(stepCount / 2) % t.bass.length];
+          playNote(n, ms / 1000 * 0.9, 'triangle', 0.055);
+          if (stepCount % 2 === 0) playNote(b, ms / 1000 * 1.4, 'sine', 0.075);
+          stepCount++;
+          // Auto-rotate to next track every 64 steps (~20-28s)
+          if (stepCount >= 64) {
+            clearInterval(stepTimer);
+            activeTrackIdx = (activeTrackIdx + 1) % TRACKS.length;
+            stepCount = 0;
+            syncHud();
+            renderDrawers();
+            schedule();
+          }
+        }, ms);
+      };
+      schedule();
+    }
+
+    function stopMusic() {
+      musicPlaying = false;
+      if (stepTimer) clearInterval(stepTimer);
+    }
+
+    renderDrawers();
+    syncHud();
+
+    /* ===================== MARIO-STYLE SIDE-SCROLLER CANVAS + DAY/NIGHT CYCLE ===================== */
+    const canvas = document.getElementById('cruise-canvas');
+    const ctx = canvas.getContext('2d');
+    const hudPhase = document.getElementById('hud-phase');
+    const hudClock = document.getElementById('hud-clock');
+
+    canvas.addEventListener('pointerdown', () => { boost = true; });
+    window.addEventListener('pointerup', () => { boost = false; });
+    window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); boost = true; } });
+    window.addEventListener('keyup', (e) => { if (e.code === 'Space') boost = false; });
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function lerpColor(a, b, t) {
+      const r = Math.round(a[0] + (b[0] - a[0]) * t);
+      const g = Math.round(a[1] + (b[1] - a[1]) * t);
+      const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+      return `rgb(${r},${g},${bl})`;
+    }
+
+    const SKY_STOPS = [
+      { t: 0.00, top: [38, 108, 198], bot: [148, 206, 245], phase: 'MORNING' },
+      { t: 0.25, top: [26, 92, 185],  bot: [122, 192, 238], phase: 'DAYLIGHT' },
+      { t: 0.48, top: [88, 52, 118],  bot: [236, 128, 72],  phase: 'SUNSET' },
+      { t: 0.65, top: [12, 16, 36],   bot: [34, 42, 74],    phase: 'NIGHT DRIVE' },
+      { t: 0.88, top: [10, 13, 28],   bot: [28, 34, 62],    phase: 'MIDNIGHT' },
+      { t: 1.00, top: [38, 108, 198], bot: [148, 206, 245], phase: 'MORNING' }
+    ];
+
+    function sampleSky(dayT) {
+      for (let i = 0; i < SKY_STOPS.length - 1; i++) {
+        const a = SKY_STOPS[i], b = SKY_STOPS[i + 1];
+        if (dayT >= a.t && dayT <= b.t) {
+          const lt = (dayT - a.t) / (b.t - a.t);
+          return { top: lerpColor(a.top, b.top, lt), bot: lerpColor(a.bot, b.bot, lt), phase: a.phase };
+        }
+      }
+      return { top: 'rgb(12,16,36)', bot: 'rgb(34,42,74)', phase: 'NIGHT' };
+    }
+
+    // Draw crisp recognizable side-profile vehicles (matching actual 12 cars!)
+    function drawVehicle(x, y, v, wheelRot, nightFactor, bounce) {
+      ctx.save();
+      ctx.translate(x, y + bounce);
+
+      // Headlight beam at dusk/night
+      if (nightFactor > 0.25) {
+        const beamX = v.type === 'four' ? 88 : 44;
+        const beamY = v.type === 'four' ? -24 : -32;
+        const g = ctx.createLinearGradient(beamX, beamY, beamX + 230, beamY + 14);
+        g.addColorStop(0, `rgba(255, 248, 220, ${0.42 * nightFactor})`);
+        g.addColorStop(1, 'rgba(255, 248, 220, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(beamX, beamY - 4);
+        ctx.lineTo(beamX + 230, beamY - 26);
+        ctx.lineTo(beamX + 230, beamY + 30);
+        ctx.lineTo(beamX, beamY + 8);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, v.type === 'four' ? 92 : 48, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const drawWheel = (wx, wy, r) => {
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.rotate(wheelRot);
+        ctx.fillStyle = '#111318';
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = v.id === '12-modely' ? '#3f4452' : '#cbd5e1';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.58, 0, Math.PI * 2); ctx.stroke();
+        for (let s = 0; s < 5; s++) {
+          const a = (s * Math.PI * 2) / 5;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * 0.58, Math.sin(a) * r * 0.58); ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      if (v.type === 'four') {
+        ctx.fillStyle = v.hex;
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        if (v.body === 'coupe') {
+          // G35 Coupe low fastback + GT-R lip
+          ctx.moveTo(-88, -14); ctx.lineTo(-86, -34); ctx.lineTo(-42, -38);
+          ctx.quadraticCurveTo(-10, -64, 24, -56);
+          ctx.lineTo(52, -36); ctx.lineTo(90, -28); ctx.lineTo(92, -12);
+        } else if (v.body === 'wagon') {
+          // Holden VX long wagon
+          ctx.moveTo(-98, -14); ctx.lineTo(-94, -52); ctx.lineTo(-78, -64);
+          ctx.lineTo(20, -64); ctx.lineTo(48, -40); ctx.lineTo(96, -34); ctx.lineTo(98, -12);
+        } else if (v.body === 'ev') {
+          // Model Y Juniper sleek fastback SUV
+          ctx.moveTo(-88, -16); ctx.lineTo(-82, -46); ctx.quadraticCurveTo(-30, -76, 26, -68);
+          ctx.lineTo(54, -44); ctx.lineTo(90, -36); ctx.lineTo(90, -14);
+        } else {
+          // CR-V / Tucson upright SUV
+          ctx.moveTo(-86, -16); ctx.lineTo(-82, -58); ctx.lineTo(-64, -70);
+          ctx.lineTo(18, -70); ctx.lineTo(46, -44); ctx.lineTo(88, -38); ctx.lineTo(88, -14);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Windows
+        ctx.fillStyle = '#0d1526';
+        ctx.beginPath();
+        if (v.body === 'coupe') {
+          ctx.moveTo(-36, -38); ctx.quadraticCurveTo(-8, -58, 22, -51); ctx.lineTo(42, -37);
+        } else if (v.body === 'wagon') {
+          ctx.moveTo(-86, -48); ctx.lineTo(-74, -59); ctx.lineTo(16, -59); ctx.lineTo(38, -40); ctx.lineTo(-86, -40);
+        } else {
+          ctx.moveTo(-68, -46); ctx.lineTo(-52, -63); ctx.lineTo(18, -62); ctx.lineTo(42, -43); ctx.lineTo(-68, -43);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Roof rail for Wagon & SUV
+        if (v.body === 'wagon' || v.body === 'suv') {
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-72, -67); ctx.lineTo(14, -67); ctx.stroke();
+        }
+        // Taillight & Headlight
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(v.body === 'wagon' ? -98 : -88, -36, 9, 6);
+        ctx.fillStyle = '#fef9c3';
+        ctx.fillRect(v.body === 'wagon' ? 88 : 82, -32, 9, 5);
+        // G35 dual exhaust glint
+        if (v.body === 'coupe') {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(-94, -18, 8, 4);
+        }
+
+        const wb = v.body === 'wagon' ? 62 : 56;
+        drawWheel(-wb, -14, 17);
+        drawWheel(wb, -14, 17);
+      } else {
+        // Scooter side profile (naked / sport / classic)
+        ctx.fillStyle = v.hex;
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-46, -24); ctx.lineTo(-34, -44); ctx.lineTo(6, -38);
+        ctx.lineTo(16, -22); ctx.lineTo(26, -54); ctx.lineTo(44, -48);
+        ctx.lineTo(36, -16); ctx.lineTo(-38, -16);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Seat
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath(); ctx.roundRect(-36, -48, 40, 10, 5); ctx.fill();
+
+        // Techno naked bar + windscreen vs covered head
+        if (v.body === 'scooter-naked') {
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(22, -56); ctx.lineTo(14, -68); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.moveTo(24, -52); ctx.lineTo(36, -74); ctx.lineTo(39, -50); ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillStyle = v.hex;
+          ctx.beginPath(); ctx.roundRect(18, -66, 20, 12, 5); ctx.fill();
+        }
+
+        // Fighter red rear shock accent
+        if (v.id === '03-fighter') {
+          ctx.strokeStyle = '#e11d2e'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-34, -22); ctx.lineTo(-26, -38); ctx.stroke();
+        }
+        // Exhaust + lights
+        ctx.fillStyle = '#111318';
+        ctx.fillRect(-46, -20, 26, 7);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-48, -42, 6, 6);
+        ctx.fillStyle = '#fef9c3';
+        ctx.fillRect(38, -44, 7, 6);
+
+        drawWheel(-30, -13, 13);
+        drawWheel(32, -13, 13);
+      }
+
+      ctx.restore();
+    }
+
+    let scrollDist = 0, dayTime = 0.16, wheelRot = 0;
+
+    function renderFrame() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const speed = boost ? 9.5 : 3.6;
+      scrollDist += speed;
+      wheelRot += speed * 0.08;
+      // Full 24h cycle every ~45 seconds
+      dayTime = (dayTime + 0.00038) % 1;
+
+      const sky = sampleSky(dayTime);
+      const nightFactor = dayTime > 0.48 && dayTime < 0.94
+        ? Math.min(1, Math.sin(((dayTime - 0.48) / 0.46) * Math.PI) * 1.4)
+        : 0;
+
+      // Clock readout
+      const totalMins = Math.floor(((dayTime * 24 + 6) % 24) * 60);
+      const hh = String(Math.floor(totalMins / 60)).padStart(2, '0');
+      const mm = String(totalMins % 60).padStart(2, '0');
+      hudPhase.textContent = sky.phase;
+      hudClock.textContent = `${hh}:${mm}`;
+
+      // 1. Sky Gradient
+      const sg = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+      sg.addColorStop(0, sky.top);
+      sg.addColorStop(1, sky.bot);
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Stars at night
+      if (nightFactor > 0.15) {
+        ctx.fillStyle = `rgba(255,255,255,${nightFactor * 0.75})`;
+        for (let i = 0; i < 42; i++) {
+          const sx = ((i * 197) % w);
+          const sy = ((i * 73) % (h * 0.48));
+          ctx.fillRect(sx, sy, (i % 3 === 0) ? 2 : 1.3, (i % 3 === 0) ? 2 : 1.3);
+        }
+      }
+
+      // 3. Sun / Moon arc
+      const sunAngle = dayTime * Math.PI * 2;
+      const sunX = w * 0.5 + Math.cos(sunAngle - Math.PI) * (w * 0.36);
+      const sunY = h * 0.62 - Math.sin(sunAngle) * (h * 0.48);
+      if (sunY < h * 0.72) {
+        ctx.fillStyle = dayTime > 0.42 ? '#fb923c' : '#fef08a';
+        ctx.beginPath(); ctx.arc(sunX, sunY, 22, 0, Math.PI * 2); ctx.fill();
+      }
+      const moonX = w * 0.5 + Math.cos(sunAngle) * (w * 0.34);
+      const moonY = h * 0.62 + Math.sin(sunAngle) * (h * 0.44);
+      if (moonY < h * 0.68 && nightFactor > 0.1) {
+        ctx.fillStyle = `rgba(226, 232, 240, ${nightFactor})`;
+        ctx.beginPath(); ctx.arc(moonX, moonY, 15, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const roadY = h * 0.74;
+
+      // 4. Parallax Background Layer by Scene
+      if (activeScene.id === 'taipei') {
+        // Distant Taipei skyline + Taipei 101
+        const bOff = (scrollDist * 0.2) % 420;
+        ctx.fillStyle = nightFactor > 0.4 ? '#0d1324' : '#334155';
+        for (let bx = -bOff; bx < w + 420; bx += 420) {
+          ctx.fillRect(bx + 20, roadY - 95, 42, 95);
+          ctx.fillRect(bx + 72, roadY - 130, 50, 130);
+          ctx.fillRect(bx + 135, roadY - 75, 58, 75);
+          // Taipei 101 silhouette
+          ctx.fillRect(bx + 235, roadY - 175, 28, 175);
+          ctx.fillRect(bx + 247, roadY - 210, 4, 35);
+          ctx.fillRect(bx + 290, roadY - 110, 62, 110);
+          // Lit windows at night
+          if (nightFactor > 0.35) {
+            ctx.fillStyle = `rgba(250, 204, 21, ${nightFactor * 0.55})`;
+            for (let wy = roadY - 160; wy < roadY - 20; wy += 16) {
+              ctx.fillRect(bx + 241, wy, 4, 6);
+              ctx.fillRect(bx + 252, wy, 4, 6);
+            }
+            ctx.fillStyle = nightFactor > 0.4 ? '#0d1324' : '#334155';
+          }
+        }
+      } else if (activeScene.id === 'coast') {
+        // Rolling Yangmingshan mountains + ocean strip
+        const mOff = (scrollDist * 0.18) % 360;
+        ctx.fillStyle = nightFactor > 0.4 ? '#0f1c24' : '#2d4a53';
+        ctx.beginPath();
+        ctx.moveTo(0, roadY);
+        for (let mx = -mOff; mx < w + 360; mx += 180) {
+          ctx.quadraticCurveTo(mx + 90, roadY - 140, mx + 180, roadY - 28);
+        }
+        ctx.lineTo(w, roadY); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = nightFactor > 0.4 ? '#0a2239' : '#0284c7';
+        ctx.fillRect(0, roadY - 28, w, 28);
+      } else {
+        // Australia Great Ocean Road: ocean + Twelve Apostles limestone stacks
+        ctx.fillStyle = nightFactor > 0.4 ? '#0a1f36' : '#0369a1';
+        ctx.fillRect(0, roadY - 46, w, 46);
+        const rOff = (scrollDist * 0.25) % 460;
+        ctx.fillStyle = nightFactor > 0.4 ? '#2b241d' : '#9a6b3e';
+        for (let rx = -rOff; rx < w + 460; rx += 460) {
+          ctx.beginPath(); ctx.moveTo(rx + 60, roadY - 20); ctx.lineTo(rx + 74, roadY - 92); ctx.lineTo(rx + 106, roadY - 88); ctx.lineTo(rx + 120, roadY - 20); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(rx + 260, roadY - 20); ctx.lineTo(rx + 272, roadY - 72); ctx.lineTo(rx + 296, roadY - 70); ctx.lineTo(rx + 308, roadY - 20); ctx.fill();
+        }
+      }
+
+      // 5. Highway Guardrail & Streetlamps (Mid Parallax)
+      const lampOff = (scrollDist * 0.72) % 240;
+      for (let lx = -lampOff; lx < w + 240; lx += 240) {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(lx, roadY - 108, 4, 108);
+        ctx.fillRect(lx, roadY - 108, 22, 4);
+        if (nightFactor > 0.28) {
+          const lg = ctx.createRadialGradient(lx + 18, roadY - 102, 2, lx + 18, roadY - 102, 56);
+          lg.addColorStop(0, `rgba(253, 224, 71, ${0.75 * nightFactor})`);
+          lg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = lg;
+          ctx.beginPath(); ctx.arc(lx + 18, roadY - 102, 56, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Highway Signpost scrolling past
+      const signX = w - ((scrollDist * 0.72) % (w + 520)) + 160;
+      ctx.fillStyle = '#14532d';
+      ctx.strokeStyle = '#f4f1ea';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(signX, roadY - 76, 172, 28);
+      ctx.strokeRect(signX, roadY - 76, 172, 28);
+      ctx.fillStyle = '#f4f1ea';
+      ctx.font = '600 10px "JetBrains Mono", sans-serif';
+      ctx.fillText(activeScene.sign, signX + 8, roadY - 58);
+
+      // 6. Asphalt Road & Dashed Lane Markings
+      ctx.fillStyle = nightFactor > 0.4 ? '#12151e' : '#262b36';
+      ctx.fillRect(0, roadY, w, h - roadY);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(0, roadY, w, 4);
+
+      const dashOff = (scrollDist * 1.35) % 90;
+      ctx.fillStyle = '#d4af37';
+      for (let dx = -dashOff; dx < w + 90; dx += 90) {
+        ctx.fillRect(dx, roadY + (h - roadY) * 0.38, 46, 5);
+      }
+
+      // 7. Player Vehicle!
+      const carX = Math.min(w * 0.34, 340);
+      const bounce = Math.sin(scrollDist * 0.14) * (activeCar.body === 'suv' ? 2.4 : 1.1);
+      drawVehicle(carX, roadY + (h - roadY) * 0.32, activeCar, wheelRot, nightFactor, bounce);
+
+      // G35 Boost Easter Egg: Red/Blue Police Glow from behind!
+      if (activeCar.id === '10-g35' && boost) {
+        const blink = Math.floor(performance.now() / 140) % 2 === 0;
+        const pg = ctx.createRadialGradient(30, roadY + 20, 10, 30, roadY + 20, 180);
+        pg.addColorStop(0, blink ? 'rgba(225,29,46,0.55)' : 'rgba(56,189,248,0.55)');
+        pg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = pg;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      requestAnimationFrame(renderFrame);
+    }
+    renderFrame();
+
+    /* ===================== RENDER 12-VEHICLE ARCHIVE ===================== */
+    const listEl = document.getElementById('garage-list');
+    VEHICLES.forEach((v) => {
+      const card = document.createElement('article');
+      card.className = 'v-card';
+      card.dataset.type = v.type;
+      card.innerHTML = `
+        <div class="v-media">
+          <img src="${v.img}" alt="${v.name}" loading="lazy" />
+          <span class="v-idx">#${v.index} // ${v.year}</span>
+          <span class="v-type ${v.type === 'four' ? 'four' : ''}">${v.type === 'four' ? 'FOUR-WHEEL' : 'TWO-WHEEL'}</span>
+        </div>
+        <div class="v-body">
+          <div>
+            <div class="v-era">ERA ${v.year}</div>
+            <h3 class="v-name">${v.name}</h3>
+            <span class="v-spec">${v.powertrain}</span>
+            <p class="v-desc">${v.desc}</p>
+          </div>
+          <div class="v-notes">
+            <div class="v-memory">${v.memory}</div>
+            <div class="v-highlight">
+              <strong>HIGHLIGHT // ${v.highlightTitle}</strong>
+              ${v.highlightText}
+            </div>
+          </div>
+          <div class="v-footer">
+            <span class="v-swatch"><i style="background:${v.hex}"></i>${v.colorName}</span>
+            <button type="button" class="v-drive-btn">開這台進上方公路 ↑</button>
+          </div>
+        </div>
+      `;
+      card.querySelector('.v-drive-btn').addEventListener('click', () => {
+        activeCar = v;
+        syncHud();
+        renderDrawers();
+        document.getElementById('cruise-top').scrollIntoView({ behavior: 'smooth' });
+      });
+      listEl.appendChild(card);
+    });
+
+    document.querySelectorAll('.f-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.f-chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.v-card').forEach((c) => {
+          c.classList.toggle('is-hidden', f !== 'all' && c.dataset.type !== f);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

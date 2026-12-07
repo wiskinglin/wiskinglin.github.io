@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KLIO. 首頁車庫互動入口預覽</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32x32.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/klio-design.css?v=20261130a" />
+  <script src="../../assets/js/klio-shell.js?v=20261130b" data-klio-shell data-base="../../" data-active="reports"></script>
+  <style>
+    .home-preview-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px clamp(16px, 3vw, 32px) 96px;
+    }
+
+    /* Interactive Ignition Garage Portal Card (for index.html Featured Slot) */
+    .garage-portal {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      border-radius: 20px;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      background: #090b10;
+      color: #f4f1ea;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Left: Interactive Dark Garage Bay */
+    .portal-bay {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, #181e2a 0%, #07090e 82%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    /* Animated Garage Shutter Slats on Ignition */
+    .shutter-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: repeating-linear-gradient(
+        0deg,
+        #11131a 0px,
+        #11131a 16px,
+        #080a0f 16px,
+        #080a0f 18px
+      );
+      transform: translateY(-100%);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .garage-portal.is-starting .shutter-curtain {
+      transform: translateY(0%);
+    }
+
+    .bay-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px 0;
+      position: relative;
+      z-index: 3;
+    }
+    .bay-kicker {
+      font-family: var(--klio-font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: #d4af37;
+      font-weight: 700;
+    }
+    .bay-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--klio-font-mono);
+      font-size: 0.7rem;
+      color: #a1a1aa;
+    }
+    .bay-live i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e11d2e;
+      box-shadow: 0 0 8px #e11d2e;
+      display: inline-block;
+    }
+
+    .bay-img-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bay-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: opacity 0.35s ease;
+    }
+
+    .bay-thumbs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 18px 16px;
+      overflow-x: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(7, 9, 14, 0.85);
+      scrollbar-width: none;
+    }
+    .bay-thumbs::-webkit-scrollbar { display: none; }
+    .bay-chip {
+      flex: 0 0 auto;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: transparent;
+      color: #a1a1aa;
+      font-family: var(--klio-font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .bay-chip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+    .bay-chip.active {
+      background: #f4f1ea;
+      border-color: #f4f1ea;
+      color: #07090e;
+    }
+
+    /* Right: Ignition Panel */
+    .portal-console {
+      padding: clamp(22px, 3.2vw, 36px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      background: linear-gradient(160deg, #12151f 0%, #090b10 100%);
+    }
+    .portal-console h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      color: #f4f1ea;
+    }
+    .portal-console p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: #a1a1aa;
+    }
+
+    /* RPM Tachometer Bar */
+    .rpm-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .rpm-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--klio-font-mono);
+      font-size: 0.72rem;
+      color: #a1a1aa;
+    }
+    .rpm-head strong { color: #d4af37; }
+    .rpm-bars {
+      display: grid;
+      grid-template-columns: repeat(18, 1fr);
+      gap: 3px;
+      height: 14px;
+    }
+    .rpm-seg {
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.09);
+      transition: background 0.08s ease;
+    }
+    .rpm-seg.on { background: #f4f1ea; }
+    .rpm-seg.on.warn { background: #d4af37; }
+    .rpm-seg.on.red { background: #e11d2e; }
+
+    /* Tactile Engine Start Button */
+    .ignition-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .engine-start-btn {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      flex: 0 0 82px;
+      border-radius: 50%;
+      border: 3px solid #3f4452;
+      background: radial-gradient(circle at 35% 30%, #ef4444 0%, #b91c1c 62%, #7f1d1d 100%);
+      color: #fff;
+      font-family: var(--klio-font-mono);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1.25;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(225, 29, 46, 0.16), 0 10px 26px rgba(225, 29, 46, 0.42);
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+    .engine-start-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 0 7px rgba(225, 29, 46, 0.28), 0 12px 32px rgba(225, 29, 46, 0.62);
+    }
+    .engine-start-btn:active { transform: scale(0.95); }
+    .ignition-copy strong {
+      display: block;
+      font-size: 0.96rem;
+      color: #f4f1ea;
+      margin-bottom: 3px;
+    }
+    .ignition-copy span {
+      font-size: 0.8rem;
+      color: #a1a1aa;
+      line-height: 1.5;
+      display: block;
+    }
+
+    /* Placeholder Cards Below to Show Contrast with Normal Articles on Homepage */
+    .dummy-grid {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      opacity: 0.55;
+    }
+    .dummy-card {
+      padding: 18px;
+      border-radius: var(--klio-radius-md);
+      border: 1px solid var(--klio-border);
+      background: var(--klio-bg-elevated);
+    }
+    .dummy-card small {
+      font-family: var(--klio-font-mono);
+      font-size: 0.7rem;
+      color: var(--klio-accent);
+    }
+    .dummy-card h3 {
+      margin: 6px 0 4px;
+      font-size: 1rem;
+      color: var(--klio-text);
+    }
+    .dummy-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--klio-text-secondary);
+    }
+
+    @media (max-width: 900px) {
+      .garage-portal { grid-template-columns: 1fr; }
+      .portal-bay { border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+      .dummy-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="home-preview-wrap">
+    <!-- INTERACTIVE GARAGE PORTAL (FOR KLIO HOMEPAGE) -->
+    <section class="garage-portal" id="portal">
+      <div class="shutter-curtain"></div>
+
+      <div class="portal-bay">
+        <div class="bay-top">
+          <span class="bay-kicker">INTERACTIVE GARAGE // 2000–2026</span>
+          <span class="bay-live"><i></i>12 MACHINES READY</span>
+        </div>
+
+        <div class="bay-img-box">
+          <img id="bay-img" src="images/10-infiniti-g35.jpg" alt="車庫預覽車款" />
+        </div>
+
+        <div class="bay-thumbs" id="bay-thumbs">
+          <button type="button" class="bay-chip active" data-img="images/10-infiniti-g35.jpg" data-rpm="15" data-note="30 歲生日禮物：看到就會笑的 V6 雙門跑車">30 歲 G35</button>
+          <button type="button" class="bay-chip" data-img="images/12-tesla-modely-juniper.jpg" data-rpm="18" data-note="40 歲生日禮物：桃園往返台北的純電休旅">40 歲 Model Y</button>
+          <button type="button" class="bay-chip" data-img="images/08-holden-vx-wagon.jpg" data-rpm="12" data-note="2011 澳洲大洋路：3.8L V6 旅行車與恩典傳承">澳洲 Holden</button>
+          <button type="button" class="bay-chip" data-img="images/07-sym-jetsl.jpg" data-rpm="14" data-note="買完兩週出 158 的煙燻紫水冷 125">JET SL 125</button>
+          <button type="button" class="bay-chip" data-img="images/01-kymco-g3.jpg" data-rpm="11" data-note="2000 大學第一台車：跑遍北台灣的銀色奔騰">2000 奔騰 G3</button>
+        </div>
+      </div>
+
+      <div class="portal-console">
+        <div>
+          <h1>十二台車的移動車庫</h1>
+          <p id="portal-note">30 歲生日禮物：看到就會笑的 V6 雙門跑車。橫跨 25 年、7 台兩輪與 5 台四輪的真實故事，點火即可直接開進日夜公路。</p>
+        </div>
+
+        <div class="rpm-strip">
+          <div class="rpm-head">
+            <span>IGNITION STANDBY</span>
+            <strong id="rpm-val">1,200 RPM</strong>
+          </div>
+          <div class="rpm-bars" id="rpm-bars"></div>
+        </div>
+
+        <div class="ignition-row">
+          <button type="button" class="engine-start-btn" id="start-btn">ENGINE<br>START</button>
+          <div class="ignition-copy">
+            <strong>按下點火，進入互動車庫 →</strong>
+            <span>支援橫向日夜公路巡航、三首輪播配樂與 12 台展間實錄</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Context preview of regular homepage article cards below -->
+    <div class="dummy-grid" aria-hidden="true">
+      <div class="dummy-card">
+        <small>TECH &amp; LIFE</small>
+        <h3>十七支手機，二十年手感</h3>
+        <p>一般文字與攝影深度專題卡片（示意對照）</p>
+      </div>
+      <div class="dummy-card">
+        <small>AI &amp; STRATEGY</small>
+        <h3>AI 算力的能源賽局</h3>
+        <p>一般研究筆記卡片（示意對照）</p>
+      </div>
+      <div class="dummy-card">
+        <small>HARDWARE</small>
+        <h3>電玩與 PC 硬體編年史</h3>
+        <p>一般專題卡片（示意對照）</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const rpmBars = document.getElementById('rpm-bars');
+    const rpmVal = document.getElementById('rpm-val');
+    for (let i = 0; i < 18; i++) {
+      const s = document.createElement('div');
+      s.className = 'rpm-seg' + (i >= 14 ? ' red' : i >= 10 ? ' warn' : '');
+      rpmBars.appendChild(s);
+    }
+    const segs = rpmBars.querySelectorAll('.rpm-seg');
+
+    function setRpm(count) {
+      segs.forEach((el, idx) => el.classList.toggle('on', idx < count));
+      rpmVal.textContent = `${(count * 500).toLocaleString()} RPM`;
+    }
+    setRpm(3);
+
+    const bayImg = document.getElementById('bay-img');
+    const portalNote = document.getElementById('portal-note');
+    document.querySelectorAll('.bay-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.bay-chip').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        bayImg.src = btn.dataset.img;
+        portalNote.textContent = `${btn.dataset.note}。橫跨 25 年、7 台兩輪與 5 台四輪的真實故事，點火即可直接開進日夜公路。`;
+        setRpm(Number(btn.dataset.rpm));
+        setTimeout(() => setRpm(3), 500);
+      });
+    });
+
+    const startBtn = document.getElementById('start-btn');
+    const portal = document.getElementById('portal');
+    startBtn.addEventListener('mouseenter', () => setRpm(13));
+    startBtn.addEventListener('mouseleave', () => setRpm(3));
+    startBtn.addEventListener('click', () => {
+      let c = 4;
+      const rev = setInterval(() => {
+        c += 2;
+        setRpm(Math.min(18, c));
+        if (c >= 18) {
+          clearInterval(rev);
+          portal.classList.add('is-starting');
+          setTimeout(() => { window.location.href = 'mockup-d.html'; }, 520);
+        }
+      }, 36);
+    });
+  </script>
+</body>
+</html>
