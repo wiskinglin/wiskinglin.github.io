@@ -97,89 +97,70 @@
       cursor: pointer;
     }
 
-    /* ONLY 3 Minimal Controls: Left = Car (1), Right = Scene + Music (2) */
+    /* ONLY 3 Circular Icon Loop Controls on Bottom-Right */
     .cruise-controls {
       position: absolute;
-      left: clamp(16px, 3vw, 32px);
-      right: clamp(16px, 3vw, 32px);
+      right: clamp(16px, 3vw, 28px);
       bottom: 18px;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 10px;
-      pointer-events: none;
-    }
-    .ctrl-group {
-      display: flex;
-      gap: 8px;
-      pointer-events: auto;
-      position: relative;
-    }
-    .c-btn {
-      display: inline-flex;
       align-items: center;
       gap: 8px;
-      height: 38px;
-      padding: 0 14px;
+      z-index: 30;
+    }
+    .loop-toast {
+      padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(9, 11, 16, 0.72);
+      background: rgba(9, 11, 16, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
       color: #f3f1ec;
-      font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      letter-spacing: 0.01em;
-      cursor: pointer;
-      backdrop-filter: blur(14px);
-      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(6px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
       white-space: nowrap;
     }
-    .c-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; flex-shrink: 0; opacity: 0.85; }
-    .c-btn:hover { border-color: rgba(255, 255, 255, 0.42); background: rgba(12, 15, 22, 0.88); transform: translateY(-1px); }
-    .c-btn.is-active { border-color: var(--gold); color: var(--gold); }
-    .c-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-
-    .c-drawer {
-      position: absolute;
-      bottom: 48px;
-      min-width: 230px;
-      max-width: min(86vw, 290px);
-      max-height: 280px;
-      overflow-y: auto;
-      padding: 6px;
-      border-radius: 14px;
-      background: rgba(10, 12, 18, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(18px);
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-      z-index: 40;
+    .loop-toast.show {
+      opacity: 1;
+      transform: translateX(0);
     }
-    .c-drawer.open { display: flex; }
-    .c-drawer.left { left: 0; }
-    .c-drawer.right { right: 0; }
-    .c-opt {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: #c8cbd2;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 500;
-      text-align: left;
+    .c-icon-btn {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(9, 11, 16, 0.74);
+      color: #f3f1ec;
       cursor: pointer;
+      backdrop-filter: blur(14px);
+      transition: border-color 0.2s, background 0.2s, transform 0.14s, color 0.2s;
     }
-    .c-opt:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-    .c-opt.active { background: rgba(255, 255, 255, 0.12); color: #fff; font-weight: 600; }
-    .c-opt small { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+    .c-icon-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .c-icon-btn:hover {
+      border-color: rgba(255, 255, 255, 0.48);
+      background: rgba(14, 17, 26, 0.9);
+      transform: translateY(-1px);
+    }
+    .c-icon-btn:active { transform: scale(0.92); }
+    .c-icon-btn.is-active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.16);
+    }
 
     /* ==================== CLEAN EDITORIAL GARAGE ARCHIVE ==================== */
     .garage-page {
@@ -334,7 +315,7 @@
     @media (max-width: 900px) {
       .v-card { grid-template-columns: 1fr; }
       .v-media { border-right: none; border-bottom: 1px solid var(--line); aspect-ratio: 16 / 9; }
-      .c-btn { height: 36px; padding: 0 11px; font-size: 0.76rem; }
+      .c-icon-btn { width: 38px; height: 38px; }
     }
   </style>
 </head>
@@ -352,28 +333,18 @@
   <section class="cruise-hero" id="cruise-top">
     <canvas id="cruise-canvas"></canvas>
 
-    <!-- EXACTLY 3 MINIMAL BUTTONS -->
+    <!-- 3 CIRCULAR ICON LOOP BUTTONS ON RIGHT -->
     <div class="cruise-controls">
-      <div class="ctrl-group">
-        <div class="c-drawer left" id="drawer-car"></div>
-        <button type="button" class="c-btn" id="btn-car">
-          <span class="c-dot" id="car-dot"></span>
-          <span id="btn-car-label">Model Y Juniper</span>
-        </button>
-      </div>
-
-      <div class="ctrl-group">
-        <div class="c-drawer right" id="drawer-scene"></div>
-        <div class="c-drawer right" id="drawer-music"></div>
-        <button type="button" class="c-btn" id="btn-scene">
-          <svg viewBox="0 0 24 24"><path d="M3 19l6-11 4 7 3-5 5 9H3z"/></svg>
-          <span id="btn-scene-label">日本富士山</span>
-        </button>
-        <button type="button" class="c-btn" id="btn-music">
-          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-          <span id="btn-music-label">音樂</span>
-        </button>
-      </div>
+      <span class="loop-toast" id="loop-toast"></span>
+      <button type="button" class="c-icon-btn" id="btn-car" title="切換車款（循環）" aria-label="切換車款">
+        <svg viewBox="0 0 24 24"><path d="M5 17h14M6 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm14 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM3 14l2-5.5A2 2 0 0 1 6.9 7h8.2a2 2 0 0 1 1.8 1.1L19 11h2a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+      <button type="button" class="c-icon-btn" id="btn-scene" title="切換場景（循環）" aria-label="切換場景">
+        <svg viewBox="0 0 24 24"><path d="M3 19l6-11 4 7 3-5 5 9H3z"/></svg>
+      </button>
+      <button type="button" class="c-icon-btn" id="btn-music" title="切換音樂（循環／靜音）" aria-label="切換音樂">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </button>
     </div>
   </section>
 
@@ -535,67 +506,64 @@
       bgAudio.pause();
     }
 
-    /* ===================== 3-BUTTON CONTROLS ===================== */
+    /* ===================== 3 ICON LOOP CONTROLS (NO POPUP MENUS) ===================== */
+    let activeCarIdx = 0;
+    let activeSceneIdx = 0;
     let activeCar = VEHICLES[0];
     let activeScene = SCENES[0];
     let boost = false;
+    let toastTimer = null;
 
-    const drawerCar = document.getElementById('drawer-car');
-    const drawerScene = document.getElementById('drawer-scene');
-    const drawerMusic = document.getElementById('drawer-music');
     const btnCar = document.getElementById('btn-car');
     const btnScene = document.getElementById('btn-scene');
     const btnMusic = document.getElementById('btn-music');
+    const toastEl = document.getElementById('loop-toast');
 
-    function closeAllDrawers() { [drawerCar, drawerScene, drawerMusic].forEach((d) => d.classList.remove('open')); }
-
-    function renderDrawers() {
-      drawerCar.innerHTML = VEHICLES.map((v) => `
-        <button class="c-opt ${v.id === activeCar.id ? 'active' : ''}" data-car="${v.id}">
-          <span>${v.short}</span><small>${v.year}</small>
-        </button>`).join('');
-      drawerCar.querySelectorAll('.c-opt').forEach((b) => b.addEventListener('click', () => {
-        activeCar = VEHICLES.find((v) => v.id === b.dataset.car);
-        syncControls(); renderDrawers(); closeAllDrawers();
-      }));
-
-      drawerScene.innerHTML = SCENES.map((s) => `
-        <button class="c-opt ${s.id === activeScene.id ? 'active' : ''}" data-scene="${s.id}">
-          <span>${s.name}</span>
-        </button>`).join('');
-      drawerScene.querySelectorAll('.c-opt').forEach((b) => b.addEventListener('click', () => {
-        activeScene = SCENES.find((s) => s.id === b.dataset.scene);
-        syncControls(); renderDrawers(); closeAllDrawers();
-      }));
-
-      drawerMusic.innerHTML = `
-        <button class="c-opt ${!musicPlaying ? 'active' : ''}" data-music="off"><span>靜音</span><small>OFF</small></button>
-        ${TRACKS.map((t) => `
-          <button class="c-opt ${musicPlaying && activeTrackIdx === t.id ? 'active' : ''}" data-music="${t.id}">
-            <span>${t.full}</span><small>輪播</small>
-          </button>`).join('')}
-      `;
-      drawerMusic.querySelectorAll('.c-opt').forEach((b) => b.addEventListener('click', () => {
-        if (b.dataset.music === 'off') stopMusic();
-        else startMusic(Number(b.dataset.music));
-        syncControls(); renderDrawers(); closeAllDrawers();
-      }));
+    function flashToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
     }
 
     function syncControls() {
-      document.getElementById('btn-car-label').textContent = activeCar.short;
-      document.getElementById('car-dot').style.background = activeCar.hex;
-      document.getElementById('btn-scene-label').textContent = activeScene.name;
-      document.getElementById('btn-music-label').textContent = musicPlaying ? TRACKS[activeTrackIdx].short : '音樂';
+      btnCar.title = `車款：${activeCar.short}（點擊切換下一台）`;
+      btnScene.title = `場景：${activeScene.name}（點擊切換下一個）`;
+      btnMusic.title = musicPlaying ? `播放中：${TRACKS[activeTrackIdx].short}（點擊切下一首）` : '音樂已關閉（點擊開始輪播）';
       btnMusic.classList.toggle('is-active', musicPlaying);
     }
 
-    btnCar.addEventListener('click', (e) => { e.stopPropagation(); const o = drawerCar.classList.contains('open'); closeAllDrawers(); if (!o) drawerCar.classList.add('open'); });
-    btnScene.addEventListener('click', (e) => { e.stopPropagation(); const o = drawerScene.classList.contains('open'); closeAllDrawers(); if (!o) drawerScene.classList.add('open'); });
-    btnMusic.addEventListener('click', (e) => { e.stopPropagation(); const o = drawerMusic.classList.contains('open'); closeAllDrawers(); if (!o) drawerMusic.classList.add('open'); });
-    document.addEventListener('click', closeAllDrawers);
+    function renderDrawers() {} // no-op kept for audio callback compatibility
 
-    renderDrawers();
+    btnCar.addEventListener('click', () => {
+      activeCarIdx = (activeCarIdx + 1) % VEHICLES.length;
+      activeCar = VEHICLES[activeCarIdx];
+      syncControls();
+      flashToast(activeCar.short);
+    });
+
+    btnScene.addEventListener('click', () => {
+      activeSceneIdx = (activeSceneIdx + 1) % SCENES.length;
+      activeScene = SCENES[activeSceneIdx];
+      syncControls();
+      flashToast(activeScene.name);
+    });
+
+    // Music Loop: OFF -> Track 0 -> Track 1 -> Track 2 -> OFF
+    btnMusic.addEventListener('click', () => {
+      if (!musicPlaying) {
+        startMusic(0);
+        flashToast(TRACKS[0].short);
+      } else if (activeTrackIdx < TRACKS.length - 1) {
+        startMusic(activeTrackIdx + 1);
+        flashToast(TRACKS[activeTrackIdx].short);
+      } else {
+        stopMusic();
+        syncControls();
+        flashToast('音樂已關閉');
+      }
+    });
+
     syncControls();
 
     /* ===================== CINEMATIC 2D CANVAS ENGINE ===================== */
@@ -752,9 +720,10 @@
         </div>
       `;
       card.querySelector('.v-drive-btn').addEventListener('click', () => {
+        activeCarIdx = VEHICLES.findIndex((item) => item.id === v.id);
         activeCar = v;
         syncControls();
-        renderDrawers();
+        flashToast(activeCar.short);
         document.getElementById('cruise-top').scrollIntoView({ behavior: 'smooth' });
       });
       listEl.appendChild(card);
