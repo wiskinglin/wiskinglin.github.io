@@ -62,8 +62,8 @@
       var off = document.createElement('canvas');
       off.width = W; off.height = H;
       var o = off.getContext('2d');
-      var cap = H * 0.6;
-      var font = function (c) { return '400 ' + (c / 0.72) + 'px "' + FONT + '", sans-serif'; };
+      var cap = H * 0.68;
+      var font = function (c) { return '400 ' + (c / 0.72) + 'px "' + FONT + '", "Arial Black", "Helvetica Neue", sans-serif'; };
       o.font = font(cap);
       var tw = o.measureText('KING').width;
       if (tw > W * 0.9) { cap *= (W * 0.9) / tw; o.font = font(cap); tw = o.measureText('KING').width; }
@@ -97,7 +97,7 @@
         var u = (t % 6) / 1.6;
         if (!reduced && u <= 1) { cx = -W * 0.15 + W * 1.3 * u; cy = H * (0.5 + 0.18 * Math.sin(u * 6)); } else { cx = cy = -999; }
       }
-      var R = H * 1.05, sc = H / 100, s = step * 0.7;
+      var R = H * 1.05, sc = H / 100, s = step * 0.95;
       for (var i = 0; i < dots.length; i++) {
         var d = dots[i];
         var dx = d.x - cx, dy = d.y - cy, dist = Math.hypot(dx, dy);
@@ -107,7 +107,7 @@
         }
         d.vx += (d.ox - d.x) * 0.09; d.vy += (d.oy - d.y) * 0.09;
         d.vx *= 0.8; d.vy *= 0.8; d.x += d.vx; d.y += d.vy;
-        ctx.globalAlpha = reduced ? 1 : 0.55 + 0.45 * Math.sin(t * 3 + d.h * 5);
+        ctx.globalAlpha = reduced ? 1 : 0.72 + 0.28 * Math.sin(t * 3 + d.h * 5);
         ctx.fillStyle = d.k ? pal.gold : pal.fg;
         ctx.fillRect(d.x - s / 2, d.y - s / 2, s, s);
       }
