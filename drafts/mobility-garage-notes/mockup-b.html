@@ -3,68 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>方案 B：升級 3D 車型剪影試駕 — 25 年移動車庫記憶庫 | KLIO.</title>
-  <meta name="description" content="2000–2026 橫跨 12 台汽機車的個人車庫演進史：KLIO 主站版型整合＋ExtrudeGeometry 真實車型剪影 3D 展台與各車專屬物理手感試駕場。" />
+  <title>十二台車的移動車庫（2000–2026）| KLIO.</title>
+  <meta name="description" content="2000–2026 橫跨 12 台汽機車的個人車庫紀錄與 3D 試駕展台。" />
   <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32x32.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../assets/css/klio-design.css?v=20261130a" />
-  <script src="../../assets/js/klio-shell.js?v=20261130b" data-klio-shell data-base="../../" data-active="reports"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <style>
     :root {
+      --klio-bg: #07080c;
+      --klio-bg-elevated: #0e1017;
+      --klio-bg-subtle: #141722;
+      --klio-text: #f4f1ea;
+      --klio-text-secondary: #a1a1aa;
+      --klio-accent: #d4af37;
+      --klio-accent-soft: rgba(212, 175, 55, 0.1);
+      --klio-border: rgba(255, 255, 255, 0.09);
+      --klio-border-strong: rgba(255, 255, 255, 0.16);
+      --klio-radius-md: 12px;
+      --klio-radius-lg: 16px;
+      --klio-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --klio-shadow-md: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --klio-font-mono: 'JetBrains Mono', monospace;
       --g-red: #e11d2e;
       --g-cyan: #38bdf8;
-      --g-studio-grad: radial-gradient(circle at 50% 45%, #161b24 0%, #090b10 82%);
+      --g-studio-grad: radial-gradient(circle at 50% 45%, #161b24 0%, #080a0f 82%);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--klio-bg);
+      color: var(--klio-text);
+      font-family: 'Instrument Sans', 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
     .garage-page {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 20px clamp(16px, 3vw, 32px) 96px;
+      padding: clamp(28px, 4vw, 52px) clamp(16px, 3vw, 32px) 120px;
     }
 
-    /* Prototype Switcher Bar */
-    .proto-bar {
+    /* Floating Navigation Dock (Home + A/B/C) */
+    .float-dock {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      margin-bottom: 24px;
-      border-radius: var(--klio-radius-md);
-      border: 1px solid var(--klio-border-strong);
-      background: var(--klio-bg-elevated);
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(11, 13, 20, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
     }
-    .proto-bar-label {
-      font-family: var(--klio-font-mono);
-      font-size: 0.74rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--klio-accent);
-      font-weight: 600;
-    }
-    .proto-links { display: flex; flex-wrap: wrap; gap: 6px; }
-    .proto-pill {
+    .float-home {
       display: inline-flex;
       align-items: center;
+      gap: 5px;
       padding: 6px 12px;
       border-radius: 999px;
-      font-family: var(--klio-font-mono);
-      font-size: 0.76rem;
-      font-weight: 600;
       text-decoration: none;
-      border: 1px solid var(--klio-border);
-      color: var(--klio-text-secondary);
+      color: #f4f1ea;
+      font-family: var(--klio-font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      padding-right: 12px;
+      margin-right: 2px;
+    }
+    .float-home span { color: #d4af37; }
+    .float-home:hover { color: #d4af37; }
+    .float-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-family: var(--klio-font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: #a1a1aa;
       transition: all 0.2s ease;
     }
-    .proto-pill:hover { border-color: var(--klio-accent); color: var(--klio-text); }
-    .proto-pill.is-current {
-      background: var(--klio-accent);
-      border-color: var(--klio-accent);
-      color: #09090c;
+    .float-pill:hover { color: #f4f1ea; background: rgba(255, 255, 255, 0.08); }
+    .float-pill.is-current {
+      background: #e11d2e;
+      color: #fff;
     }
 
     /* Hero */
@@ -373,24 +407,22 @@
   </style>
 </head>
 <body>
-  <main class="garage-page">
-    <div class="proto-bar" aria-label="原型方案切換">
-      <span class="proto-bar-label">MOCKUP PREVIEW // 分支 feat/mobility-garage-overhaul</span>
-      <div class="proto-links">
-        <a class="proto-pill" href="mockup-a.html">方案 A · 體感＆雙車 PK</a>
-        <a class="proto-pill is-current" href="mockup-b.html">方案 B · 升級 3D 車型試駕</a>
-        <a class="proto-pill" href="mockup-c.html">方案 C · 純粹展間時間軸</a>
-      </div>
-    </div>
+  <nav class="float-dock" aria-label="站內與版本切換">
+    <a class="float-home" href="../../index.html">← KLIO<span>.</span></a>
+    <a class="float-pill" href="mockup-a.html" title="聲浪＆雙車對照">A</a>
+    <a class="float-pill is-current" href="mockup-b.html" title="3D 試駕場">B</a>
+    <a class="float-pill" href="mockup-c.html" title="純粹展間時間軸">C</a>
+  </nav>
 
+  <main class="garage-page">
     <section class="g-hero">
       <div class="g-kicker">
-        <span class="g-kicker-tag">TECH GARAGE</span>
-        <span>3D SILHOUETTE SHOWROOM &amp; PHYSICS ARENA</span>
+        <span class="g-kicker-tag">GARAGE 2000–2026</span>
+        <span>12 MACHINES · 3D TEST TRACK</span>
       </div>
-      <h1>十二台車的 3D 車型剪影展台與專屬手感試駕</h1>
+      <h1>十二台車的移動車庫與試駕場</h1>
       <p class="g-hero-lead">
-        告別單調方塊車！以 <strong>Three.js ExtrudeGeometry</strong> 為 6 種車體繪製專屬側視輪廓（低趴雙門 G35＋雙出尾管、超長車頂架 Holden 旅行車、貫穿燈條 Model Y、外露裸把鐵克諾、雙魚眼運動速克達），並賦予各車專屬物理手感（CR-V 船感側傾、G35 破 140 紅斑馬警燈、勁戰五代法規限速）。
+        二十五年騎過與開過的十二台車。切換車款放上旋轉展台，或切進試駕模式感受每台車不同的加速與過彎性格。
       </p>
     </section>
 
@@ -431,8 +463,8 @@
       </div>
 
       <div class="arena-footer-note">
-        <span id="arena-physics-note">特性：G35 輕點油門極速破 140 觸發紅斑馬警燈；CR-V 轉彎具明顯船感側傾；勁戰五代受環保法規限速 91 KM/H。</span>
-        <span>風格化 Low-Poly 剪影 · 100% 純靜態 WebGL</span>
+        <span id="arena-physics-note">G35 破 140 觸發紅斑馬警燈；CR-V 轉彎具船感側傾；勁戰五代限速 91 KM/H。</span>
+        <span>WASD / 方向鍵駕駛</span>
       </div>
     </section>
 
