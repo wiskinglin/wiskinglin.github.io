@@ -1,23 +1,23 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 $dir = $PSScriptRoot
-# 7x9 點陣 K（1=金色點），5x? 固定格
+# Bold dot-matrix K, 8 cols x 9 rows (1 = gold dot). Stem and arms are 2 dots thick.
 $K = @(
-  '1000001',
-  '1000010',
-  '1000100',
-  '1001000',
-  '1110000',
-  '1001000',
-  '1000100',
-  '1000010',
-  '1000001'
+  '11000011',
+  '11000110',
+  '11001100',
+  '11011000',
+  '11110000',
+  '11011000',
+  '11001100',
+  '11000110',
+  '11000011'
 )
-$rows = $K.Count; $cols = 7
+$rows = $K.Count; $cols = 8
 $gold = '#d4af37'; $bg = '#09090c'
 
-# --- SVG（64 單位畫布）---
-$cell = 5.6; $ox = (64 - $cols * $cell) / 2; $oy = (64 - $rows * $cell) / 2; $d = 4.0
+# --- SVG (64-unit canvas) ---
+$cell = 5.6; $ox = (64 - $cols * $cell) / 2; $oy = (64 - $rows * $cell) / 2; $d = 5.0
 $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">')
 [void]$sb.AppendLine("<rect width=`"64`" height=`"64`" rx=`"12`" fill=`"$bg`"/>")
@@ -29,8 +29,8 @@ for ($r = 0; $r -lt $rows; $r++) { for ($c = 0; $c -lt $cols; $c++) {
 [void]$sb.AppendLine('</svg>')
 [IO.File]::WriteAllText("$dir\favicon.svg", $sb.ToString(), (New-Object System.Text.UTF8Encoding($false)))
 
-# --- PNG ---
-function New-Png($size, $path, $radiusRatio, $dotRatio) {
+# --- PNG: draw at 8x, then downscale for smooth edges ---
+function Draw-Big($size, $radiusRatio, $dotRatio) {
   $bmp = New-Object System.Drawing.Bitmap $size, $size
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.SmoothingMode = 'AntiAlias'
@@ -55,10 +55,19 @@ function New-Png($size, $path, $radiusRatio, $dotRatio) {
       $x = [math]::Round($px + $c * $cs + ($cs - $ds) / 2); $y = [math]::Round($py + $r * $cs + ($cs - $ds) / 2)
       $g.FillRectangle($br, $x, $y, $ds, $ds)
     } } }
-  $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
-  $g.Dispose(); $bmp.Dispose()
+  $g.Dispose()
+  return $bmp
 }
-New-Png 16 "$dir\favicon-16x16.png" 0.2 0.85
-New-Png 32 "$dir\favicon-32x32.png" 0.2 0.75
-New-Png 180 "$dir\apple-touch-icon.png" 0 0.72
-Write-Host 'favicon 已產生'
+function New-Png($size, $path, $radiusRatio, $dotRatio) {
+  $big = Draw-Big ($size * 8) $radiusRatio $dotRatio
+  $out = New-Object System.Drawing.Bitmap $size, $size
+  $g = [System.Drawing.Graphics]::FromImage($out)
+  $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'HighQuality'
+  $g.DrawImage($big, 0, 0, $size, $size)
+  $out.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+  $g.Dispose(); $out.Dispose(); $big.Dispose()
+}
+New-Png 16 "$dir\favicon-16x16.png" 0.2 1.0
+New-Png 32 "$dir\favicon-32x32.png" 0.2 0.92
+New-Png 180 "$dir\apple-touch-icon.png" 0 0.9
+Write-Host 'favicon done'
