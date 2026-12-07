@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>十二台車的移動車庫（2000–2026）| KLIO.</title>
+  <meta name="description" content="2000–2026 橫跨 12 台汽機車的個人車庫紀錄與 3D 試駕展台。" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32x32.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --klio-bg: #07080c;
+      --klio-bg-elevated: #0e1017;
+      --klio-bg-subtle: #141722;
+      --klio-text: #f4f1ea;
+      --klio-text-secondary: #a1a1aa;
+      --klio-accent: #d4af37;
+      --klio-accent-soft: rgba(212, 175, 55, 0.1);
+      --klio-border: rgba(255, 255, 255, 0.09);
+      --klio-border-strong: rgba(255, 255, 255, 0.16);
+      --klio-radius-md: 12px;
+      --klio-radius-lg: 16px;
+      --klio-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --klio-shadow-md: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --klio-font-mono: 'JetBrains Mono', monospace;
+      --g-red: #e11d2e;
+      --g-cyan: #38bdf8;
+      --g-studio-grad: radial-gradient(circle at 50% 45%, #161b24 0%, #080a0f 82%);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--klio-bg);
+      color: var(--klio-text);
+      font-family: 'Instrument Sans', 'Noto Sans TC', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .garage-page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: clamp(28px, 4vw, 52px) clamp(16px, 3vw, 32px) 120px;
+    }
+
+    /* Floating Navigation Dock (Home + A/B/C) */
+    .float-dock {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(11, 13, 20, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .float-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: #f4f1ea;
+      font-family: var(--klio-font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      padding-right: 12px;
+      margin-right: 2px;
+    }
+    .float-home span { color: #d4af37; }
+    .float-home:hover { color: #d4af37; }
+    .float-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-family: var(--klio-font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: #a1a1aa;
+      transition: all 0.2s ease;
+    }
+    .float-pill:hover { color: #f4f1ea; background: rgba(255, 255, 255, 0.08); }
+    .float-pill.is-current {
+      background: #e11d2e;
+      color: #fff;
+    }
+
+    /* Hero */
+    .g-hero {
+      margin-bottom: 28px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--klio-border);
+    }
+    .g-kicker {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--klio-font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--klio-accent);
+      margin-bottom: 10px;
+    }
+    .g-kicker-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--klio-accent-soft);
+      border: 1px solid var(--klio-accent);
+    }
+    .g-hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.85rem, 3.8vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--klio-text);
+    }
+    .g-hero-lead {
+      margin: 0;
+      max-width: 66ch;
+      font-size: 0.96rem;
+      line-height: 1.75;
+      color: var(--klio-text-secondary);
+    }
+
+    /* ==================== 3D UPGRADED SHOWROOM & ARENA ==================== */
+    .arena-wrap {
+      margin-bottom: 48px;
+      border-radius: var(--klio-radius-lg);
+      border: 1px solid var(--klio-border-strong);
+      background: #080a10;
+      color: #f4f1ea;
+      overflow: hidden;
+      box-shadow: var(--klio-shadow-md);
+    }
+    .arena-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      background: #10131c;
+    }
+    .arena-controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .arena-select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #171b27;
+      color: #f4f1ea;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .mode-btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: transparent;
+      color: #c5c0b8;
+      font-family: var(--klio-font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #d4af37;
+      border-color: #d4af37;
+      color: #09090c;
+    }
+    .arena-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(360px, 54vh, 520px);
+      background: #07090f;
+      overflow: hidden;
+    }
+    #canvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .arena-hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 10px;
+    }
+    .arena-pill {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(9, 11, 18, 0.82);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(8px);
+    }
+    .arena-pill small {
+      display: block;
+      font-family: var(--klio-font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      color: #d4af37;
+    }
+    .arena-pill strong {
+      font-family: var(--klio-font-mono);
+      font-size: 1.05rem;
+      color: #f4f1ea;
+    }
+    .arena-toast {
+      position: absolute;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%);
+      max-width: min(92%, 520px);
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: rgba(9, 11, 18, 0.92);
+      border: 1px solid #d4af37;
+      color: #f4f1ea;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .arena-toast.is-alert {
+      border-color: #e11d2e;
+      background: rgba(52, 10, 16, 0.92);
+      color: #fecdd3;
+    }
+    .arena-touch {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .touch-grp {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .t-btn {
+      min-width: 48px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(12, 15, 24, 0.85);
+      color: #f4f1ea;
+      font-family: var(--klio-font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .t-btn.gas {
+      background: #d4af37;
+      border-color: #d4af37;
+      color: #09090c;
+    }
+    .arena-footer-note {
+      padding: 11px 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: #0d1018;
+      font-size: 0.82rem;
+      color: #a1a1aa;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==================== 12-VEHICLE ARCHIVE ==================== */
+    .g-sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .g-sec-eyebrow {
+      font-family: var(--klio-font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--klio-accent);
+      margin-bottom: 4px;
+    }
+    .g-sec-title {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+      font-weight: 800;
+      color: var(--klio-text);
+    }
+    .garage-list { display: flex; flex-direction: column; gap: 28px; }
+    .v-card {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      border-radius: var(--klio-radius-lg);
+      border: 1px solid var(--klio-border-strong);
+      background: var(--klio-bg-elevated);
+      overflow: hidden;
+      box-shadow: var(--klio-shadow-sm);
+    }
+    .v-media {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--g-studio-grad);
+      min-height: 320px;
+      border-right: 1px solid var(--klio-border);
+    }
+    .v-media img {
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .v-idx {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(9, 9, 12, 0.84);
+      border: 1px solid rgba(244, 241, 234, 0.2);
+      color: #f4f1ea;
+      font-family: var(--klio-font-mono);
+      font-size: 0.72rem;
+    }
+    .v-type {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--klio-font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--g-red);
+      color: #fff;
+    }
+    .v-type.four { background: var(--g-cyan); color: #06090e; }
+    .v-body {
+      padding: clamp(20px, 2.8vw, 32px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .v-era { font-family: var(--klio-font-mono); font-size: 0.74rem; letter-spacing: 0.12em; color: var(--klio-accent); margin-bottom: 4px; }
+    .v-name { margin: 0 0 8px; font-size: clamp(1.25rem, 2.1vw, 1.65rem); font-weight: 800; color: var(--klio-text); line-height: 1.25; }
+    .v-spec { display: inline-block; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--klio-border); background: var(--klio-bg-subtle); color: var(--klio-text-secondary); font-family: var(--klio-font-mono); font-size: 0.75rem; margin-bottom: 10px; }
+    .v-desc { margin: 0; font-size: 0.9rem; line-height: 1.7; color: var(--klio-text-secondary); }
+    .v-notes { display: grid; gap: 10px; }
+    .v-memory { padding: 10px 14px; border-radius: 8px; background: var(--klio-bg-subtle); border-left: 3px solid var(--g-red); font-size: 0.87rem; line-height: 1.68; color: var(--klio-text); }
+    .v-highlight { padding: 10px 14px; border-radius: 8px; background: var(--klio-accent-soft); border-left: 3px solid var(--klio-accent); font-size: 0.84rem; line-height: 1.6; color: var(--klio-text-secondary); }
+    .v-highlight strong { display: block; font-family: var(--klio-font-mono); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--klio-accent); margin-bottom: 3px; }
+    .v-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid var(--klio-border); }
+    .v-swatch { display: inline-flex; align-items: center; gap: 8px; font-family: var(--klio-font-mono); font-size: 0.76rem; color: var(--klio-text-secondary); }
+    .v-swatch i { width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--klio-border-strong); display: inline-block; }
+    .v-try-btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--klio-accent); background: transparent; color: var(--klio-accent); font-family: var(--klio-font-mono); font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .v-try-btn:hover { background: var(--klio-accent); color: #09090c; }
+
+    @media (max-width: 900px) {
+      .v-card { grid-template-columns: 1fr; }
+      .v-media { border-right: none; border-bottom: 1px solid var(--klio-border); min-height: 0; aspect-ratio: 16 / 9; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="float-dock" aria-label="站內與版本切換">
+    <a class="float-home" href="../../index.html">← KLIO<span>.</span></a>
+    <a class="float-pill" href="mockup-a.html" title="聲浪＆雙車對照">A</a>
+    <a class="float-pill is-current" href="mockup-b.html" title="3D 試駕場">B</a>
+    <a class="float-pill" href="mockup-c.html" title="純粹展間時間軸">C</a>
+    <a class="float-pill" href="mockup-d.html" title="橫向日夜公路視窗">D</a>
+  </nav>
+
+  <main class="garage-page">
+    <section class="g-hero">
+      <div class="g-kicker">
+        <span class="g-kicker-tag">GARAGE 2000–2026</span>
+        <span>12 MACHINES · 3D TEST TRACK</span>
+      </div>
+      <h1>十二台車的移動車庫與試駕場</h1>
+      <p class="g-hero-lead">
+        二十五年騎過與開過的十二台車。切換車款放上旋轉展台，或切進試駕模式感受每台車不同的加速與過彎性格。
+      </p>
+    </section>
+
+    <!-- UPGRADED 3D ARENA -->
+    <section class="arena-wrap" id="arena-top">
+      <div class="arena-toolbar">
+        <div class="arena-controls-left">
+          <select id="sel3d" class="arena-select" aria-label="選擇 3D 車款"></select>
+          <button id="btn-turntable" class="mode-btn active" type="button">🔄 360° 展台賞車</button>
+          <button id="btn-drive" class="mode-btn" type="button">🏁 自由試駕模式</button>
+        </div>
+        <span style="font-family:var(--klio-font-mono);font-size:0.74rem;color:#9e978f;">WASD / 方向鍵 或 下方按鈕操作</span>
+      </div>
+
+      <div class="arena-stage">
+        <canvas id="canvas3d"></canvas>
+        <div class="arena-hud">
+          <div class="arena-pill">
+            <small id="hud-body-type">COUPE // 雙門溜背＋雙出尾管</small>
+            <strong id="hud-vname">Infiniti G35 Coupe</strong>
+          </div>
+          <div class="arena-pill" style="text-align:right;">
+            <small>SPEED</small>
+            <strong><span id="hud-spd">0</span> KM/H</strong>
+          </div>
+        </div>
+        <div class="arena-toast" id="arena-toast">目前為 360° 展台模式：切換不同車款可直接看清楚車身輪廓與燈組差異！按下「自由試駕模式」即可開上公路測試專屬物理手感。</div>
+        <div class="arena-touch" id="arena-touch" style="display:none;">
+          <div class="touch-grp">
+            <button class="t-btn" data-k="left" type="button">◀</button>
+            <button class="t-btn" data-k="right" type="button">▶</button>
+          </div>
+          <div class="touch-grp">
+            <button class="t-btn" data-k="down" type="button">煞車</button>
+            <button class="t-btn gas" data-k="up" type="button">油門 ▲</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="arena-footer-note">
+        <span id="arena-physics-note">G35 破 140 觸發紅斑馬警燈；CR-V 轉彎具船感側傾；勁戰五代限速 91 KM/H。</span>
+        <span>WASD / 方向鍵駕駛</span>
+      </div>
+    </section>
+
+    <!-- 12 VEHICLES ARCHIVE -->
+    <section>
+      <div class="g-sec-head">
+        <div>
+          <div class="g-sec-eyebrow">GARAGE ARCHIVE // 2026 → 2000</div>
+          <h2 class="g-sec-title">12 台車庫演進實錄</h2>
+        </div>
+      </div>
+      <div class="garage-list" id="garage-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const VEHICLES = [
+      {
+        id: '12-modely', index: '12', type: 'four', year: '2025–2026', shape: 'ev', shapeLabel: 'EV FASTBACK // 貫穿燈條純電休旅',
+        name: 'Tesla Model Y Juniper（煥新版）', powertrain: '純電動力 · 貫穿式燈組 · 軟體定義汽車',
+        img: 'images/12-tesla-modely-juniper.jpg', colorName: '消光黑', hex: '#23262d',
+        phys: { max: 210, accel: 0.036, roll: 0.04, note: '瞬時純電扭力，連續行駛數秒會觸發 15 秒搖方向盤警示彩蛋！' },
+        desc: '純電休旅最新世代：消光黑外觀搭配全新貫穿式頭尾燈語彙、大幅升級的隔音靜肅性與懸吊濾震，以及持續 OTA 進化的軟體體驗。',
+        memory: '40 歲送自己的生日禮物。因為台北租金越來越高而搬到桃園，每天桃園往返台北通勤，電車自然成了選項。但從 CR-V 換過來其實不太適應——全車只剩中間一塊螢幕，許多設備很難直覺操作，車機語音又常辨識不到。最大優點是幾乎不用保養、通勤電費只有油錢一半；不過台灣售價比國外貴快一百萬，把折舊算進去其實也沒省到。',
+        highlightTitle: '桃園台北通勤的純電算盤', highlightText: '免保養、電費省一半的日常紅利，對上單一螢幕操作門檻與台灣近百萬價差折舊，最真實的油轉電車主體感。'
+      },
+      {
+        id: '07-jetsl', index: '11', type: 'two', year: '2023–2024', shape: 'scooter-sport', shapeLabel: 'SPORT SCOOTER // 雙魚眼水冷速克達',
+        name: '三陽 JET SL 125', powertrain: '125cc 水冷四汽門 · 消光紫',
+        img: 'images/07-sym-jetsl.jpg', colorName: '消光紫', hex: '#6d4c7d',
+        phys: { max: 108, accel: 0.022, roll: 0.16, note: '雙魚眼頭燈＋銳利車尾，過彎傾角俐落！' },
+        desc: '水冷 125 運動速克達王者，搭配極具辨識度的消光紫（煙燻紫）車色。',
+        memory: '現任兩輪座駕，牽車三年到現在里程還不到兩千公里——單純就是喜歡，真的很好看的一台車！外加車庫史最經典的購車時間差痛點：買完兩個禮拜原廠就出 158，當年只要多加 4,000 元就能直上！',
+        highlightTitle: '三年不到兩千公里＋兩週痛點', highlightText: '純粹因為帥氣而收進車庫的煙燻紫水冷座駕，以及剛牽 125 兩週原廠就推 158 的經典時間差回憶。'
+      },
+      {
+        id: '11-crv', index: '10', type: 'four', year: '2019', shape: 'suv', shapeLabel: 'FAMILY SUV // 高底盤家庭休旅',
+        name: 'Honda CR-V（5 代 2019 S 版）', powertrain: '1.5T 渦輪增壓 · Honda Sensing',
+        img: 'images/11-honda-crv-2019.jpg', colorName: '鈦色', hex: '#5b6270',
+        phys: { max: 185, accel: 0.025, roll: 0.14, note: '高底盤休旅車：試著左右轉向，體驗真實的「船感」車身側傾！' },
+        desc: '台灣家庭休旅標竿頂規 S 版，結合 1.5T 輕快動力、全景天窗與 Honda Sensing 輔助駕駛。',
+        memory: '陪伴我整整 6 年的夥伴。車室空間很大，雖然多數時候只坐 1–2 人；1.5T 渦輪動力不錯，但休旅車底盤偏高，開起來船感還是滿重的。最大亮點是 2019 年各家剛起步推輔助駕駛時，CR-V 的跟車與車道維持就做得相當順手——跟後來的特斯拉相比反而更喜歡它，不會有嚴重的煞車點頭，也不用每 15 秒就被警示音轟炸或在塞車時一直搖方向盤，按個按鈕開關就解決。',
+        highlightTitle: '6 年陪伴與更順手的跟車邏輯', highlightText: '2019 年起步階段就交出水準之上的 Honda Sensing；塞車跟車柔順不點頭、實體按鍵一按即切，反倒讓人換開特斯拉後更懷念。'
+      },
+      {
+        id: '06-cygnus5', index: '09', type: 'two', year: '2018', shape: 'scooter-sport', shapeLabel: 'URBAN SCOOTER // 消光黑 LED 勁戰',
+        name: 'YAMAHA 勁戰五代（Cygnus-X 125）', powertrain: '125cc 噴射 · 全 LED＋ABS',
+        img: 'images/06-yamaha-cygnus5.jpg', colorName: '消光黑', hex: '#272c35',
+        phys: { max: 91, accel: 0.015, roll: 0.14, note: '起步偏慢且受環保法規限速 91 KM/H，極速比老 GSR 還低！' },
+        desc: '導入全 LED 反射式頭燈、全液晶儀表與 ABS 防鎖死煞車，在運動操控與日常通勤間取得極佳平衡。',
+        memory: '很喜歡的一台車，牽車行照日期還剛好是朋友生日 11/28，不過總共大概只騎了 2,000 公里。從 GSR 換過來卻相當意外——起步慢就算了，極速竟然比老 GSR 還低，後期環保法規真的把車子閹割得蠻慘的。',
+        highlightTitle: '11/28 行照與環保法規體感', highlightText: '外型與 ABS 配備升級很有感，但動力輸出被環保法規封印，反而讓人更懷念舊世代化油車的暢快。'
+      },
+      {
+        id: '08-holden', index: '08', type: 'four', year: '2011 澳洲 (2000–2002)', shape: 'wagon', shapeLabel: 'AUSSIE WAGON // 超長車頂架旅行車',
+        name: 'Holden VX Berlina Station Wagon', powertrain: '3.8L Ecotec V6 · 後輪驅動旅行車',
+        img: 'images/08-holden-vx-wagon.jpg', colorName: '墨綠色', hex: '#14532d',
+        phys: { max: 195, accel: 0.027, roll: 0.08, note: '超長旅行車身＋車頂架，3.8L V6 後驅長途巡航大洋路！' },
+        desc: '澳洲本土傳奇品牌 Holden（2020 年謝幕）第三代 VX 中高階大尺碼後驅旅行車，搭 3.8L V6、超長後廂空間與車頂架。',
+        memory: '在澳洲存了點錢後終於買下的自己的車。有次去大洋路回程皮帶斷了，澳洲教會朋友開了一百多公里把我們接回去，隔天又陪我去租拖車把車拖回，回來後還有另一位朋友幫忙換好皮帶——真的感謝主，教會的朋友把我當家人一樣照顧。離開澳洲時車沒賣掉，一年多後寫信問牧師，剛好鎮上新來朋友前一天代禱正缺代步車，我二話不說把車送給他，成就了一段最美好的回憶。',
+        highlightTitle: '大洋路救援與代禱傳承的恩典', highlightText: '從百公里接應、租拖車換皮帶的家人情誼，到離開澳洲一年後把車送給正需要交通工具的新朋友，是車庫裡最溫暖的一章。'
+      },
+      {
+        id: '10-g35', index: '07', type: 'four', year: '2003–2008', shape: 'coupe', shapeLabel: 'V6 COUPE // 低趴雙門＋雙出尾管',
+        name: 'Infiniti G35 Coupe', powertrain: '3.5L VQ35 V6 自然進氣 · 後輪驅動雙門跑車',
+        img: 'images/10-infiniti-g35.jpg', colorName: '鈦色', hex: '#8b95a5',
+        phys: { max: 245, accel: 0.042, roll: 0.03, note: '低趴流線雙門跑車＋雙出尾管：油門一點破 140 就會觸發紅斑馬警燈！' },
+        desc: '日系後驅雙門豪華運動跑車（V35）代表作，經典 VQ35 3.5L V6 自然進氣高亢聲浪與純粹後驅操控樂趣。',
+        memory: '30 歲送自己的生日禮物（跟 40 歲的特斯拉遙相呼應！）。接手前車主改好的全段可控閥門排氣管＋GT-R 大包＋HRE 鋁圈，雖然只持有約兩年，但真的是「看到就會笑的車」。代價是養護與油錢驚人——98 汽油加一千元、每天通勤 20 公里三天就見底；剛牽車一週下民權大橋根本沒踩油門就被拍照，還曾在國道內線跟朋友聊天，突然警車鳴笛衝上來像追逃犯一樣揮手攔停，時速 140…真的只是油門點一下而已。',
+        highlightTitle: '30 歲生日禮物：看到就會笑的車', highlightText: '可控閥門排氣＋GT-R 大包＋HRE 鋁圈的熱血配置；3 天燒光一千元 98 汽油與「沒踩就 140」的國道攔停，是最難忘的內燃機浪漫。'
+      },
+      {
+        id: '05-gsr', index: '06', type: 'two', year: '2006–2007', shape: 'scooter-classic', shapeLabel: 'UTILITY SCOOTER // 32L 大車廂神車',
+        name: 'Suzuki GSR 125', powertrain: '125cc 化油器首波 · 32L 大車廂',
+        img: 'images/05-suzuki-gsr125.jpg', colorName: '白色', hex: '#e2e8f0',
+        phys: { max: 103, accel: 0.02, roll: 0.13, note: '首波化油器世代，極速實測比後來的五代勁戰還快！' },
+        desc: '主打 32 公升超大平整車廂的實用派長青神車，首波預購即話題十足。',
+        memory: '陪我非常久、真的很棒的一台車！當年還是首波預購拿到一件防摔衣，車廂真的無敵大。一路騎到化油器、儀錶板和零零總總零件都不知換過幾次，連鎖頭裂開、磁扣鎖蓋都不見了還在繼續騎。',
+        highlightTitle: '首波防摔衣＋戰損還在騎的 32L 神車', highlightText: '超大平整車廂與化油世代的紮實耐用，從首波預購一路陪戰到鎖頭裂開仍捨不得退役。'
+      },
+      {
+        id: '09-tucson', index: '05', type: 'four', year: '2005–2006', shape: 'suv', shapeLabel: 'DIESEL SUV // 早期國產柴油休旅',
+        name: 'Hyundai Tucson Diesel Turbo', powertrain: 'Diesel Turbo · 柴油渦輪休旅',
+        img: 'images/09-hyundai-tucson-jm.jpg', colorName: '黑色', hex: '#202228',
+        phys: { max: 170, accel: 0.022, roll: 0.12, note: '柴油低轉扭力紮實，家用老車的交棒起點。' },
+        desc: '台灣早期國產平價柴油渦輪休旅先驅，憑藉低轉高扭力的推背感與油耗優勢，開啟四輪休旅視野。',
+        memory: '換 CR-V 之前的家用老夥伴，其實買了蠻久只是平常很少開。隨著車齡越來越高，每次進保養廠的養護費用也不斷墊高，最後便順勢換成了主要由我開的 CR-V。',
+        highlightTitle: '老車養護與換車轉折', highlightText: '少開卻逐年墊高的進廠保養成本，讓這台早期國產柴油休旅成為車庫交棒給 5 代 CR-V 的關鍵起點。'
+      },
+      {
+        id: '03-fighter', index: '04', type: 'two', year: '2005', shape: 'scooter-sport', shapeLabel: '150cc SPORT // 高車身紅避震悍將',
+        name: '三陽 Fighter 悍將 150', powertrain: '150cc 高轉速運動單缸 · 化油器',
+        img: 'images/03-sym-fighter.jpg', colorName: '白色', hex: '#f1f5f9',
+        phys: { max: 118, accel: 0.026, roll: 0.15, note: '150cc 高轉動力飽滿＋紅色後避震，街頭戰鬥邀請絕對奉陪！' },
+        desc: '三陽反攻運動速克達的代表作，鮮明的高轉動力性格與當年極具張力的銳利外型。',
+        memory: '三陽終於出了一台能跟勁戰正面 PK 的車！雖然前面沒有開放式置物箱有點慘，只能轉鑰匙把左邊暗格打開放抹布，但整台車身偏高而且非常有力量，當年路上遇到「戰鬥邀請」基本上都是絕對奉陪啦！',
+        highlightTitle: '力拼勁戰＋路上戰鬥邀請必奉陪', highlightText: '少了前置物空間的實用妥協，換來高轉飽滿動力與高車身氣勢，堪稱 2005 年熱血街頭代表。'
+      },
+      {
+        id: '04-techno', index: '03', type: 'two', year: '2004–2006', shape: 'scooter-naked', shapeLabel: 'NAKED BAR // 外露金屬裸把＋高風鏡',
+        name: '光陽 鐵克諾 Techno 125', powertrain: '125cc · 外露裸把＋魚眼大燈',
+        img: 'images/04-kymco-techno.jpg', colorName: '黑色', hex: '#1e2430',
+        phys: { max: 104, accel: 0.02, roll: 0.14, note: '獨特外露裸把＋高風鏡剪影，開闊視野伴隨迎面撞風！' },
+        desc: '大膽取消傳統塑膠龍頭殼，採用外露金屬裸把、獨立儀表與斜板魚眼大燈，當年最具侵略性的非典型速克達。',
+        memory: '當年第一批取消傳統大塊龍頭殼、改採外露裸把設計的速克達。視野不錯、整體也算好騎，只是少了龍頭罩擋著，騎起來撞風的感覺蠻明顯的。',
+        highlightTitle: '外露裸把的開闊視野與撞風感', highlightText: '跳脫傳統塑膠龍頭框架的叛逆造型，換來極佳騎乘視野，同時也真實體會到毫無遮蔽的迎面撞風。'
+      },
+      {
+        id: '02-g4', index: '02', type: 'two', year: '2003–2004', shape: 'scooter-classic', shapeLabel: 'CLASSIC SR // 奔騰 G4 金屬鐵灰特仕',
+        name: '光陽 奔騰 G4 / SR（125 特仕版）', powertrain: '125cc 陶瓷汽缸 · 化油器 · 特仕版',
+        img: 'images/02-kymco-g4.jpg', colorName: '金屬鐵灰（特仕版）', hex: '#64748b',
+        phys: { max: 106, accel: 0.021, roll: 0.13, note: '家族持有近 20 年的經典速克達範本。' },
+        desc: 'G3 進化版特仕車型，採用金屬鐵灰烤漆搭配碳纖前飾蓋、紅 K 標與燻藍長條方向燈，陶瓷汽缸與加速口碑稱霸 2000 年代初期街頭。',
+        memory: '應該是我們家持有最久的一台車，搞不好有將近 20 年的歷史！我只騎了一陣子後來都由家人代步，因為太少騎加上潮濕導致車台鏽蝕，最後在一次意外中正式報廢。這外型堪稱速克達史上的經典範本，直到現在許多車款的設計元素都還是從它演變而來。',
+        highlightTitle: '近 20 年家族最長壽＋經典速克達範本', highlightText: '金屬鐵灰特仕版搭陶瓷汽缸，不只陪伴家族走過近二十載，更奠定了往後無數國產運動速克達的視覺基因。'
+      },
+      {
+        id: '01-g3', index: '01', type: 'two', year: '2000', shape: 'scooter-classic', shapeLabel: 'CLASSIC G3 // 2000 銀色奔騰起點',
+        name: '光陽 奔騰 G3（125）', powertrain: '125cc 氣冷化油器 · KDU 引擎',
+        img: 'images/01-kymco-g3.jpg', colorName: '銀色', hex: '#cbd5e1',
+        phys: { max: 100, accel: 0.019, roll: 0.13, note: '大學青春起點，陪跑北台灣山海線的銀色 KDU 經典！' },
+        desc: '經典 KDU 引擎化油器世代，耐操好改的國民運動速克達，開啟兩輪車庫記憶的起點。',
+        memory: '機車史上最輝煌的車款之一，甚至至今還有復刻版！這是我大學時期的第一台摩托車，陪我跑遍基隆、陽明山、坪林、淡水、白沙灣和數不清的地方。當年還遇過朋友的朋友把 G3 爆改到尾速 170–180，聽了都覺得超恐怖——這種車體配上那個動力應該隨時會飛出去吧！',
+        highlightTitle: '大學第一台車：青春北台灣壯遊起點', highlightText: '從陽明山、坪林一路騎到基隆與白沙灣，KDU 世代的耐操與改裝傳奇，正式開啟整趟 25 年車庫旅程。'
+      }
+    ];
+
+    const sel3d = document.getElementById('sel3d');
+    const hudType = document.getElementById('hud-body-type');
+    const hudName = document.getElementById('hud-vname');
+    const hudSpd = document.getElementById('hud-spd');
+    const toastEl = document.getElementById('arena-toast');
+    const physNote = document.getElementById('arena-physics-note');
+    const btnTurn = document.getElementById('btn-turntable');
+    const btnDrive = document.getElementById('btn-drive');
+    const touchEl = document.getElementById('arena-touch');
+
+    VEHICLES.forEach((v) => sel3d.add(new Option(`#${v.index} ${v.name}`, v.id)));
+    sel3d.value = '10-g35';
+
+    /* ===================== THREE.JS SILHOUETTE BUILDER ===================== */
+    let scene, camera, renderer, currentGroup, bodyPivot, wheels = [], policeLightR, policeLightB;
+    let mode = 'turntable'; // 'turntable' | 'drive'
+    let currentV = VEHICLES.find((v) => v.id === '10-g35');
+    let speed = 0, heading = 0, posX = 0, posZ = 0, cruiseFrames = 0;
+    const keys = { up: false, down: false, left: false, right: false };
+
+    function extrudeProfile(points, width, mat, bevel = 0.08) {
+      const s = new THREE.Shape();
+      s.moveTo(points[0][0], points[0][1]);
+      for (let i = 1; i < points.length; i++) s.lineTo(points[i][0], points[i][1]);
+      s.closePath();
+      const geo = new THREE.ExtrudeGeometry(s, { depth: width, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3 });
+      geo.center();
+      const mesh = new THREE.Mesh(geo, mat);
+      // Rotate so profile X runs along Z (front = -Z, back = +Z)
+      mesh.rotation.y = Math.PI / 2;
+      return mesh;
+    }
+
+    function buildVehicle3D(v) {
+      if (currentGroup) scene.remove(currentGroup);
+      wheels = [];
+      const root = new THREE.Group();
+      bodyPivot = new THREE.Group();
+      root.add(bodyPivot);
+
+      const paintMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(v.hex),
+        roughness: v.colorName.includes('消光') ? 0.65 : 0.24,
+        metalness: v.colorName.includes('消光') ? 0.25 : 0.62
+      });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.08, metalness: 0.9 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x16181f, roughness: 0.85 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd8dee9, roughness: 0.15, metalness: 0.95 });
+      const headMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+      const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      const redMat = new THREE.MeshStandardMaterial({ color: 0xe11d2e, roughness: 0.3 });
+
+      if (v.type === 'four') {
+        let profile, width = 1.82, wheelR = 0.39, wheelBase = 1.48;
+        if (v.shape === 'coupe') {
+          // Low-slung fastback G35 Coupe
+          profile = [[-2.3,0.18],[-2.2,0.52],[-1.15,0.68],[-0.45,1.16],[0.78,1.14],[1.85,0.74],[2.28,0.62],[2.3,0.22]];
+          wheelR = 0.4; wheelBase = 1.44;
+        } else if (v.shape === 'wagon') {
+          // Extra-long Holden VX Berlina Wagon
+          profile = [[-2.55,0.2],[-2.48,0.62],[-1.3,0.76],[-0.62,1.38],[1.95,1.34],[2.48,0.82],[2.52,0.24]];
+          wheelR = 0.39; wheelBase = 1.62;
+        } else if (v.shape === 'ev') {
+          // Sleek fastback SUV Model Y Juniper
+          profile = [[-2.35,0.24],[-2.28,0.7],[-1.25,0.86],[-0.4,1.52],[0.95,1.48],[2.15,0.92],[2.32,0.3]];
+          wheelR = 0.43; wheelBase = 1.5;
+        } else {
+          // Upright SUV (CR-V / Tucson)
+          profile = [[-2.25,0.28],[-2.18,0.76],[-1.18,0.92],[-0.55,1.58],[1.42,1.54],[2.12,0.96],[2.22,0.32]];
+          wheelR = 0.42; wheelBase = 1.42;
+        }
+
+        const shell = extrudeProfile(profile, width, paintMat, 0.08);
+        shell.position.y = 0.85;
+        bodyPivot.add(shell);
+
+        // Dark Greenhouse Glass insert
+        const glassW = width + 0.06;
+        const winProfile = v.shape === 'coupe'
+          ? [[-0.95,0.72],[-0.42,1.1],[0.72,1.08],[1.48,0.76]]
+          : v.shape === 'wagon'
+          ? [[-1.12,0.8],[-0.58,1.32],[1.85,1.28],[2.18,0.84]]
+          : [[-1.08,0.9],[-0.42,1.46],[1.22,1.42],[1.82,0.94]];
+        const winMesh = extrudeProfile(winProfile, glassW * 0.84, glassMat, 0.02);
+        winMesh.position.y = 0.85;
+        bodyPivot.add(winMesh);
+
+        // Signature Lights & Details
+        const frontZ = v.shape === 'wagon' ? -2.6 : -2.38;
+        const rearZ = v.shape === 'wagon' ? 2.58 : 2.38;
+        if (v.shape === 'ev') {
+          // Model Y Juniper full-width glowing LED lightbar
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.08, 0.08), headMat);
+          bar.position.set(0, 0.88, frontZ);
+          bodyPivot.add(bar);
+          const rbar = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.09, 0.08), tailMat);
+          rbar.position.set(0, 0.98, rearZ);
+          bodyPivot.add(rbar);
+        } else {
+          [-0.65, 0.65].forEach((x) => {
+            const hl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.08), headMat);
+            hl.position.set(x, 0.82, frontZ);
+            bodyPivot.add(hl);
+            const tl = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.08), tailMat);
+            tl.position.set(x, 0.88, rearZ);
+            bodyPivot.add(tl);
+          });
+        }
+
+        if (v.shape === 'coupe') {
+          // Dual twin chrome exhaust pipes + HRE red brake calipers
+          [-0.58, -0.44, 0.44, 0.58].forEach((x) => {
+            const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.25, 12), chromeMat);
+            pipe.rotation.x = Math.PI / 2;
+            pipe.position.set(x, 0.34, rearZ + 0.04);
+            bodyPivot.add(pipe);
+          });
+        }
+        if (v.shape === 'wagon' || v.shape === 'suv') {
+          // Roof rails
+          [-0.64, 0.64].forEach((x) => {
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.07, v.shape === 'wagon' ? 2.35 : 1.7), chromeMat);
+            rail.position.set(x, 1.66, 0.45);
+            bodyPivot.add(rail);
+          });
+        }
+
+        // 4 Wheels with metallic rims
+        const tireGeo = new THREE.CylinderGeometry(wheelR, wheelR, 0.28, 24);
+        const rimGeo = new THREE.CylinderGeometry(wheelR * 0.66, wheelR * 0.66, 0.3, 12);
+        [[-0.98, -wheelBase], [0.98, -wheelBase], [-0.98, wheelBase], [0.98, wheelBase]].forEach(([x, z]) => {
+          const wg = new THREE.Group();
+          const tire = new THREE.Mesh(tireGeo, darkMat);
+          tire.rotation.z = Math.PI / 2;
+          const rim = new THREE.Mesh(rimGeo, v.shape === 'ev' ? darkMat : chromeMat);
+          rim.rotation.z = Math.PI / 2;
+          wg.add(tire, rim);
+          wg.position.set(x, wheelR, z);
+          root.add(wg);
+          wheels.push(wg);
+        });
+      } else {
+        // Distinct 2-wheel scooter silhouettes (naked / sport / classic)
+        const sProfile = v.shape === 'scooter-sport'
+          ? [[-0.96,0.34],[-0.72,1.08],[-0.45,1.04],[-0.35,0.45],[0.25,0.44],[0.38,0.88],[1.05,1.04],[1.08,0.68],[0.55,0.38],[-0.6,0.32]]
+          : [[-0.92,0.34],[-0.68,1.02],[-0.42,0.98],[-0.34,0.42],[0.28,0.42],[0.42,0.82],[0.98,0.86],[0.98,0.56],[0.5,0.36],[-0.58,0.3]];
+        const body = extrudeProfile(sProfile, 0.56, paintMat, 0.05);
+        body.position.y = 0.72;
+        bodyPivot.add(body);
+
+        // Seat
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.16, 0.88), darkMat);
+        seat.position.set(0, 0.94, 0.42);
+        bodyPivot.add(seat);
+
+        // Handlebar / Headlight differentiation
+        if (v.shape === 'scooter-naked') {
+          // Techno 125: Tall dark windscreen + exposed chrome naked handlebar!
+          const screen = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.54, 0.08), glassMat);
+          screen.position.set(0, 1.38, -0.56);
+          screen.rotation.x = -0.35;
+          bodyPivot.add(screen);
+          const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.84, 12), chromeMat);
+          bar.rotation.z = Math.PI / 2;
+          bar.position.set(0, 1.34, -0.44);
+          bodyPivot.add(bar);
+          const proj = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 16), headMat);
+          proj.rotation.x = Math.PI / 2;
+          proj.position.set(0, 0.86, -0.96);
+          bodyPivot.add(proj);
+        } else {
+          // Covered handlebar head + mirrors
+          const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.2, 0.24), paintMat);
+          head.position.set(0, 1.32, -0.52);
+          bodyPivot.add(head);
+          const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.78, 10), darkMat);
+          bar.rotation.z = Math.PI / 2;
+          bar.position.set(0, 1.31, -0.5);
+          bodyPivot.add(bar);
+          if (v.id === '07-jetsl' || v.id === '03-fighter') {
+            // Dual eye front headlights
+            [-0.14, 0.14].forEach((x) => {
+              const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 14), headMat);
+              eye.rotation.x = Math.PI / 2;
+              eye.position.set(x, 0.9, -0.96);
+              bodyPivot.add(eye);
+            });
+          } else {
+            const hl = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.13, 0.08), headMat);
+            hl.position.set(0, 1.32, -0.65);
+            bodyPivot.add(hl);
+          }
+        }
+
+        // Exhaust + Fighter red rear shock
+        const muffler = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.72, 12), darkMat);
+        muffler.rotation.x = Math.PI / 2 - 0.18;
+        muffler.position.set(0.36, 0.42, 0.65);
+        bodyPivot.add(muffler);
+        if (v.id === '03-fighter') {
+          const shock = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.36, 10), redMat);
+          shock.position.set(0.24, 0.56, 0.74);
+          bodyPivot.add(shock);
+        }
+
+        // 2 Wheels
+        const wGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.16, 22);
+        const rGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.18, 12);
+        [-0.78, 0.78].forEach((z) => {
+          const wg = new THREE.Group();
+          const t = new THREE.Mesh(wGeo, darkMat); t.rotation.z = Math.PI / 2;
+          const r = new THREE.Mesh(rGeo, chromeMat); r.rotation.z = Math.PI / 2;
+          wg.add(t, r);
+          wg.position.set(0, 0.32, z);
+          root.add(wg);
+          wheels.push(wg);
+        });
+      }
+
+      scene.add(root);
+      currentGroup = root;
+      hudType.textContent = v.shapeLabel;
+      hudName.textContent = v.name;
+      physNote.textContent = `特性：${v.phys.note}`;
+      speed = 0; posX = 0; posZ = 0; heading = 0; cruiseFrames = 0;
+    }
+
+    function init3D() {
+      const canvas = document.getElementById('canvas3d');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x07090f);
+      scene.fog = new THREE.FogExp2(0x07090f, 0.012);
+
+      camera = new THREE.PerspectiveCamera(48, canvas.clientWidth / canvas.clientHeight, 0.1, 300);
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.85));
+      const key = new THREE.DirectionalLight(0xffffff, 1.6);
+      key.position.set(12, 20, 14);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0xd4af37, 0.9);
+      rim.position.set(-14, 10, -14);
+      scene.add(rim);
+
+      policeLightR = new THREE.PointLight(0xe11d2e, 0, 26);
+      policeLightB = new THREE.PointLight(0x38bdf8, 0, 26);
+      scene.add(policeLightR, policeLightB);
+
+      // Floor + Studio Ring + Highway
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), new THREE.MeshStandardMaterial({ color: 0x0c0f17, roughness: 0.85 }));
+      floor.rotation.x = -Math.PI / 2;
+      scene.add(floor);
+      scene.add(new THREE.GridHelper(260, 52, 0x263147, 0x151b28));
+
+      const ring = new THREE.Mesh(new THREE.RingGeometry(2.8, 2.95, 48), new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.02;
+      scene.add(ring);
+
+      buildVehicle3D(currentV);
+
+      function resize() {
+        const w = canvas.parentElement.clientWidth;
+        const h = canvas.parentElement.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      window.addEventListener('resize', resize);
+
+      let angle = 0.6;
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!currentGroup) return;
+
+        if (mode === 'turntable') {
+          angle += 0.008;
+          currentGroup.position.set(0, 0, 0);
+          currentGroup.rotation.y = angle;
+          bodyPivot.rotation.z = 0;
+          policeLightR.intensity = 0;
+          policeLightB.intensity = 0;
+          camera.position.set(5.4, 2.35, 5.4);
+          camera.lookAt(0, 0.85, 0);
+          hudSpd.textContent = '0';
+        } else {
+          const p = currentV.phys;
+          const maxUnit = p.max / 130;
+          if (keys.up) speed = Math.min(maxUnit, speed + p.accel);
+          else if (keys.down) speed = Math.max(-0.35, speed - 0.045);
+          else speed *= 0.97;
+
+          let steer = 0;
+          if (Math.abs(speed) > 0.02) {
+            const dir = speed >= 0 ? 1 : -1;
+            if (keys.left) { heading += 0.032 * dir; steer = 1; }
+            if (keys.right) { heading -= 0.032 * dir; steer = -1; }
+          }
+          posX -= Math.sin(heading) * speed;
+          posZ -= Math.cos(heading) * speed;
+          currentGroup.position.set(posX, 0, posZ);
+          currentGroup.rotation.y = heading;
+
+          // Authentic per-vehicle chassis roll (CR-V boat roll vs sports car!)
+          const targetRoll = steer * p.roll * (currentV.type === 'two' ? -1.4 : 1);
+          bodyPivot.rotation.z += (targetRoll - bodyPivot.rotation.z) * 0.12;
+
+          wheels.forEach((w) => { w.rotation.x -= speed * 1.4; });
+
+          const kmh = Math.round(Math.abs(speed) * 130);
+          hudSpd.textContent = kmh;
+
+          // Easter Eggs!
+          if (currentV.id === '10-g35' && kmh >= 140) {
+            const blink = Math.floor(performance.now() / 160) % 2 === 0;
+            policeLightR.position.set(posX - 3, 3, posZ + 3);
+            policeLightB.position.set(posX + 3, 3, posZ + 3);
+            policeLightR.intensity = blink ? 14 : 0;
+            policeLightB.intensity = blink ? 0 : 14;
+            toastEl.textContent = '🚨 國道內線 140 KM/H！紅斑馬警笛大作衝上來揮手叫你靠路肩…（真的沒踩！）';
+            toastEl.classList.add('is-alert');
+          } else {
+            policeLightR.intensity = 0;
+            policeLightB.intensity = 0;
+            if (currentV.id === '06-cygnus5' && kmh >= 88) {
+              toastEl.textContent = '📉 環保法規封印：油門催到底卡在 91 KM/H，極速竟然比老 GSR 還低！';
+              toastEl.classList.add('is-alert');
+            } else if (currentV.id === '12-modely' && kmh > 40) {
+              cruiseFrames++;
+              if (cruiseFrames > 220) {
+                toastEl.textContent = '⚠️ 特斯拉 15 秒警示音逼逼叫：「請輕搖方向盤」（懷念 CR-V 的跟車按鈕了…）';
+                toastEl.classList.add('is-alert');
+              }
+            } else if (currentV.id === '11-crv' && Math.abs(steer) > 0 && kmh > 45) {
+              toastEl.textContent = '⛵ CR-V 高底盤休旅過彎「船感」側傾中！（但 Honda Sensing 跟車真的順）';
+              toastEl.classList.remove('is-alert');
+            } else {
+              toastEl.classList.remove('is-alert');
+            }
+          }
+
+          const camDist = currentV.type === 'two' ? 5.6 : 7.8;
+          const tx = posX + Math.sin(heading) * camDist;
+          const tz = posZ + Math.cos(heading) * camDist;
+          camera.position.lerp(new THREE.Vector3(tx, 3.2, tz), 0.1);
+          camera.lookAt(posX, 1.0, posZ);
+        }
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    sel3d.addEventListener('change', () => {
+      currentV = VEHICLES.find((v) => v.id === sel3d.value);
+      buildVehicle3D(currentV);
+      toastEl.classList.remove('is-alert');
+      toastEl.textContent = `已切換 ${currentV.name} — ${currentV.phys.note}`;
+    });
+
+    btnTurn.addEventListener('click', () => {
+      mode = 'turntable';
+      btnTurn.classList.add('active');
+      btnDrive.classList.remove('active');
+      touchEl.style.display = 'none';
+      toastEl.classList.remove('is-alert');
+      toastEl.textContent = '360° 展台賞車模式：切換車款可細看各車專屬輪廓與燈組差異。';
+    });
+    btnDrive.addEventListener('click', () => {
+      mode = 'drive';
+      btnDrive.classList.add('active');
+      btnTurn.classList.remove('active');
+      touchEl.style.display = 'flex';
+      toastEl.classList.remove('is-alert');
+      toastEl.textContent = `試駕啟動（${currentV.name}）：${currentV.phys.note}`;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (mode !== 'drive') return;
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD'].includes(e.code)) e.preventDefault();
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = true;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+    });
+    document.querySelectorAll('.t-btn').forEach((b) => {
+      const k = b.dataset.k;
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[k] = true; });
+      ['pointerup','pointerleave','pointercancel'].forEach((ev) => b.addEventListener(ev, () => { keys[k] = false; }));
+    });
+
+    if (typeof THREE !== 'undefined') init3D();
+
+    /* ===================== 12-VEHICLE ARCHIVE ===================== */
+    const listEl = document.getElementById('garage-list');
+    VEHICLES.forEach((v) => {
+      const card = document.createElement('article');
+      card.className = 'v-card';
+      card.innerHTML = `
+        <div class="v-media">
+          <img src="${v.img}" alt="${v.name}" loading="lazy" />
+          <span class="v-idx">#${v.index} // ${v.year}</span>
+          <span class="v-type ${v.type === 'four' ? 'four' : ''}">${v.type === 'four' ? 'FOUR-WHEEL' : 'TWO-WHEEL'}</span>
+        </div>
+        <div class="v-body">
+          <div>
+            <div class="v-era">ERA ${v.year}</div>
+            <h3 class="v-name">${v.name}</h3>
+            <span class="v-spec">${v.powertrain}</span>
+            <p class="v-desc">${v.desc}</p>
+          </div>
+          <div class="v-notes">
+            <div class="v-memory">${v.memory}</div>
+            <div class="v-highlight">
+              <strong>HIGHLIGHT // ${v.highlightTitle}</strong>
+              ${v.highlightText}
+            </div>
+          </div>
+          <div class="v-footer">
+            <span class="v-swatch"><i style="background:${v.hex}"></i>${v.colorName}</span>
+            <button type="button" class="v-try-btn">放上 3D 展台／試駕 ↑</button>
+          </div>
+        </div>
+      `;
+      card.querySelector('.v-try-btn').addEventListener('click', () => {
+        sel3d.value = v.id;
+        currentV = v;
+        buildVehicle3D(v);
+        document.getElementById('arena-top').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      listEl.appendChild(card);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KING Logo 按鈕 — 元件示範</title>
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+  :root { --bg:#09090c; --fg:#f4f1ea; --line:#26262e; --mute:#8d8a82; --card:#111116; }
+  html[data-theme="light"] { --bg:#f4f1ea; --fg:#14110c; --line:#d9d4c7; --mute:#6b675d; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,"Noto Sans TC",sans-serif; transition:background .2s,color .2s; }
+  .top { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--line); }
+  .top .sp { flex:1; }
+  .tbtn { border:1px solid var(--line); background:transparent; color:var(--fg); border-radius:999px; padding:6px 14px; font-size:13px; cursor:pointer; }
+  main { max-width:720px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:20px; margin:0 0 8px; }
+  p, li { color:var(--mute); font-size:14px; line-height:1.7; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:16px 0; }
+  .row { display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .fav { display:flex; gap:14px; align-items:center; }
+  .fav img { image-rendering:pixelated; border-radius:6px; }
+  code { background:rgba(128,128,128,.18); padding:1px 6px; border-radius:4px; font-size:12px; }
+  pre { overflow:auto; background:rgba(128,128,128,.12); padding:12px; border-radius:8px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="king-logo" href="#home" aria-label="KING 回首頁"></a>
+  <span class="sp"></span>
+  <button class="tbtn" id="themeBtn" type="button">切換淺色</button>
+</div>
+<main id="home">
+  <h1>KING Logo 按鈕（提案 31）</h1>
+  <p>左上角就是實際元件：是 <code>&lt;a&gt;</code> 連結，點下去點陣會內縮再彈回，同時整顆縮小 6%。滑鼠移過會排斥，手機上則每 6 秒自動掃過一次。</p>
+
+  <div class="card">
+    <b>三種尺寸</b>
+    <div class="row" style="margin-top:12px">
+      <a class="king-logo" href="#home" style="width:96px;height:32px" aria-label="KING 小"></a>
+      <a class="king-logo" href="#home" aria-label="KING 中"></a>
+      <a class="king-logo" href="#home" style="width:192px;height:60px" aria-label="KING 大"></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>Favicon（深色底、金色 K 點陣）</b>
+    <div class="fav" style="margin-top:12px">
+      <img src="./favicon-16x16.png" width="16" height="16" alt="16">
+      <img src="./favicon-32x32.png" width="32" height="32" alt="32">
+      <img src="./apple-touch-icon.png" width="60" height="60" alt="180">
+      <img src="./favicon.svg" width="60" height="60" alt="svg">
+    </div>
+  </div>
+
+  <div class="card">
+    <b>無障礙與降動態</b>
+    <ul>
+      <li>鍵盤 Tab 可聚焦（金色外框），Enter 觸發連結與按壓效果。</li>
+      <li>系統開啟「減少動態」時，不閃爍、不自動掃過，只剩靜態點陣。</li>
+      <li>canvas 為裝飾，語意由連結的 <code>aria-label</code> 提供。</li>
+    </ul>
+  </div>
+
+  <div class="card"><b>導入方式</b>
+<pre>&lt;a class="king-logo" href="./index.html" aria-label="KING 回首頁"&gt;&lt;/a&gt;
+&lt;script src="king-logo.js"&gt;&lt;/script&gt;</pre>
+  </div>
+</main>
+<script src="./king-logo.js"></script>
+<script>
+  var btn = document.getElementById('themeBtn');
+  btn.addEventListener('click', function () {
+    var light = document.documentElement.getAttribute('data-theme') !== 'light';
+    document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+    btn.textContent = light ? '切換深色' : '切換淺色';
+  });
+</script>
+</body>
+</html>
