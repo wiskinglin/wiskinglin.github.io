@@ -14,6 +14,7 @@
 | [laptop-history-notes/](./laptop-history-notes/draft.md) | 筆電與平板演進記憶庫（ThinkPad Edge 紅 / MacBook Pro 15 / X260 / Swift 7 / LG gram / ROG Strix 1650 / MSI GF65 Thin 10UE / HP Victus 3060 / LG gram Style 16＋iPad Pro 12.9 / Acer Revo Build） | `tech-garage`（科技玩物與車庫） | 素材收集中，尚未定題 | 持續補充各機換機動因與使用體感，待定題再建 `PLAN.md` |
 | [agentic-ai-notes/](./agentic-ai-notes/draft.md) | Agentic AI 與個人算力觀察記憶庫（SpaceX / Claude Code / OpenAI / GitHub Agent HQ / Antigravity / OpenClaw / Hermes Agent / Meta Muse＋\$20 月費 vs. Mac mini / DGX Spark / 雙 RTX 3060 6GB） | `ai-dev`（AI實戰與開發） | 素材收集中，尚未定題 | 持續補充各工具體驗與本機算力想法，待定題再建 `PLAN.md` |
 | [agentic-ai-notes/](./agentic-ai-notes/draft.md) | Agentic AI 與個人算力觀察記憶庫（SpaceX / Claude Code / OpenAI / GitHub Agent HQ / Antigravity / OpenClaw / Hermes Agent / Meta Muse＋\$20 月費 vs. Mac mini / DGX Spark / 雙 RTX 3060 6GB） | `ai-dev`（AI實戰與開發） | 素材收集中，尚未定題 | 持續補充各工具體驗與本機算力想法，待定題再建 `PLAN.md` |
+| [anime-manga-notes/](./anime-manga-notes/draft.md) | 經典動漫記憶庫（1984–2022 共 50 部：七龍珠、EVA、灌籃高手、航海王、獵人、星際牛仔、男女蹺蹺板、葬送的芙莉蓮、邊緣行者等） | `life-design`（思考生活與設計） | 50 部完整清單已收錄，尚未定題 | 持續在 [draft.md](./anime-manga-notes/draft.md) 補充各部觀看回憶與切題方向，待定題再建 `PLAN.md` |
 
 ---
 
