@@ -149,6 +149,44 @@
       color: rgba(245, 243, 238, 0.56);
     }
 
+    .sr-top-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sr-play-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(11, 12, 15, 0.45);
+      color: rgba(245, 243, 238, 0.86);
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .sr-play-toggle:hover {
+      border-color: rgba(255, 255, 255, 0.45);
+      background: rgba(11, 12, 15, 0.72);
+      color: #ffffff;
+    }
+
+    .sr-play-toggle:focus-visible {
+      outline: 2px solid var(--sr-accent);
+      outline-offset: 2px;
+    }
+
+    .sr-play-toggle svg {
+      width: 12px;
+      height: 12px;
+      display: block;
+    }
+
     /* Bottom Editorial Overlay on Desktop (sits cleanly on the studio floor) */
     .sr-stage-footer {
       position: absolute;
@@ -285,7 +323,7 @@
     /* 3. Architectural Model Index Bar (Replaces Pill Chips) */
     .sr-index {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       border-top: 1px solid var(--sr-hairline);
       background: var(--sr-bg);
     }
@@ -321,7 +359,6 @@
       background: var(--sr-ink);
       transform: scaleX(0);
       transform-origin: left;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .sr-index-btn:hover {
@@ -336,6 +373,20 @@
 
     .sr-index-btn.is-active::before {
       transform: scaleX(1);
+    }
+
+    .garage-showroom.is-playing .sr-index-btn.is-active::before {
+      transform: scaleX(0);
+      animation: sr-slide-progress 6s linear forwards;
+    }
+
+    .garage-showroom.is-paused .sr-index-btn.is-active::before {
+      animation-play-state: paused;
+    }
+
+    @keyframes sr-slide-progress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
     }
 
     .sr-index-btn:focus-visible {
@@ -497,20 +548,28 @@
         border-top: 1px solid var(--sr-hairline);
       }
 
-      /* Mobile Model Selector: clean 5-slot strip, zero cutoff, >= 44px tap targets */
+      /* Mobile Model Selector: balanced 3x2 grid (3 cars top, 3 bikes bottom), zero cutoff */
       .sr-index {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
       .sr-index-btn {
         min-height: 54px;
-        padding: 10px 4px;
+        padding: 10px 8px;
         align-items: center;
         text-align: center;
       }
 
+      .sr-index-btn:nth-child(4) {
+        border-left: 0;
+      }
+
+      .sr-index-btn:nth-child(n + 4) {
+        border-top: 1px solid var(--sr-hairline);
+      }
+
       .sr-index-name {
-        font-size: 0.72rem;
+        font-size: 0.78rem;
       }
 
       .sr-index-suffix {
@@ -544,11 +603,12 @@
     <section class="garage-showroom" id="showroom" aria-label="十二台車的移動車庫精選入口">
       <div class="sr-stage">
         <div class="sr-photo-layer" id="photo-layer">
-          <img class="sr-photo is-active" data-index="0" src="images/10-infiniti-g35.jpg" alt="Infiniti G35 Coupe 鈦銀雙門跑車棚拍" />
-          <img class="sr-photo" data-index="1" src="images/12-tesla-modely-juniper.jpg" alt="Tesla Model Y Juniper 消光黑純電休旅棚拍" loading="lazy" />
-          <img class="sr-photo" data-index="2" src="images/08-holden-vx-wagon.jpg" alt="Holden VX Berlina 墨綠色旅行車棚拍" loading="lazy" />
+          <img class="sr-photo is-active" data-index="0" src="images/12-tesla-modely-juniper.jpg" alt="Tesla Model Y Juniper 消光黑純電休旅棚拍" />
+          <img class="sr-photo" data-index="1" src="images/11-honda-crv-2019.jpg" alt="Honda CR-V 5 代 S 版鈦色休旅棚拍" loading="lazy" />
+          <img class="sr-photo" data-index="2" src="images/10-infiniti-g35.jpg" alt="Infiniti G35 Coupe 鈦銀雙門跑車棚拍" loading="lazy" />
           <img class="sr-photo" data-index="3" src="images/07-sym-jetsl.jpg" alt="SYM JET SL 125 煙燻紫水冷速克達棚拍" loading="lazy" />
-          <img class="sr-photo" data-index="4" src="images/01-kymco-g3.jpg" alt="光陽奔騰 G3 125 銀色速克達棚拍" loading="lazy" />
+          <img class="sr-photo" data-index="4" src="images/06-yamaha-cygnus5.jpg" alt="YAMAHA 勁戰五代 Cygnus-X 125 消光黑棚拍" loading="lazy" />
+          <img class="sr-photo" data-index="5" src="images/05-suzuki-gsr125.jpg" alt="Suzuki GSR 125 白色速克達棚拍" loading="lazy" />
           <div class="sr-vignette" aria-hidden="true"></div>
         </div>
 
@@ -556,16 +616,27 @@
           <span class="sr-eyebrow">
             <strong>GARAGE ARCHIVE</strong>
             <span class="sr-eyebrow-sep" aria-hidden="true"></span>
-            <span id="sr-counter">10 / 12</span>
+            <span id="sr-counter">12 / 12</span>
           </span>
-          <span class="sr-years">2000 — 2026</span>
+          <div class="sr-top-right">
+            <span class="sr-years">2000 — 2026</span>
+            <button type="button" class="sr-play-toggle" id="sr-play-toggle" aria-label="暫停自動輪播" title="暫停自動輪播">
+              <svg id="sr-icon-pause" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                <rect x="2" y="1.5" width="2.6" height="9" rx="0.5"></rect>
+                <rect x="7.4" y="1.5" width="2.6" height="9" rx="0.5"></rect>
+              </svg>
+              <svg id="sr-icon-play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true" hidden>
+                <polygon points="2.5,1.5 10.5,6 2.5,10.5"></polygon>
+              </svg>
+            </button>
+          </div>
         </header>
 
         <div class="sr-stage-footer">
           <div class="sr-headline-block">
-            <div class="sr-vehicle-tag" id="sr-model">INFINITI G35 COUPE</div>
+            <div class="sr-vehicle-tag" id="sr-model">TESLA MODEL Y JUNIPER</div>
             <h1 class="sr-title">十二台車的移動車庫</h1>
-            <p class="sr-lead" id="sr-lead">30 歲生日禮物，一停好就會回頭看、看到就會笑的後驅雙門跑車。橫跨 25 年，7 台兩輪與 5 台四輪的真實車庫實錄。</p>
+            <p class="sr-lead" id="sr-lead">40 歲生日禮物。搬到桃園後每天往返台北通勤的純電休旅，從大排量自然進氣走到軟體定義移動的 25 年轉折。</p>
           </div>
 
           <div class="sr-actions">
@@ -581,39 +652,43 @@
       <div class="sr-spec-bar" aria-live="polite">
         <div class="sr-spec-cell">
           <span class="sr-spec-label">ERA</span>
-          <span class="sr-spec-value" id="spec-era">2003–2008 世代</span>
+          <span class="sr-spec-value" id="spec-era">2025–2026 煥新版</span>
         </div>
         <div class="sr-spec-cell">
           <span class="sr-spec-label">POWERTRAIN</span>
-          <span class="sr-spec-value" id="spec-power">3.5L V6 · 後驅雙門</span>
+          <span class="sr-spec-value" id="spec-power">純電休旅 · 消光黑 PPF</span>
         </div>
         <div class="sr-spec-cell">
           <span class="sr-spec-label">CHAPTER</span>
-          <span class="sr-spec-value" id="spec-chapter">30 歲生日禮物 · 看到就會笑的車</span>
+          <span class="sr-spec-value" id="spec-chapter">40 歲生日禮物 · 桃園台北日常通勤</span>
         </div>
       </div>
 
       <!-- Model Index Selector -->
       <nav class="sr-index" aria-label="預覽車庫代表車款">
         <button type="button" class="sr-index-btn is-active" data-idx="0" aria-pressed="true">
-          <span class="sr-index-num">10</span>
-          <span class="sr-index-name">G35<span class="sr-index-suffix"> Coupe</span></span>
-        </button>
-        <button type="button" class="sr-index-btn" data-idx="1" aria-pressed="false">
           <span class="sr-index-num">12</span>
           <span class="sr-index-name">Model Y</span>
         </button>
+        <button type="button" class="sr-index-btn" data-idx="1" aria-pressed="false">
+          <span class="sr-index-num">11</span>
+          <span class="sr-index-name">CR-V<span class="sr-index-suffix"> 5 代</span></span>
+        </button>
         <button type="button" class="sr-index-btn" data-idx="2" aria-pressed="false">
-          <span class="sr-index-num">08</span>
-          <span class="sr-index-name">Holden<span class="sr-index-suffix"> VX</span></span>
+          <span class="sr-index-num">10</span>
+          <span class="sr-index-name">G35<span class="sr-index-suffix"> Coupe</span></span>
         </button>
         <button type="button" class="sr-index-btn" data-idx="3" aria-pressed="false">
           <span class="sr-index-num">07</span>
           <span class="sr-index-name">JET SL</span>
         </button>
         <button type="button" class="sr-index-btn" data-idx="4" aria-pressed="false">
-          <span class="sr-index-num">01</span>
-          <span class="sr-index-name">奔騰 G3</span>
+          <span class="sr-index-num">06</span>
+          <span class="sr-index-name">勁戰五代</span>
+        </button>
+        <button type="button" class="sr-index-btn" data-idx="5" aria-pressed="false">
+          <span class="sr-index-num">05</span>
+          <span class="sr-index-name">GSR 125</span>
         </button>
       </nav>
     </section>
@@ -644,14 +719,6 @@
   <script>
     const VEHICLES = [
       {
-        num: '10 / 12',
-        model: 'INFINITI G35 COUPE',
-        lead: '30 歲生日禮物，一停好就會回頭看、看到就會笑的後驅雙門跑車。橫跨 25 年，7 台兩輪與 5 台四輪的真實車庫實錄。',
-        era: '2003–2008 世代',
-        power: '3.5L V6 · 後驅雙門',
-        chapter: '30 歲生日禮物 · 看到就會笑的車'
-      },
-      {
         num: '12 / 12',
         model: 'TESLA MODEL Y JUNIPER',
         lead: '40 歲生日禮物。搬到桃園後每天往返台北通勤的純電休旅，從大排量自然進氣走到軟體定義移動的 25 年轉折。',
@@ -660,12 +727,20 @@
         chapter: '40 歲生日禮物 · 桃園台北日常通勤'
       },
       {
-        num: '08 / 12',
-        model: 'HOLDEN VX BERLINA WAGON',
-        lead: '2011 年在澳洲買下的第一台自己的車。歷經大洋路皮帶斷裂與教會朋友百公里相救，離開前送給正缺車的新朋友。',
-        era: '2000–2002 澳洲世代',
-        power: '3.8L Ecotec V6 · 後驅旅行車',
-        chapter: '澳洲大洋路 · 一路傳承的恩典回憶'
+        num: '11 / 12',
+        model: 'HONDA CR-V 5TH GEN S',
+        lead: '陪伴 6 年的鈦色頂規家庭休旅。空間大、實體按鈕直覺，2019 年就成熟的 Honda Sensing 至今依然懷念它的順手。',
+        era: '2019 S 版頂規',
+        power: '1.5T 渦輪 · Honda Sensing',
+        chapter: '陪伴 6 年 · 最順手的實體按鈕世代'
+      },
+      {
+        num: '10 / 12',
+        model: 'INFINITI G35 COUPE',
+        lead: '30 歲生日禮物，一停好就會回頭看、看到就會笑的後驅雙門跑車。全段閥門排氣聲浪與 VQ35 自然進氣的純粹悸動。',
+        era: '2003–2008 世代',
+        power: '3.5L V6 · 後驅雙門',
+        chapter: '30 歲生日禮物 · 看到就會笑的車'
       },
       {
         num: '07 / 12',
@@ -676,12 +751,20 @@
         chapter: '買完兩週出 158 的煙燻紫座駕'
       },
       {
-        num: '01 / 12',
-        model: 'KYMCO 奔騰 G3 125',
-        lead: '2000 年大學時期的第一台摩托車。銀色車身配經典 KDU 化油器引擎，陪著跑遍基隆、陽明山、坪林與白沙灣。',
-        era: '2000 化油器世代',
-        power: '125cc KDU 氣冷 · 國民運動速克達',
-        chapter: '大學第一台車 · 跑遍北台灣的起點'
+        num: '06 / 12',
+        model: 'YAMAHA 勁戰五代 CYGNUS-X',
+        lead: '行照日期剛好是朋友生日 11/28 的消光黑五代勁戰。導入全 LED 頭燈與 ABS，很喜歡的外型卻總共只騎了 2,000 公里。',
+        era: '2018 ABS 世代',
+        power: '125cc 氣冷 · 全 LED 頭燈',
+        chapter: '11/28 領牌 · 只騎 2,000 公里的消光黑'
+      },
+      {
+        num: '05 / 12',
+        model: 'SUZUKI GSR 125',
+        lead: '首波預購還送防摔衣的實用神車。擁有 32 公升超大平整車廂，一路騎到化油器與儀表換不完、鎖頭裂開都還在服役。',
+        era: '2006–2007 化油世代',
+        power: '125cc · 32L 超大平整車廂',
+        chapter: '陪伴最久 · 零件換不完的實用神車'
       }
     ];
 
@@ -695,11 +778,74 @@
     const chapterEl = document.getElementById('spec-chapter');
     const showroom = document.getElementById('showroom');
     const enterBtn = document.getElementById('enter-garage-btn');
+    const playToggleBtn = document.getElementById('sr-play-toggle');
+    const iconPause = document.getElementById('sr-icon-pause');
+    const iconPlay = document.getElementById('sr-icon-play');
+
+    const SLIDE_DURATION = 6000;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let currentIdx = 0;
+    let userPaused = prefersReducedMotion;
+    let hoverPaused = false;
+    let remainingMs = SLIDE_DURATION;
+    let timerStartedAt = 0;
+    let slideTimer = null;
 
-    function selectVehicle(idx) {
-      if (idx === currentIdx) return;
+    function isAutoplayRunning() {
+      return !userPaused && !hoverPaused && !document.hidden;
+    }
+
+    function updatePlayControls() {
+      const playing = !userPaused;
+      showroom.classList.toggle('is-playing', playing);
+      showroom.classList.toggle('is-paused', !isAutoplayRunning());
+      iconPause.hidden = !playing;
+      iconPlay.hidden = playing;
+      const label = playing ? '暫停自動輪播' : '開始自動輪播';
+      playToggleBtn.setAttribute('aria-label', label);
+      playToggleBtn.setAttribute('title', label);
+    }
+
+    function clearSlideTimer() {
+      if (slideTimer) {
+        clearTimeout(slideTimer);
+        slideTimer = null;
+      }
+    }
+
+    function restartProgressBar() {
+      const activeBtn = buttons[currentIdx];
+      showroom.classList.remove('is-playing');
+      void activeBtn.offsetWidth;
+      if (!userPaused) showroom.classList.add('is-playing');
+    }
+
+    function scheduleNext(resetDuration) {
+      clearSlideTimer();
+      if (resetDuration) {
+        remainingMs = SLIDE_DURATION;
+        restartProgressBar();
+      }
+      updatePlayControls();
+      if (!isAutoplayRunning()) return;
+      timerStartedAt = performance.now();
+      slideTimer = setTimeout(() => {
+        selectVehicle((currentIdx + 1) % VEHICLES.length, true);
+      }, remainingMs);
+    }
+
+    function pauseTimer() {
+      if (slideTimer) {
+        const elapsed = performance.now() - timerStartedAt;
+        remainingMs = Math.max(200, remainingMs - elapsed);
+        clearSlideTimer();
+      }
+      updatePlayControls();
+    }
+
+    function selectVehicle(idx, resetDuration = true) {
+      if (idx === currentIdx && !resetDuration) return;
       currentIdx = idx;
       const v = VEHICLES[idx];
 
@@ -716,11 +862,43 @@
       eraEl.textContent = v.era;
       powerEl.textContent = v.power;
       chapterEl.textContent = v.chapter;
+
+      scheduleNext(true);
     }
 
     buttons.forEach((btn) => {
-      btn.addEventListener('click', () => selectVehicle(Number(btn.dataset.idx)));
+      btn.addEventListener('click', () => selectVehicle(Number(btn.dataset.idx), true));
     });
+
+    playToggleBtn.addEventListener('click', () => {
+      userPaused = !userPaused;
+      if (userPaused) {
+        pauseTimer();
+      } else {
+        scheduleNext(false);
+      }
+    });
+
+    showroom.addEventListener('mouseenter', () => {
+      hoverPaused = true;
+      pauseTimer();
+    });
+
+    showroom.addEventListener('mouseleave', () => {
+      hoverPaused = false;
+      scheduleNext(false);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        pauseTimer();
+      } else {
+        scheduleNext(false);
+      }
+    });
+
+    // Start 6-second slideshow on load
+    scheduleNext(true);
 
     // Keyboard arrow support when focus is inside the index bar
     document.querySelector('.sr-index').addEventListener('keydown', (e) => {
@@ -729,13 +907,14 @@
       const next = e.key === 'ArrowRight'
         ? (currentIdx + 1) % VEHICLES.length
         : (currentIdx - 1 + VEHICLES.length) % VEHICLES.length;
-      selectVehicle(next);
+      selectVehicle(next, true);
       buttons[next].focus();
     });
 
     // Subtle cinema zoom-fade transition on enter (respects reduced motion)
     enterBtn.addEventListener('click', (e) => {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      clearSlideTimer();
+      if (prefersReducedMotion) return;
       e.preventDefault();
       const href = enterBtn.getAttribute('href');
       showroom.classList.add('is-entering');
