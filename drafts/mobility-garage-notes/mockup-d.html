@@ -392,6 +392,9 @@
     </div>
 
     <div class="garage-list" id="garage-list"></div>
+    <footer style="margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:0.74rem;color:var(--muted);line-height:1.6;">
+      Music: "Chill Wave", "Vibing Over Venus", "Ascending the Vale" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0.
+    </footer>
   </main>
 
   <script>
@@ -498,316 +501,41 @@
       im.src = v.sprite;
     });
 
-    /* ===================== STUDIO-GRADE WEB AUDIO ENGINE (REVERB + WARM SYNTHS) ===================== */
+    /* ===================== REAL STUDIO MP3 PLAYER (AUTO-ROTATING 3 TRACKS) ===================== */
     const TRACKS = [
-      { id: 0, short: 'Lo-Fi',     full: 'Lo-Fi Midnight',     bpm: 74,  style: 'lofi' },
-      { id: 1, short: 'Japan R&B', full: 'Chill Japan R&B',    bpm: 88,  style: 'rnb' },
-      { id: 2, short: '芙莉蓮旅途', full: '芙莉蓮旅途 (Folk)', bpm: 102, style: 'frieren' }
+      { id: 0, short: 'Lo-Fi Chill',  full: 'Lo-Fi · Chill Wave',          src: 'audio/01-lofi-chill.mp3' },
+      { id: 1, short: 'Chill R&B',    full: 'Chill R&B · Vibing Over Venus', src: 'audio/02-smooth-rnb.mp3' },
+      { id: 2, short: '旅途民謠風',    full: '旅途風 · Ascending the Vale',   src: 'audio/03-frieren-journey.mp3' }
     ];
 
-    let audioCtx = null, masterBus = null, reverbSend = null, vinylNode = null;
-    let stepTimer = null, stepIdx = 0, activeTrackIdx = 0, musicPlaying = false;
+    const bgAudio = new Audio();
+    bgAudio.preload = 'none';
+    bgAudio.volume = 0.55;
+    let activeTrackIdx = 0, musicPlaying = false;
 
-    function initAudioEngine() {
-      if (audioCtx) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = new AC();
-
-      // Master Warm Tape Chain: Lowpass -> Compressor -> Destination
-      const comp = audioCtx.createDynamicsCompressor();
-      comp.threshold.value = -14;
-      comp.ratio.value = 3.5;
-      const warmLP = audioCtx.createBiquadFilter();
-      warmLP.type = 'lowpass';
-      warmLP.frequency.value = 5200;
-      warmLP.connect(comp);
-      comp.connect(audioCtx.destination);
-      masterBus = warmLP;
-
-      // Algorithmic Stereo Hall Reverb (2.3s lush tail)
-      const rate = audioCtx.sampleRate;
-      const len = Math.floor(rate * 2.3);
-      const ir = audioCtx.createBuffer(2, len, rate);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = ir.getChannelData(ch);
-        for (let i = 0; i < len; i++) {
-          const decay = Math.pow(1 - i / len, 2.8);
-          d[i] = (Math.random() * 2 - 1) * decay * 0.42;
-        }
-      }
-      const conv = audioCtx.createConvolver();
-      conv.buffer = ir;
-      const revGain = audioCtx.createGain();
-      revGain.gain.value = 0.42;
-      conv.connect(revGain);
-      revGain.connect(masterBus);
-      reverbSend = conv;
-    }
-
-    // Warm Rhodes Electric Piano (Dual Detuned Sine + Tine Harmonic)
-    function playRhodes(freq, dur, vol = 0.055) {
-      if (!audioCtx || !freq) return;
-      const t = audioCtx.currentTime;
-      const g = audioCtx.createGain();
-      const lp = audioCtx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(2200, t);
-      lp.frequency.exponentialRampToValueAtTime(680, t + dur);
-
-      g.gain.setValueAtTime(0.0005, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.018);
-      g.gain.exponentialRampToValueAtTime(vol * 0.42, t + 0.35);
-      g.gain.exponentialRampToValueAtTime(0.0004, t + dur);
-
-      [0, 3.5].forEach((detune) => {
-        const o = audioCtx.createOscillator();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(freq, t);
-        o.detune.setValueAtTime(detune, t);
-        o.connect(lp);
-        o.start(t); o.stop(t + dur + 0.05);
-      });
-      // Soft Rhodes bell tine attack
-      const tine = audioCtx.createOscillator();
-      const tg = audioCtx.createGain();
-      tine.type = 'triangle';
-      tine.frequency.setValueAtTime(freq * 3, t);
-      tg.gain.setValueAtTime(vol * 0.22, t);
-      tg.gain.exponentialRampToValueAtTime(0.0003, t + 0.14);
-      tine.connect(tg); tg.connect(lp);
-      tine.start(t); tine.stop(t + 0.16);
-
-      lp.connect(g);
-      g.connect(masterBus);
-      g.connect(reverbSend);
-    }
-
-    // Lush String Pad (for Frieren Folk)
-    function playPad(freqs, dur, vol = 0.032) {
-      if (!audioCtx) return;
-      const t = audioCtx.currentTime;
-      const g = audioCtx.createGain();
-      const lp = audioCtx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.value = 950;
-      g.gain.setValueAtTime(0.0005, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.45);
-      g.gain.setValueAtTime(vol * 0.85, t + dur - 0.5);
-      g.gain.exponentialRampToValueAtTime(0.0004, t + dur);
-      freqs.forEach((f) => {
-        [-5, 5].forEach((det) => {
-          const o = audioCtx.createOscillator();
-          o.type = 'sawtooth';
-          o.frequency.setValueAtTime(f, t);
-          o.detune.setValueAtTime(det, t);
-          o.connect(lp);
-          o.start(t); o.stop(t + dur + 0.05);
-        });
-      });
-      lp.connect(g); g.connect(masterBus); g.connect(reverbSend);
-    }
-
-    // Airy Wooden Flute (with subtle vibrato, for Frieren Folk)
-    function playFlute(freq, dur, vol = 0.055) {
-      if (!audioCtx || !freq) return;
-      const t = audioCtx.currentTime;
-      const o = audioCtx.createOscillator();
-      const vib = audioCtx.createOscillator();
-      const vibG = audioCtx.createGain();
-      const g = audioCtx.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(freq, t);
-      vib.frequency.value = 5.2;
-      vibG.gain.value = 3.2;
-      vib.connect(vibG); vibG.connect(o.frequency);
-
-      g.gain.setValueAtTime(0.0005, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.12);
-      g.gain.exponentialRampToValueAtTime(0.0004, t + dur);
-
-      o.connect(g); g.connect(masterBus); g.connect(reverbSend);
-      o.start(t); vib.start(t);
-      o.stop(t + dur + 0.05); vib.stop(t + dur + 0.05);
-    }
-
-    // Plucked Acoustic Celtic Harp
-    function playHarp(freq, dur = 1.1, vol = 0.048) {
-      if (!audioCtx || !freq) return;
-      const t = audioCtx.currentTime;
-      const o = audioCtx.createOscillator();
-      const o2 = audioCtx.createOscillator();
-      const lp = audioCtx.createBiquadFilter();
-      const g = audioCtx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
-      o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 2, t);
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(3200, t);
-      lp.frequency.exponentialRampToValueAtTime(750, t + dur);
-      g.gain.setValueAtTime(0.0005, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0004, t + dur);
-      o.connect(lp); o2.connect(lp);
-      lp.connect(g); g.connect(masterBus); g.connect(reverbSend);
-      o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
-    }
-
-    // Smooth Sub Bass
-    function playBass(freq, dur, vol = 0.13) {
-      if (!audioCtx || !freq) return;
-      const t = audioCtx.currentTime;
-      const o = audioCtx.createOscillator();
-      const lp = audioCtx.createBiquadFilter();
-      const g = audioCtx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
-      lp.type = 'lowpass'; lp.frequency.value = 280;
-      g.gain.setValueAtTime(0.0005, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.025);
-      g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
-      o.connect(lp); lp.connect(g); g.connect(masterBus);
-      o.start(t); o.stop(t + dur + 0.04);
-    }
-
-    // Soft Studio Drums
-    function playDrum(kind, vel = 1) {
-      if (!audioCtx) return;
-      const t = audioCtx.currentTime;
-      if (kind === 'kick') {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(115, t);
-        o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
-        g.gain.setValueAtTime(0.22 * vel, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-        o.connect(g); g.connect(masterBus);
-        o.start(t); o.stop(t + 0.25);
-      } else {
-        const len = Math.floor(audioCtx.sampleRate * (kind === 'hat' ? 0.045 : 0.12));
-        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
-        const src = audioCtx.createBufferSource();
-        src.buffer = buf;
-        const f = audioCtx.createBiquadFilter();
-        f.type = kind === 'hat' ? 'highpass' : 'bandpass';
-        f.frequency.value = kind === 'hat' ? 7200 : 1550;
-        const g = audioCtx.createGain();
-        g.gain.value = (kind === 'hat' ? 0.026 : 0.065) * vel;
-        src.connect(f); f.connect(g); g.connect(masterBus);
-        if (kind === 'snare') g.connect(reverbSend);
-        src.start(t);
-      }
-    }
-
-    function stepTrack(track, s) {
-      if (track.style === 'lofi') {
-        // Warm Japanese Lo-Fi (Ebmaj9 -> Cm9 -> Fm9 -> Bb13)
-        const chords = [
-          [311.1, 392.0, 466.2, 587.3], // Ebmaj9
-          [261.6, 311.1, 392.0, 466.2], // Cm7
-          [349.2, 415.3, 523.3, 622.3], // Fm7
-          [233.1, 349.2, 415.3, 523.3]  // Bb9sus
-        ];
-        const bass = [155.6, 130.8, 174.6, 116.5];
-        const mel = [
-          0, 587.3, 0, 523.3, 466.2, 0, 0, 392.0,
-          0, 466.2, 0, 523.3, 0, 0, 392.0, 0,
-          0, 622.3, 0, 587.3, 523.3, 0, 466.2, 0,
-          0, 523.3, 466.2, 0, 392.0, 0, 0, 0
-        ];
-        const bar = Math.floor(s / 8) % 4;
-        if (s % 8 === 0) {
-          chords[bar].forEach((n, idx) => setTimeout(() => playRhodes(n, 2.7, 0.036), idx * 24));
-          playBass(bass[bar], 2.2, 0.14);
-        }
-        if (mel[s % 32]) playRhodes(mel[s % 32], 0.9, 0.038);
-        if (s % 8 === 0 || s % 8 === 5) playDrum('kick', s % 8 === 0 ? 1 : 0.72);
-        if (s % 8 === 4) playDrum('snare', 0.85);
-        if (s % 2 === 0) playDrum('hat', s % 4 === 0 ? 0.9 : 0.5);
-      } else if (track.style === 'rnb') {
-        // Silky Chill Japan R&B (Fmaj9 -> Em7 -> Dm9 -> Cmaj9)
-        const chords = [
-          [349.2, 440.0, 523.3, 659.3], // Fmaj9
-          [329.6, 392.0, 493.9, 587.3], // Em7
-          [293.7, 349.2, 440.0, 523.3], // Dm9
-          [261.6, 329.6, 392.0, 493.9]  // Cmaj9
-        ];
-        const bass = [174.6, 164.8, 146.8, 130.8];
-        const lead = [
-          659.3, 0, 587.3, 523.3, 0, 440.0, 523.3, 0,
-          587.3, 0, 0, 493.9, 440.0, 0, 0, 0,
-          523.3, 0, 587.3, 659.3, 0, 784.0, 659.3, 0,
-          587.3, 523.3, 0, 493.9, 0, 0, 0, 0
-        ];
-        const bar = Math.floor(s / 8) % 4;
-        if (s % 8 === 0 || s % 8 === 6) {
-          chords[bar].forEach((n, idx) => setTimeout(() => playRhodes(n, 1.8, 0.034), idx * 18));
-        }
-        if (s % 8 === 0 || s % 8 === 3) playBass(bass[bar], 1.1, 0.14);
-        if (lead[s % 32]) playFlute(lead[s % 32], 0.72, 0.036);
-        if (s % 8 === 0 || s % 8 === 5) playDrum('kick', 0.95);
-        if (s % 8 === 4) playDrum('snare', 0.75);
-        playDrum('hat', s % 2 === 0 ? 0.8 : 0.35);
-      } else {
-        // Frieren Journey Folk (6/8 pastoral D Major / B Minor: D -> A/C# -> Bm -> G -> D -> A)
-        const arps = [
-          [293.7, 440.0, 587.3, 440.0, 659.3, 440.0], // D
-          [220.0, 329.6, 440.0, 554.4, 440.0, 329.6], // A
-          [246.9, 370.0, 493.9, 587.3, 493.9, 370.0], // Bm
-          [196.0, 293.7, 392.0, 493.9, 392.0, 293.7]  // G
-        ];
-        const pads = [
-          [146.8, 220.0, 370.0],
-          [110.0, 220.0, 329.6],
-          [123.5, 246.9, 370.0],
-          [98.0,  196.0, 293.7]
-        ];
-        const flute = [
-          587.3, 0, 659.3, 740.0, 0, 659.3,
-          554.4, 0, 0, 493.9, 0, 440.0,
-          493.9, 0, 587.3, 659.3, 0, 587.3,
-          493.9, 0, 0, 0, 0, 0
-        ];
-        const bar = Math.floor(s / 6) % 4;
-        playHarp(arps[bar][s % 6], 1.25, 0.045);
-        if (s % 6 === 0) playPad(pads[bar], 2.5, 0.024);
-        if (flute[s % 24]) playFlute(flute[s % 24], 1.15, 0.052);
-      }
-    }
+    bgAudio.addEventListener('ended', () => {
+      if (!musicPlaying) return;
+      activeTrackIdx = (activeTrackIdx + 1) % TRACKS.length;
+      startMusic(activeTrackIdx);
+    });
 
     function startMusic(idx) {
       activeTrackIdx = idx;
       musicPlaying = true;
-      initAudioEngine();
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-      if (stepTimer) clearInterval(stepTimer);
-      stepIdx = 0;
-
-      const run = () => {
-        const tr = TRACKS[activeTrackIdx];
-        const stepMs = (60 / tr.bpm) * 500;
-        const maxSteps = tr.style === 'frieren' ? 72 : 64;
-        stepTimer = setInterval(() => {
-          if (!musicPlaying) return;
-          stepTrack(tr, stepIdx);
-          stepIdx++;
-          if (stepIdx >= maxSteps) {
-            clearInterval(stepTimer);
-            activeTrackIdx = (activeTrackIdx + 1) % TRACKS.length;
-            stepIdx = 0;
-            syncControls();
-            renderDrawers();
-            run();
-          }
-        }, stepMs);
-      };
-      run();
+      bgAudio.src = TRACKS[activeTrackIdx].src;
+      bgAudio.currentTime = 0;
+      bgAudio.play().catch(() => {
+        musicPlaying = false;
+        syncControls();
+        renderDrawers();
+      });
+      syncControls();
+      renderDrawers();
     }
 
     function stopMusic() {
       musicPlaying = false;
-      if (stepTimer) clearInterval(stepTimer);
+      bgAudio.pause();
     }
 
     /* ===================== 3-BUTTON CONTROLS ===================== */
@@ -944,9 +672,10 @@
         }
       }
 
-      // 3. Vehicle positioned cleanly on outer foreground lane
-      const carX = Math.min(w * 0.28, 310);
-      const roadLineY = h * 0.94;
+      // 3. Vehicle positioned cleanly on outer foreground lane (clears bottom controls on mobile!)
+      const isMobile = w < 640;
+      const carX = isMobile ? w * 0.46 : Math.min(w * 0.28, 310);
+      const roadLineY = isMobile ? h * 0.865 : h * 0.94;
       const bounce = Math.sin(scrollX * 0.16) * (activeCar.body === 'suv' ? 1.8 : 0.8);
       const carDrawW = Math.min(w * 0.44, h * 0.48) * (activeCar.spriteScale || 1);
       const sp = spriteImgs[activeCar.id];
