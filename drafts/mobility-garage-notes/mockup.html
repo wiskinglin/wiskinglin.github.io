@@ -466,49 +466,6 @@
     }
     .media-type-tag.four { background: var(--cyan); color: #06090e; }
 
-    /* Interactive Hotspot Pin */
-    .hotspot-pin {
-      position: absolute;
-      z-index: 4;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      background: rgba(225, 29, 46, 0.9);
-      color: #fff;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 0 0 6px rgba(225, 29, 46, 0.28);
-      transition: transform 0.2s;
-    }
-    .hotspot-pin:hover { transform: scale(1.18); }
-    .hotspot-popover {
-      position: absolute;
-      bottom: 16px;
-      left: 16px;
-      right: 16px;
-      z-index: 5;
-      background: rgba(8, 10, 15, 0.94);
-      border: 1px solid var(--red);
-      padding: 12px 14px;
-      font-size: 13px;
-      line-height: 1.6;
-      display: none;
-    }
-    .hotspot-popover.open { display: block; }
-    .hotspot-popover strong {
-      display: block;
-      font-family: var(--font-mono);
-      color: var(--amber);
-      font-size: 11px;
-      margin-bottom: 4px;
-      letter-spacing: 0.08em;
-    }
-
     .vehicle-body {
       padding: clamp(22px, 3vw, 36px);
       display: flex;
@@ -574,6 +531,10 @@
     .tele-fill.cyan { background: var(--cyan); }
     .tele-fill.amber { background: var(--amber); }
 
+    .v-notes {
+      display: grid;
+      gap: 10px;
+    }
     .v-memory {
       background: rgba(255,255,255,0.03);
       border-left: 3px solid var(--red);
@@ -581,6 +542,22 @@
       font-size: 13px;
       color: #d6dbe5;
       line-height: 1.6;
+    }
+    .v-highlight {
+      background: rgba(245, 158, 11, 0.06);
+      border-left: 3px solid var(--amber);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #d6dbe5;
+      line-height: 1.6;
+    }
+    .v-highlight strong {
+      display: block;
+      font-family: var(--font-mono);
+      color: var(--amber);
+      font-size: 11px;
+      margin-bottom: 4px;
+      letter-spacing: 0.08em;
     }
     .v-actions {
       display: flex;
@@ -954,7 +931,7 @@
       <div>
         <h2>GARAGE ARCHIVE // 車庫演進實錄</h2>
       </div>
-      <p>點擊圖片上的紅色 <strong>+</strong> 熱點展開回憶註記，或點擊每台車右下角的按鈕直接開進 3D 試駕場。</p>
+      <p>瀏覽每台車的時代亮點與個人回憶，或點擊每台車右下角的按鈕直接開進 3D 試駕場。</p>
     </div>
 
     <div class="garage-grid" id="garage-grid"></div>
@@ -1209,11 +1186,6 @@
           ${mediaInner}
           <span class="media-index">#${v.index} // ${v.year}</span>
           <span class="media-type-tag ${v.type === 'four' ? 'four' : ''}">${v.type === 'two' ? 'TWO-WHEEL' : 'FOUR-WHEEL'}</span>
-          <button class="hotspot-pin" style="left:${v.hotspot.x}%;top:${v.hotspot.y}%;" title="點擊展開回憶熱點">+</button>
-          <div class="hotspot-popover">
-            <strong>HOTSPOT // ${v.hotspot.title}</strong>
-            ${v.hotspot.text}
-          </div>
         </div>
         <div class="vehicle-body">
           <div>
@@ -1227,20 +1199,19 @@
             <div class="tele-row"><span>操控樂趣</span><div class="tele-bar"><div class="tele-fill amber" style="width:${v.stats.fun}%"></div></div><span>${v.stats.fun}</span></div>
             <div class="tele-row"><span>舒適機能</span><div class="tele-bar"><div class="tele-fill cyan" style="width:${v.stats.comfort}%"></div></div><span>${v.stats.comfort}</span></div>
           </div>
-          <div class="v-memory">${v.memory}</div>
+          <div class="v-notes">
+            <div class="v-memory">${v.memory}</div>
+            <div class="v-highlight">
+              <strong>HIGHLIGHT // ${v.hotspot.title}</strong>
+              ${v.hotspot.text}
+            </div>
+          </div>
           <div class="v-actions">
             <span class="swatch-dot"><i style="background:${v.hex}"></i>${v.colorName}</span>
             <button class="btn btn-red drive-this-btn" data-vid="${v.id}">開這台去 3D 試駕 →</button>
           </div>
         </div>
       `;
-
-      const pin = card.querySelector('.hotspot-pin');
-      const pop = card.querySelector('.hotspot-popover');
-      pin.addEventListener('click', () => {
-        const isOpen = pop.classList.toggle('open');
-        pin.textContent = isOpen ? '×' : '+';
-      });
 
       card.querySelector('.drive-this-btn').addEventListener('click', () => openDriveMode(v.id));
       grid.appendChild(card);
