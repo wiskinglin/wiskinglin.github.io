@@ -63,6 +63,17 @@ window.KLIO_SERIES_CHAINS = {
 
 window.KLIO_REPORTS = [
   {
+    "file": "20261207_mobility_garage.html",
+    "date": "2026-12-07",
+    "title": "十二台車的移動車庫：2000–2026 二十五年移動紀錄",
+    "summary": "40 歲生日禮物 Tesla Model Y Juniper、陪伴 6 年的 CR-V 5 代、看到心情就好的 G35 Coupe，以及從奔騰 G3 到 JET SL、勁戰五代、GSR 125 的 12 台汽機車移動編年史。",
+    "category": "life",
+    "categoryLabel": "科技玩物與車庫",
+    "cover": "./assets/mobility-garage/images/12-tesla-modely-juniper.jpg",
+    "series": "tech-garage",
+    "cardType": "garage-showroom"
+  },
+  {
     "file": "20261130_phone_history_part4.html",
     "date": "2026-11-30",
     "title": "小摺疊、大眼蔡司與回到夏普",
