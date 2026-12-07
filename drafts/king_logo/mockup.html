@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KING Logo — 30 個點陣品牌效果提案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;800&family=Space+Grotesk:wght@700&family=JetBrains+Mono:wght@800&family=Archivo+Black&family=Bebas+Neue&family=Playfair+Display:wght@900&family=Orbitron:wght@800&family=Syne:wght@800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#09090c; --card:#111116; --line:#26262e; --fg:#f4f1ea; --gold:#d4af37; --mute:#8d8a82; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:"Instrument Sans", system-ui, "Noto Sans TC", sans-serif; }
+  .bar { position:sticky; top:0; z-index:10; background:rgba(9,9,12,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .bar-in { max-width:1200px; margin:0 auto; padding:10px 16px; display:flex; align-items:center; gap:12px; }
+  .bar-logo { width:150px; height:44px; flex:none; border-radius:6px; overflow:hidden; }
+  .bar-logo canvas { width:100%; height:100%; display:block; }
+  .bar-meta { flex:1; min-width:0; font-size:12px; color:var(--mute); line-height:1.4; }
+  .bar-meta b { color:var(--fg); font-size:13px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar-nav { display:flex; gap:6px; flex:none; }
+  .bar-nav i { width:18px; height:18px; border-radius:50%; border:1px solid var(--line); display:block; }
+  header.hero { max-width:1200px; margin:0 auto; padding:22px 16px 6px; }
+  h1 { margin:0 0 6px; font-size:22px; font-weight:800; }
+  header.hero p { margin:0; color:var(--mute); font-size:13px; line-height:1.6; }
+  .grid { max-width:1200px; margin:0 auto; padding:16px; display:grid; grid-template-columns:1fr; gap:14px; }
+  @media (min-width:640px){ .grid{grid-template-columns:repeat(2,1fr);} }
+  @media (min-width:980px){ .grid{grid-template-columns:repeat(3,1fr);} }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; cursor:pointer; transition:border-color .2s; }
+  .card:hover, .card.on { border-color:var(--gold); }
+  .stage { height:104px; }
+  .stage canvas { width:100%; height:100%; display:block; touch-action:pan-y; }
+  .info { padding:10px 14px 13px; border-top:1px solid var(--line); }
+  .info .t { display:flex; gap:8px; align-items:baseline; font-weight:800; font-size:14px; }
+  .info .t span { font-family:"JetBrains Mono", monospace; color:var(--gold); font-size:12px; }
+  .info p { margin:4px 0 0; font-size:12px; color:var(--mute); line-height:1.55; }
+  .tip { text-align:center; color:var(--mute); font-size:12px; padding:0 16px 40px; }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="bar-logo" id="barLogo"><canvas></canvas></div>
+    <div class="bar-meta"><b id="barName">—</b><span id="barDesc">點下方任一提案，會套用到這裡（實際左上角尺寸）</span></div>
+    <div class="bar-nav"><i></i><i></i></div>
+  </div>
+</div>
+
+<header class="hero">
+  <h1>KING 點陣 Logo ・ 30 個提案</h1>
+  <p>全大寫 KING 為主軸，沿用「品牌力場」的點陣＋游標排斥效果。滑鼠移過、手指按住會擾動；沒碰時每隔幾秒會有一道幽靈游標掃過。點卡片可放到上方頁首預覽實際大小。</p>
+</header>
+
+<main class="grid" id="grid"></main>
+<div class="tip">金色 #d4af37 為品牌強調色；淺色提案對應網站淺色主題。</div>
+
+<script>
+/* ---------- 30 個提案設定 ----------
+  font/weight 字體；ls 字距(em)；step 點距(px)；shape 點形；size 點大小占點距比例
+  mode 游標作用 repel/attract/swirl；idle 閒置動態 wave/twinkle/breathe/scan/none
+  acc 金色字母索引(0=K 1=I 2=N 3=G)；extra 附加圖形；color solid/grad/gold；outline 空心；rows 水平切線；skew 斜體
+*/
+const P = [
+  { n:'經典金點', d:'KING 白點陣，句點金色，最貼近現有 KLIO. 品牌力場。', font:'Instrument Sans', w:800, step:4, shape:'square', mode:'repel', idle:'none', acc:[], extra:['dot'] },
+  { n:'金 K', d:'只有 K 是金色，K 是 KING 的開頭，辨識度最高。', font:'Instrument Sans', w:800, step:4, shape:'square', mode:'repel', idle:'none', acc:[0], extra:[] },
+  { n:'金 I', d:'I 是金色，像一根權杖立在中間。', font:'Instrument Sans', w:800, step:4, shape:'square', mode:'repel', idle:'none', acc:[1], extra:[] },
+  { n:'金 N', d:'N 是金色，字距略開，強調中段的斜線動勢。', font:'Instrument Sans', w:800, ls:0.06, step:4, shape:'square', mode:'repel', idle:'none', acc:[2], extra:[] },
+  { n:'金 G', d:'G 是金色，對應 KLIO 品牌 Q 的金色收尾。', font:'Instrument Sans', w:800, step:4, shape:'square', mode:'repel', idle:'none', acc:[3], extra:[] },
+  { n:'皇冠', d:'金色小皇冠戴在字上方，字本身維持白色。', font:'Instrument Sans', w:800, step:4, shape:'square', mode:'repel', idle:'none', acc:[], extra:['crown'] },
+  { n:'圓點粒子', d:'圓形點、Space Grotesk 幾何字，較柔和。', font:'Space Grotesk', w:700, step:4, shape:'circle', size:.7, mode:'repel', idle:'none', acc:[3], extra:['dot'] },
+  { n:'菱形點', d:'菱形點搭配 Orbitron 科技字，像寶石切面。', font:'Orbitron', w:800, ls:0.04, step:5, shape:'diamond', size:.85, mode:'repel', idle:'none', acc:[0], extra:[] },
+  { n:'十字點', d:'十字形點、等寬字，電路板感。', font:'JetBrains Mono', w:800, ls:0.02, step:6, shape:'plus', size:.9, mode:'repel', idle:'none', acc:[3], extra:[] },
+  { n:'終端游標', d:'等寬字加閃爍金色方塊游標，像開機畫面。', font:'JetBrains Mono', w:800, step:4, shape:'square', mode:'repel', idle:'none', acc:[], extra:['cursor'] },
+  { n:'粗黑細點', d:'Archivo Black 超粗字配 3px 細點，字面最紮實。', font:'Archivo Black', w:400, step:3, shape:'square', size:.7, mode:'repel', idle:'none', acc:[], extra:['dot'] },
+  { n:'窄高', d:'Bebas Neue 窄高字，游標改為吸引（點會靠向游標）。', font:'Bebas Neue', w:400, ls:0.06, step:3, shape:'square', size:.72, mode:'attract', idle:'none', acc:[0], extra:[] },
+  { n:'襯線', d:'Playfair 黑體襯線，王室、雜誌感。', font:'Playfair Display', w:900, ls:0.03, step:3, shape:'square', size:.72, mode:'repel', idle:'none', acc:[0], extra:['dot'] },
+  { n:'漩渦', d:'Syne 字，游標經過時點會繞著旋轉。', font:'Syne', w:800, step:4, shape:'circle', size:.7, mode:'swirl', idle:'none', acc:[3], extra:[] },
+  { n:'寬體波浪', d:'Unbounded 寬體字，閒置時整排點如水波起伏。', font:'Unbounded', w:800, step:4, shape:'square', mode:'repel', idle:'wave', acc:[], extra:['dot'] },
+  { n:'空心描邊', d:'只有輪廓的點，G 為金色，比實心更輕。', font:'Space Grotesk', w:700, step:3, shape:'square', size:.7, outline:true, mode:'repel', idle:'none', acc:[3], extra:[] },
+  { n:'掃描線', d:'水平切線（隔行），像 CRT 螢幕，金色漸層。', font:'Instrument Sans', w:800, step:3, shape:'bar', size:.9, rows:true, color:'grad', mode:'repel', idle:'none', acc:[], extra:[] },
+  { n:'白到金漸層', d:'由左到右 K→G 白色漸變成金色，像蓄力。', font:'Instrument Sans', w:800, step:4, shape:'square', color:'grad', mode:'repel', idle:'none', acc:[], extra:[] },
+  { n:'方括號', d:'[KING] 開發者風格，括號為金色。', font:'JetBrains Mono', w:800, step:4, shape:'square', mode:'repel', idle:'none', acc:[], extra:['brackets'] },
+  { n:'斜線結尾', d:'KING/ 像路徑、指令，金色斜線結尾。', font:'Instrument Sans', w:800, step:4, shape:'square', mode:'repel', idle:'none', acc:[], extra:['slash'] },
+  { n:'底線', d:'字下方一條金色粗底線，穩重的品牌識別。', font:'Instrument Sans', w:800, step:4, shape:'square', mode:'repel', idle:'none', acc:[], extra:['under'] },
+  { n:'頂線', d:'字上方一條金色頂線，像勳章橫帶。', font:'Instrument Sans', w:800, step:4, shape:'square', mode:'repel', idle:'none', acc:[], extra:['topbar'] },
+  { n:'四芒星', d:'結尾一顆金色四芒星，帶點閃爍光感。', font:'Space Grotesk', w:700, step:4, shape:'square', mode:'repel', idle:'twinkle', acc:[], extra:['star'] },
+  { n:'斜體疾行', d:'斜體 KING，速度感，金色句點。', font:'Instrument Sans', w:800, skew:-0.22, step:4, shape:'square', mode:'repel', idle:'none', acc:[], extra:['dot'] },
+  { n:'米白底墨字', d:'淺色主題版：米白底、墨色點、G 金色。', font:'Instrument Sans', w:800, step:4, shape:'square', light:true, mode:'repel', idle:'none', acc:[3], extra:[] },
+  { n:'淺色圓點', d:'淺色主題、圓點、金色句點。', font:'Space Grotesk', w:700, step:4, shape:'circle', size:.72, light:true, mode:'repel', idle:'none', acc:[], extra:['dot'] },
+  { n:'全金', d:'整組金色，閒置時點隨機閃爍，像金箔。', font:'Archivo Black', w:400, step:3, shape:'square', size:.7, color:'gold', mode:'repel', idle:'twinkle', acc:[], extra:[] },
+  { n:'呼吸圓環', d:'環形點，閒置時整體緩慢脹縮如呼吸。', font:'Instrument Sans', w:800, step:5, shape:'ring', size:.8, mode:'repel', idle:'breathe', acc:[3], extra:[] },
+  { n:'掃光', d:'一道高光由左往右掃過整個字，像金屬反光。', font:'Archivo Black', w:400, step:3, shape:'square', size:.72, mode:'repel', idle:'scan', acc:[], extra:['dot'] },
+  { n:'大像素復古', d:'6px 粗像素、等寬字加游標，8-bit 遊戲感，游標為漩渦。', font:'JetBrains Mono', w:800, step:6, shape:'square', size:.85, mode:'swirl', idle:'none', acc:[1], extra:['cursor'] }
+];
+
+const FG = '#f4f1ea', GOLD = '#d4af37', INK = '#14110c', GOLD_L = '#b8891b';
+const instances = [];
+
+function lerpColor(a, b, t) {
+  const pa = [1,3,5].map(i => parseInt(a.slice(i, i+2), 16));
+  const pb = [1,3,5].map(i => parseInt(b.slice(i, i+2), 16));
+  return 'rgb(' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t)).join(',') + ')';
+}
+
+function makeLogo(holder, cfg, opts) {
+  const canvas = holder.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const inst = { cfg, canvas, ctx, holder, dots: [], W: 0, H: 0, mx: -999, my: -999, visible: true, hasPtr: false, phase: Math.random() * 4, small: !!opts.small };
+  const light = !!cfg.light;
+  inst.bg = light ? '#f4f1ea' : '#09090c';
+  inst.fg = light ? INK : FG;
+  inst.gold = light ? GOLD_L : GOLD;
+
+  inst.build = function () {
+    const r = holder.getBoundingClientRect();
+    const W = Math.floor(r.width), H = Math.floor(r.height);
+    if (!W || !H) return;
+    inst.W = W; inst.H = H;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const off = document.createElement('canvas');
+    off.width = W; off.height = H;
+    const o = off.getContext('2d');
+    const text = cfg.text || 'KING';
+    const ex = cfg.extra || [];
+    const topEx = ex.includes('crown') || ex.includes('topbar');
+    const underEx = ex.includes('under');
+    const ls = cfg.ls || 0;
+    const scale = inst.small ? 0.5 : 1;
+    inst.step = Math.max(2, Math.round(cfg.step * (inst.small ? 0.5 : 1)));
+
+    let cap = H * (topEx ? 0.46 : underEx ? 0.5 : 0.6);
+    const fontOf = (c) => (cfg.w || 800) + ' ' + (c / 0.72) + 'px "' + cfg.font + '"';
+    let fs, widths, textW, capH, pre, post, totalW;
+    for (let k = 0; k < 6; k++) {
+      fs = cap / 0.72;
+      o.font = fontOf(cap);
+      capH = o.measureText('K').actualBoundingBoxAscent || cap;
+      widths = [...text].map(ch => o.measureText(ch).width + ls * fs);
+      textW = widths.reduce((a, b) => a + b, 0) - ls * fs;
+      pre = ex.includes('brackets') ? capH * 0.5 : 0;
+      post = ex.includes('dot') ? capH * 0.32 : ex.includes('cursor') ? capH * 0.5 : ex.includes('slash') ? capH * 0.55 : ex.includes('star') ? capH * 0.7 : ex.includes('brackets') ? capH * 0.5 : 0;
+      totalW = pre + textW + post;
+      if (totalW <= W * 0.86) break;
+      cap *= (W * 0.86) / totalW;
+    }
+    const left = opts.align === 'left' ? W * 0.07 : (W - totalW) / 2;
+    const bl = H / 2 + capH / 2 + (topEx ? capH * 0.2 : 0) - (underEx ? capH * 0.12 : 0);
+    const col = (i) => 'rgb(' + ((i + 1) * 30) + ',0,0)';
+    const X = '#000'; // 額外圖形 r=0
+
+    o.textBaseline = 'alphabetic';
+    o.lineJoin = 'round';
+    o.save();
+    if (cfg.skew) { o.translate(left + totalW / 2, bl); o.transform(1, 0, cfg.skew, 1, 0, 0); o.translate(-(left + totalW / 2), -bl); }
+    let x = left + pre;
+    const xs = [];
+    [...text].forEach((ch, i) => {
+      o.font = fontOf(cap);
+      if (cfg.outline) { o.lineWidth = Math.max(1.4, capH * 0.07); o.strokeStyle = col(i); o.strokeText(ch, x, bl); }
+      else { o.fillStyle = col(i); o.fillText(ch, x, bl); }
+      xs.push(x);
+      x += widths[i];
+    });
+    o.restore();
+
+    const x0 = left + pre, x1 = left + pre + textW, g = capH * 0.14;
+    o.fillStyle = X; o.strokeStyle = X; o.lineCap = 'butt';
+    if (ex.includes('dot')) { const s = capH * 0.2; o.fillRect(x1 + g * 0.8, bl - s, s, s); }
+    if (ex.includes('cursor')) { o.fillRect(x1 + g, bl - capH, capH * 0.32, capH); }
+    if (ex.includes('slash')) { o.lineWidth = capH * 0.16; o.beginPath(); o.moveTo(x1 + g * 1.2, bl); o.lineTo(x1 + g * 1.2 + capH * 0.3, bl - capH); o.stroke(); }
+    if (ex.includes('under')) { o.fillRect(x0, bl + capH * 0.16, textW, capH * 0.12); }
+    if (ex.includes('topbar')) { o.fillRect(x0, bl - capH - capH * 0.26, textW, capH * 0.12); }
+    if (ex.includes('crown')) {
+      const cw = capH * 1.1, ch = capH * 0.34, cx = x0 + textW / 2, by = bl - capH - capH * 0.2;
+      o.beginPath();
+      o.moveTo(cx - cw / 2, by); o.lineTo(cx - cw / 2, by - ch * 0.8); o.lineTo(cx - cw / 4, by - ch * 0.35);
+      o.lineTo(cx, by - ch); o.lineTo(cx + cw / 4, by - ch * 0.35); o.lineTo(cx + cw / 2, by - ch * 0.8);
+      o.lineTo(cx + cw / 2, by); o.closePath(); o.fill();
+    }
+    if (ex.includes('brackets')) {
+      o.lineWidth = capH * 0.13; const t = capH * 0.28, y0 = bl - capH - capH * 0.1, y1 = bl + capH * 0.1;
+      const lx = left + capH * 0.12, rx = x1 + post - capH * 0.12 + capH * 0.02;
+      o.beginPath(); o.moveTo(lx + t, y0); o.lineTo(lx, y0); o.lineTo(lx, y1); o.lineTo(lx + t, y1); o.stroke();
+      o.beginPath(); o.moveTo(rx - t, y0); o.lineTo(rx, y0); o.lineTo(rx, y1); o.lineTo(rx - t, y1); o.stroke();
+    }
+    if (ex.includes('star')) {
+      const cx = x1 + g + capH * 0.3, cy = bl - capH * 0.78, R = capH * 0.34, r = R * 0.22;
+      o.beginPath();
+      for (let k = 0; k < 8; k++) { const a = -Math.PI / 2 + k * Math.PI / 4, rr = k % 2 ? r : R; o.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+      o.closePath(); o.fill();
+    }
+
+    const data = o.getImageData(0, 0, W, H).data;
+    const st = inst.step;
+    inst.dots = [];
+    let minX = 1e9, maxX = -1e9;
+    for (let y = 0; y < H; y += st) {
+      if (cfg.rows && ((y / st) | 0) % 2) continue;
+      for (let xx = 0; xx < W; xx += st) {
+        const p = (y * W + xx) * 4;
+        if (data[p + 3] > 110) {
+          const idx = Math.round(data[p] / 30) - 1;
+          inst.dots.push({ ox: xx, oy: y, x: xx, y, vx: 0, vy: 0, idx, h: Math.random() * 6.28 });
+          if (xx < minX) minX = xx; if (xx > maxX) maxX = xx;
+        }
+      }
+    }
+    inst.minX = minX; inst.spanX = Math.max(1, maxX - minX);
+  };
+
+  inst.colorOf = function (d) {
+    const c = cfg.color || 'solid';
+    if (c === 'gold') return inst.gold;
+    if (c === 'grad') return lerpColor(inst.fg.length === 7 ? inst.fg : FG, inst.gold, (d.ox - inst.minX) / inst.spanX);
+    if (d.idx < 0) return inst.gold;
+    return (cfg.acc || []).includes(d.idx) ? inst.gold : inst.fg;
+  };
+
+  inst.frame = function (t) {
+    const { W, H, ctx, cfg } = inst;
+    if (!W) return;
+    ctx.fillStyle = inst.bg; ctx.fillRect(0, 0, W, H);
+    let px = inst.mx, py = inst.my;
+    if (!inst.hasPtr) {
+      const u = ((t + inst.phase) % 5) / 1.6;
+      if (u <= 1) { px = -W * 0.15 + W * 1.3 * u; py = H * (0.5 + 0.18 * Math.sin(u * 6)); } else { px = -999; py = -999; }
+    }
+    const R = H * 1.05, sc = H / 100, st = inst.step;
+    const base = st * (cfg.size || 0.62);
+    const mode = cfg.mode;
+    const sweep = ((t * 0.45) % 1.6) - 0.3;
+    for (let i = 0; i < inst.dots.length; i++) {
+      const d = inst.dots[i];
+      let ty = d.oy;
+      if (cfg.idle === 'wave') ty += Math.sin(t * 2.4 + d.ox * 0.06) * st * 0.7;
+      const dx = d.x - px, dy = d.y - py, dist = Math.hypot(dx, dy);
+      if (dist < R && dist > 0.1) {
+        const f = (1 - dist / R) * 12 * sc;
+        if (mode === 'attract') { d.vx -= (dx / dist) * f * 0.55; d.vy -= (dy / dist) * f * 0.55; }
+        else if (mode === 'swirl') { d.vx += (-dy / dist) * f * 0.9 + (dx / dist) * f * 0.25; d.vy += (dx / dist) * f * 0.9 + (dy / dist) * f * 0.25; }
+        else { d.vx += (dx / dist) * f; d.vy += (dy / dist) * f; }
+      }
+      d.vx += (d.ox - d.x) * 0.09; d.vy += (ty - d.y) * 0.09;
+      d.vx *= 0.8; d.vy *= 0.8; d.x += d.vx; d.y += d.vy;
+
+      let s = base, a = 1;
+      if (cfg.idle === 'twinkle') a = 0.5 + 0.5 * Math.sin(t * 3 + d.h * 5);
+      else if (cfg.idle === 'breathe') s = base * (1 + 0.28 * Math.sin(t * 2));
+      else if (cfg.idle === 'scan') { const q = (d.ox - inst.minX) / inst.spanX; a = Math.abs(q - sweep) < 0.12 ? 1 : 0.42; }
+      if (cfg.extra && cfg.extra.includes('cursor') && d.idx < 0 && Math.floor(t * 1.6) % 2) a = 0.08;
+      ctx.globalAlpha = a;
+      const c = inst.colorOf(d);
+      ctx.fillStyle = c; ctx.strokeStyle = c;
+      const x = d.x, y = d.y, h = s / 2;
+      switch (cfg.shape) {
+        case 'circle': ctx.beginPath(); ctx.arc(x, y, h, 0, 6.2832); ctx.fill(); break;
+        case 'ring': ctx.lineWidth = Math.max(0.8, s * 0.22); ctx.beginPath(); ctx.arc(x, y, h * 0.85, 0, 6.2832); ctx.stroke(); break;
+        case 'diamond': ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x + h, y); ctx.lineTo(x, y + h); ctx.lineTo(x - h, y); ctx.closePath(); ctx.fill(); break;
+        case 'plus': ctx.fillRect(x - h, y - h * 0.18, s, h * 0.36); ctx.fillRect(x - h * 0.18, y - h, h * 0.36, s); break;
+        case 'bar': ctx.fillRect(x - h, y - s * 0.17, s, s * 0.34); break;
+        default: ctx.fillRect(x - h, y - h, s, s);
+      }
+    }
+    ctx.globalAlpha = 1;
+  };
+
+  const setPtr = (e) => { const r = canvas.getBoundingClientRect(); inst.mx = e.clientX - r.left; inst.my = e.clientY - r.top; inst.hasPtr = true; };
+  canvas.addEventListener('pointermove', setPtr);
+  canvas.addEventListener('pointerdown', setPtr);
+  canvas.addEventListener('pointerleave', () => { inst.hasPtr = false; inst.mx = inst.my = -999; });
+  canvas.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') { inst.hasPtr = false; inst.mx = inst.my = -999; } });
+  instances.push(inst);
+  return inst;
+}
+
+/* ---------- 建立頁面 ---------- */
+const grid = document.getElementById('grid');
+const barLogoEl = document.getElementById('barLogo');
+let barInst = null;
+
+function selectProposal(i, card) {
+  document.querySelectorAll('.card.on').forEach(c => c.classList.remove('on'));
+  card.classList.add('on');
+  const cfg = P[i];
+  document.getElementById('barName').textContent = String(i + 1).padStart(2, '0') + ' ' + cfg.n;
+  document.getElementById('barDesc').textContent = cfg.d;
+  if (barInst) instances.splice(instances.indexOf(barInst), 1);
+  barInst = makeLogo(barLogoEl, cfg, { small: true, align: 'left' });
+  barLogoEl.style.background = barInst.bg;
+  barInst.build();
+}
+
+P.forEach((cfg, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<div class="stage"><canvas></canvas></div><div class="info"><div class="t"><span>' + String(i + 1).padStart(2, '0') + '</span>' + cfg.n + '</div><p>' + cfg.d + '</p></div>';
+  grid.appendChild(card);
+  const stage = card.querySelector('.stage');
+  const inst = makeLogo(stage, cfg, { small: false, align: 'center' });
+  inst.card = card;
+  card.addEventListener('click', () => selectProposal(i, card));
+});
+
+const io = new IntersectionObserver((es) => es.forEach(e => {
+  const inst = instances.find(n => n.card === e.target);
+  if (inst) inst.visible = e.isIntersecting;
+}), { rootMargin: '80px' });
+instances.forEach(n => n.card && io.observe(n.card));
+
+function buildAll() { instances.forEach(n => n.build()); }
+let rt;
+window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(buildAll, 150); });
+
+function loop(ms) {
+  const t = ms / 1000;
+  for (const n of instances) if (n.visible) n.frame(t);
+  requestAnimationFrame(loop);
+}
+
+const fams = [...new Set(P.map(p => p.font))];
+Promise.all(fams.map(f => document.fonts.load('800 40px "' + f + '"').catch(() => null)))
+  .then(() => document.fonts.ready)
+  .then(() => {
+    // 淺色卡片舞台底色
+    instances.forEach(n => { if (n.card) n.holder.style.background = n.bg; });
+    buildAll();
+    selectProposal(0, grid.children[0]);
+    requestAnimationFrame(loop);
+  });
+</script>
+</body>
+</html>
