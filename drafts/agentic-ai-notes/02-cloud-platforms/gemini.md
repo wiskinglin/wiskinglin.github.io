@@ -15,6 +15,7 @@
 | **Google One AI 方案管理** | 訂閱、升級與管理雲端空間及家庭共享權益 | [one.google.com/about/google-ai-plans/](https://one.google.com/about/google-ai-plans/) |
 | **Google Antigravity 平台** | AI-First 開發與代理編排平台（含 Antigravity 2.0、IDE、CLI） | [antigravity.google](https://antigravity.google) |
 | **Antigravity 官方文件** | 快速上手、Rules、Skills、Plugins、Hooks 與 MCP 完整指南 | [antigravity.google/docs/getting-started](https://antigravity.google/docs/getting-started) |
+| **Antigravity 官方更新日誌（Changelog）** | 追蹤 Antigravity 2.0、IDE、擴充套件與 CLI 最新版本功能與修復（CLI 內亦可用 `/changelog` 查看） | [antigravity.google/docs/changelog/](https://antigravity.google/docs/changelog/) |
 | **Antigravity CLI（GitHub）** | Go 語言打造的終端代理工具 `agy`（承接原 Gemini CLI 體驗） | [github.com/google-antigravity/antigravity-cli](https://github.com/google-antigravity/antigravity-cli) |
 | **Antigravity Python SDK** | 程式化編排代理與自訂工具暴露的官方 Python SDK | [github.com/google-antigravity/antigravity-sdk-python](https://github.com/google-antigravity/antigravity-sdk-python) |
 | **Gemini CLI（GitHub）** | 傳統開源終端 CLI（持續維護供舊版與企業工作流參考） | [github.com/google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli) |
