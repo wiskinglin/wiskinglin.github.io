@@ -1,8 +1,11 @@
 # Agentic AI 與個人算力觀察記憶庫（素材草稿，尚未定題）
 
-> **狀態**：素材累積中（先把想法、關鍵字與各家做法收攏，之後再決定拆幾篇與切法）
+> **狀態**：素材累積中（已收斂為 3 篇方向，並拆出定期追蹤表與規格盤點檔）
 > **預計歸屬專題**：`ai-dev`（AI實戰與開發）× `tech-garage`（硬體與算力折騰）
-> **建立日期**：2026-11-30
+> **建立日期**：2026-11-30｜**最後整理**：2026-12-08
+> **相關子檔案**：
+> - [subscription-tracker.md](./subscription-tracker.md)：五大主流 AI 訂閱方案定期追蹤表（Free vs. \$20 級距＋Google Colab 應用與 Claude 串接）
+> - [agent-workspace-standards.md](./agent-workspace-standards.md)：各家 AI Agent 工作資料夾規範（`AGENTS.md` / `SKILL.md` / Hooks / Subagents）官方規格盤點
 
 ---
 
