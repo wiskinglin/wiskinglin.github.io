@@ -3,20 +3,15 @@
 > **狀態**：素材累積中（已收斂為 3 篇方向，並拆出定期追蹤表與規格盤點檔）
 > **預計歸屬專題**：`ai-dev`（AI實戰與開發）× `tech-garage`（硬體與算力折騰）
 > **建立日期**：2026-11-30｜**最後整理**：2026-12-08
+> **入口導覽**：所有擬定文章議題、進度地圖與分類檔案總覽，請先看 **[README.md](./README.md)**。
 > **相關子檔案**：
-> - **總表與規範**：
->   - [subscription-tracker.md](./subscription-tracker.md)：五大主流 AI 訂閱方案定期追蹤表（Free vs. \$20 級距＋Google Colab 應用與 Claude 串接）
->   - [agent-workspace-standards.md](./agent-workspace-standards.md)：各家 AI Agent 工作資料夾規範（`AGENTS.md` / `SKILL.md` / Hooks / Subagents）官方規格盤點
-> - **各平台獨立檔案（含官方網址、方案、功能與規範）**：
->   - [gemini.md](./gemini.md)：Google Gemini、Google AI Pro（NT\$650）、Antigravity、NotebookLM、Veo、Colab 200 CU / CLI
->   - [openai-chatgpt.md](./openai-chatgpt.md)：ChatGPT Free vs. Plus（\$20）、GPT-6、Codex 四端點、Deep Research、`AGENTS.md` / `SKILL.md`
->   - [claude.md](./claude.md)：Claude Free vs. Pro（\$20）、Claude Code、Claude Cowork、Colab 雙路線、`.claude/` 規範與 Hooks
->   - [grok.md](./grok.md)：Grok Free vs. The X Subscription（\$8 / \$30）、Grok Bot、Cursor 權益與 SpaceX 工程護欄脈絡
->   - [perplexity.md](./perplexity.md)：Perplexity Free vs. Pro（\$20）、多模型切換、Deep Research、Labs、Comet 瀏覽器
->   - [agent-ecosystem.md](./agent-ecosystem.md)：Cursor、GitHub Agent HQ、OpenClaw、Hermes Agent、Meta Muse 與跨平台開放標準
-> - **本地端 AI 應用（NVIDIA CUDA vs. Apple Silicon）**：
->   - [local-llm-tools.md](./local-llm-tools.md)：Ollama、LM Studio、llama.cpp、Open WebUI、vLLM、SGLang、MLX 等 9 款推論與管理工具
->   - [local-multimodal-tools.md](./local-multimodal-tools.md)：Draw Things、ComfyUI、Forge、Whisper、TTS、OCR 等 11 款生圖／語音／文件本機手腳
+> - **橫向總覽（`01-overviews/`）**：
+>   - [subscription-tracker.md](./01-overviews/subscription-tracker.md)：五大主流 AI 訂閱方案定期追蹤表（Free vs. \$20 級距＋Google Colab 應用與 Claude 串接）
+>   - [agent-workspace-standards.md](./01-overviews/agent-workspace-standards.md)：各家 AI Agent 工作資料夾規範（`AGENTS.md` / `SKILL.md` / Hooks / Subagents）官方規格盤點
+> - **五大雲端平台個別檔（`02-cloud-platforms/`）**：
+>   - [gemini.md](./02-cloud-platforms/gemini.md)｜[openai-chatgpt.md](./02-cloud-platforms/openai-chatgpt.md)｜[claude.md](./02-cloud-platforms/claude.md)｜[grok.md](./02-cloud-platforms/grok.md)｜[perplexity.md](./02-cloud-platforms/perplexity.md)
+> - **跨平台 Agent 與本地端工具（`03-agents-and-local/`）**：
+>   - [agent-ecosystem.md](./03-agents-and-local/agent-ecosystem.md)｜[local-llm-tools.md](./03-agents-and-local/local-llm-tools.md)｜[local-multimodal-tools.md](./03-agents-and-local/local-multimodal-tools.md)
 
 ---
 
