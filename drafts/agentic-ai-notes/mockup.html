@@ -6,28 +6,24 @@
   <title>Agentic AI 筆記｜KLIO</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Noto Sans TC 提供 400/500/600，避免微軟正黑體只有「一般 / 粗體」兩階、粗體過重 -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
   <style>
     :root {
-      --reader-font-size: 17px;
+      --reader-font-size: 18px;
       --sidebar-w: 18rem;
     }
 
-    /* ===== 三種閱讀主題：背景 < 卡片（較亮）< 文字，層次一致、單一強調色 ===== */
+    /* ===== 三種閱讀主題：對齊 tools/ebook 的清爽閱讀色調 ===== */
     .theme-light {
-      --bg: #f6f6f3;
+      --bg: #f9f9f9;
       --surface: #ffffff;
       --surface-muted: #f0f0ec;
       --table-head: #f3f3ef;
       --row-alt: #fafaf8;
-      --text: #2b2b2b;
-      --text-strong: #111111;
+      --text: #333333;
+      --text-strong: #222222;
       --text-muted: #6b6b66;
-      --border: #e3e3dd;
+      --border: #e5e5e5;
       --accent: #2f5fb3;
       --accent-soft: #eaf0fa;
       --code-bg: #24262b;
@@ -70,9 +66,6 @@
     body {
       background-color: var(--bg);
       color: var(--text);
-      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Segoe UI", "Microsoft JhengHei", sans-serif;
-      font-weight: 400;
-      -webkit-font-smoothing: antialiased;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
@@ -128,11 +121,11 @@
     .toc-group.has-active > summary { color: var(--text); }
     .toc-group ul { padding-left: 0.5rem; }
 
-    /* ===== 閱讀區：文字欄維持舒適行長，表格可放寬 ===== */
+    /* ===== 閱讀區：字體與排版節奏對齊 tools/ebook ===== */
     .reader-content {
       font-size: var(--reader-font-size);
-      line-height: 1.85;
-      letter-spacing: 0.02em;
+      line-height: 1.8;
+      letter-spacing: 0.05em;
     }
     /* 用 calc 固定行長，避免 h1/h2 因 em 放大而與段落寬度不一致 */
     .reader-content > :not(.table-block) {
@@ -141,26 +134,25 @@
       margin-right: auto;
     }
     .reader-content h1 {
-      font-size: 1.6em; font-weight: 700; line-height: 1.35; color: var(--text-strong);
-      margin-bottom: 0.9em; padding-bottom: 0.5em; border-bottom: 1px solid var(--border);
+      font-size: 1.75em; font-weight: 700; line-height: 1.4; color: var(--text-strong);
+      margin-bottom: 1em; padding-bottom: 0.5em; border-bottom: 1px solid var(--border);
     }
     .reader-content h2 {
-      font-size: 1.32em; font-weight: 600; line-height: 1.4; color: var(--text-strong);
-      margin-top: 2.2em; margin-bottom: 0.8em; padding-bottom: 0.4em; border-bottom: 1px solid var(--border);
+      font-size: 1.4em; font-weight: 700; line-height: 1.4; color: var(--text-strong);
+      margin-top: 2em; margin-bottom: 1em; padding-bottom: 0.45em; border-bottom: 1px solid var(--border);
     }
-    .reader-content h3 { font-size: 1.12em; font-weight: 600; color: var(--text-strong); margin-top: 1.8em; margin-bottom: 0.6em; }
-    .reader-content h4 { font-size: 1em; font-weight: 600; color: var(--text-strong); margin-top: 1.4em; margin-bottom: 0.4em; }
-    .reader-content p { margin-bottom: 1.15em; }
-    /* 粗體降一階：用字重 500 + 較深文字色區分，不再整片黑粗 */
-    .reader-content strong { font-weight: 500; color: var(--text-strong); }
+    .reader-content h3 { font-size: 1.2em; font-weight: 700; color: var(--text-strong); margin-top: 1.8em; margin-bottom: 0.8em; }
+    .reader-content h4 { font-size: 1.05em; font-weight: 700; color: var(--text-strong); margin-top: 1.4em; margin-bottom: 0.5em; }
+    .reader-content p { margin-bottom: 1.5em; text-align: justify; }
+    .reader-content strong { font-weight: 700; color: var(--text-strong); }
     .reader-content a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
     .reader-content blockquote {
-      border-left: 3px solid var(--accent);
-      background-color: var(--surface);
+      border-left: 4px solid var(--text-muted);
+      background-color: var(--surface-muted);
       color: var(--text);
-      padding: 0.9em 1.15em;
-      margin-top: 1.4em; margin-bottom: 1.4em;
-      border-radius: 0 10px 10px 0;
+      padding: 1em 1.2rem;
+      margin-top: 1.5em; margin-bottom: 1.8em;
+      border-radius: 0 8px 8px 0;
     }
     .reader-content blockquote p:last-child { margin-bottom: 0; }
     .reader-content ul, .reader-content ol { margin-top: 0.8em; margin-bottom: 1.3em; padding-left: 1.4em; }
@@ -239,7 +231,7 @@
     ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.4); border-radius: 4px; }
   </style>
 </head>
-<body class="theme-light min-h-screen flex flex-col" id="bodyElement">
+<body class="theme-light font-sans min-h-screen flex flex-col" id="bodyElement">
 
   <!-- 頂部導覽列 -->
   <header class="nav-bar border-b fixed top-0 inset-x-0 z-40 h-14 px-3 sm:px-5 flex items-center justify-between">
@@ -314,7 +306,7 @@
     let chapters = []; // 攤平後的章節，供上一章 / 下一章使用（每筆帶 groupIndex）
     let currentChapterIndex = 0;
     const openGroups = new Set();
-    let fontSize = Number(localStorage.getItem('agentic-notes-font-size')) || 17;
+    let fontSize = Number(localStorage.getItem('agentic-notes-font-size')) || 18;
     const mdCache = new Map();
 
     if (window.marked) marked.setOptions({ gfm: true, breaks: false });
