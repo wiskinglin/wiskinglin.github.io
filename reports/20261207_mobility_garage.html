@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
@@ -337,9 +337,6 @@
       <button type="button" class="c-icon-btn" id="btn-scene" title="切換場景（循環）" aria-label="切換場景">
         <svg viewBox="0 0 24 24"><path d="M3 19l6-11 4 7 3-5 5 9H3z"/></svg>
       </button>
-      <button type="button" class="c-icon-btn" id="btn-music" title="切換音樂（循環／靜音）" aria-label="切換音樂">
-        <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-      </button>
     </div>
   </section>
 
@@ -464,43 +461,6 @@
       im.src = v.sprite;
     });
 
-    /* ===================== REAL STUDIO MP3 PLAYER (AUTO-ROTATING 3 TRACKS) ===================== */
-    const TRACKS = [
-      { id: 0, short: 'Lo-Fi Chill',  full: 'Lo-Fi · Chill Wave',          src: '../assets/mobility-garage/audio/01-lofi-chill.mp3' },
-      { id: 1, short: 'Chill R&B',    full: 'Chill R&B · Vibing Over Venus', src: '../assets/mobility-garage/audio/02-smooth-rnb.mp3' },
-      { id: 2, short: '旅途民謠風',    full: '旅途風 · Ascending the Vale',   src: '../assets/mobility-garage/audio/03-frieren-journey.mp3' }
-    ];
-
-    const bgAudio = new Audio();
-    bgAudio.preload = 'none';
-    bgAudio.volume = 0.55;
-    let activeTrackIdx = 0, musicPlaying = false;
-
-    bgAudio.addEventListener('ended', () => {
-      if (!musicPlaying) return;
-      activeTrackIdx = (activeTrackIdx + 1) % TRACKS.length;
-      startMusic(activeTrackIdx);
-    });
-
-    function startMusic(idx) {
-      activeTrackIdx = idx;
-      musicPlaying = true;
-      bgAudio.src = TRACKS[activeTrackIdx].src;
-      bgAudio.currentTime = 0;
-      bgAudio.play().catch(() => {
-        musicPlaying = false;
-        syncControls();
-        renderDrawers();
-      });
-      syncControls();
-      renderDrawers();
-    }
-
-    function stopMusic() {
-      musicPlaying = false;
-      bgAudio.pause();
-    }
-
     /* ===================== 3 ICON LOOP CONTROLS (NO POPUP MENUS) ===================== */
     let activeCarIdx = 0;
     let activeSceneIdx = 0;
@@ -511,7 +471,6 @@
 
     const btnCar = document.getElementById('btn-car');
     const btnScene = document.getElementById('btn-scene');
-    const btnMusic = document.getElementById('btn-music');
     const toastEl = document.getElementById('loop-toast');
 
     function flashToast(text) {
@@ -524,11 +483,8 @@
     function syncControls() {
       btnCar.title = `車款：${activeCar.short}（點擊切換下一台）`;
       btnScene.title = `場景：${activeScene.name}（點擊切換下一個）`;
-      btnMusic.title = musicPlaying ? `播放中：${TRACKS[activeTrackIdx].short}（點擊切下一首）` : '音樂已關閉（點擊開始輪播）';
-      btnMusic.classList.toggle('is-active', musicPlaying);
     }
 
-    function renderDrawers() {} // no-op kept for audio callback compatibility
 
     btnCar.addEventListener('click', () => {
       activeCarIdx = (activeCarIdx + 1) % VEHICLES.length;
@@ -542,21 +498,6 @@
       activeScene = SCENES[activeSceneIdx];
       syncControls();
       flashToast(activeScene.name);
-    });
-
-    // Music Loop: OFF -> Track 0 -> Track 1 -> Track 2 -> OFF
-    btnMusic.addEventListener('click', () => {
-      if (!musicPlaying) {
-        startMusic(0);
-        flashToast(TRACKS[0].short);
-      } else if (activeTrackIdx < TRACKS.length - 1) {
-        startMusic(activeTrackIdx + 1);
-        flashToast(TRACKS[activeTrackIdx].short);
-      } else {
-        stopMusic();
-        syncControls();
-        flashToast('音樂已關閉');
-      }
     });
 
     syncControls();
@@ -579,7 +520,68 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    let scrollX = 0, dayTime = 0.16;
+    let scrollX = 0, dayTime = parseFloat(new URLSearchParams(location.search).get('t')) || 0.16;
+    const ROAD_LANE_RATIO = 0.94;
+
+    // Light anchors as fractions of the sprite box: x from the left edge, y from the top edge.
+    const LIGHT_DEFAULTS = {
+      four: { head: [0.96, 0.52], tail: [0.03, 0.42] },
+      two:  { head: [0.86, 0.36], tail: [0.08, 0.40] }
+    };
+
+    function spriteBox(sp, cx, groundY, drawW) {
+      const drawH = drawW * (sp.naturalHeight / sp.naturalWidth);
+      return { x: cx - drawW / 2, y: groundY - drawH + 5, w: drawW, h: drawH };
+    }
+
+    function drawSprite(sp, cx, groundY, drawW, tilt) {
+      const b = spriteBox(sp, cx, groundY, drawW);
+      ctx.save();
+      ctx.translate(cx, groundY);
+      if (tilt) ctx.rotate(-0.012);
+      ctx.drawImage(sp, b.x - cx, b.y - groundY, b.w, b.h);
+      ctx.restore();
+    }
+
+    function drawLights(car, sp, cx, groundY, drawW, power) {
+      const b = spriteBox(sp, cx, groundY, drawW);
+      const L = car.lights || LIGHT_DEFAULTS[car.type];
+      const hx = b.x + b.w * L.head[0], hy = b.y + b.h * L.head[1];
+      const tx = b.x + b.w * L.tail[0], ty = b.y + b.h * L.tail[1];
+      const len = b.w * 1.3, spread = b.h * 0.35;
+      const beam = ctx.createLinearGradient(hx, hy, hx + len, hy);
+      beam.addColorStop(0, `rgba(255, 250, 224, ${0.44 * power})`);
+      beam.addColorStop(1, 'rgba(255, 250, 224, 0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy - 3); ctx.lineTo(hx + len, hy - spread * 0.5);
+      ctx.lineTo(hx + len, Math.min(groundY + 4, hy + spread * 1.6)); ctx.lineTo(hx, hy + 3);
+      ctx.closePath(); ctx.fill();
+
+      const r = Math.max(8, b.h * 0.22);
+      const tg = ctx.createRadialGradient(tx, ty, 1, tx, ty, r);
+      tg.addColorStop(0, `rgba(239, 68, 68, ${0.6 * power})`);
+      tg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = tg;
+      ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // ?lighttest renders all sprites at night with light anchors, for checking positions.
+    function drawLightTest() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      ctx.fillStyle = '#1a1d26'; ctx.fillRect(0, 0, w, h);
+      const cols = 4, cw = w / cols, rh = h / 3;
+      VEHICLES.forEach((v, i) => {
+        const sp = spriteImgs[v.id];
+        if (!sp) return;
+        const cx = cw * (i % cols) + cw * 0.42, gy = rh * (Math.floor(i / cols) + 1) - 10;
+        const dw = cw * 0.6 * (v.spriteScale || 1);
+        drawLights(v, sp, cx, gy, dw, 1);
+        drawSprite(sp, cx, gy, dw, false);
+        ctx.fillStyle = '#fff'; ctx.font = '11px sans-serif'; ctx.fillText(v.id, cw * (i % cols) + 4, gy - rh + 22);
+      });
+      requestAnimationFrame(drawLightTest);
+    }
 
     function drawFrame() {
       const w = canvas.clientWidth;
@@ -633,9 +635,10 @@
       }
 
       // 3. Vehicle positioned cleanly on outer foreground lane (clears bottom controls on mobile!)
+      // Background is height-fitted, so the asphalt lane sits at the same height ratio on every screen.
       const isMobile = w < 640;
-      const carX = isMobile ? w * 0.46 : Math.min(w * 0.28, 310);
-      const roadLineY = isMobile ? h * 0.865 : h * 0.94;
+      const carX = isMobile ? w * 0.34 : Math.min(w * 0.28, 310);
+      const roadLineY = h * ROAD_LANE_RATIO;
       const bounce = Math.sin(scrollX * 0.16) * (activeCar.body === 'suv' ? 1.8 : 0.8);
       const carDrawW = Math.min(w * 0.44, h * 0.48) * (activeCar.spriteScale || 1);
       const sp = spriteImgs[activeCar.id];
@@ -646,35 +649,10 @@
       ctx.ellipse(carX, roadLineY + 1, carDrawW * 0.42, 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Headlight & Taillight Glow at Sunset/Night
-      if (nightFactor > 0.2 || sunsetFactor > 0.4) {
-        const power = Math.max(nightFactor, sunsetFactor * 0.45);
-        const bx = carX + carDrawW * 0.42;
-        const by = roadLineY - (activeCar.type === 'four' ? 36 : 40);
-        const bgGrad = ctx.createLinearGradient(bx, by, bx + 260, by + 18);
-        bgGrad.addColorStop(0, `rgba(255, 250, 224, ${0.44 * power})`);
-        bgGrad.addColorStop(1, 'rgba(255, 250, 224, 0)');
-        ctx.fillStyle = bgGrad;
-        ctx.beginPath();
-        ctx.moveTo(bx, by - 4); ctx.lineTo(bx + 260, by - 24);
-        ctx.lineTo(bx + 260, by + 38); ctx.lineTo(bx, by + 9);
-        ctx.closePath(); ctx.fill();
-
-        const tx = carX - carDrawW * 0.44;
-        const tg = ctx.createRadialGradient(tx, by - 5, 2, tx, by - 5, 32);
-        tg.addColorStop(0, `rgba(239, 68, 68, ${0.52 * power})`);
-        tg.addColorStop(1, 'rgba(239, 68, 68, 0)');
-        ctx.fillStyle = tg;
-        ctx.beginPath(); ctx.arc(tx, by - 5, 32, 0, Math.PI * 2); ctx.fill();
-      }
-
       if (sp && sp.complete && sp.naturalWidth > 0) {
-        const carDrawH = carDrawW * (sp.naturalHeight / sp.naturalWidth);
-        ctx.save();
-        ctx.translate(carX, roadLineY + bounce);
-        if (boost) ctx.rotate(-0.012);
-        ctx.drawImage(sp, -carDrawW / 2, -carDrawH + 5, carDrawW, carDrawH);
-        ctx.restore();
+        const power = Math.max(nightFactor, sunsetFactor * 0.45);
+        if (nightFactor > 0.2 || sunsetFactor > 0.4) drawLights(activeCar, sp, carX, roadLineY + bounce, carDrawW, power);
+        drawSprite(sp, carX, roadLineY + bounce, carDrawW, boost);
       }
 
       // G35 Boost Police Glow
@@ -689,7 +667,7 @@
 
       requestAnimationFrame(drawFrame);
     }
-    drawFrame();
+    if (new URLSearchParams(location.search).has('lighttest')) drawLightTest(); else drawFrame();
 
     /* ===================== RENDER CLEAN 12-VEHICLE ARCHIVE ===================== */
     const listEl = document.getElementById('garage-list');

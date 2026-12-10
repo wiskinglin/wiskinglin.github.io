@@ -63,6 +63,18 @@ window.KLIO_SERIES_CHAINS = {
 
 window.KLIO_REPORTS = [
   {
+    "file": "20261210_laptop_history.html",
+    "date": "2026-12-10",
+    "title": "在輕薄與算力之間擺盪：2010–2026 十六年筆電演進紀錄",
+    "summary": "十六年換了十台筆電，外加一台大平板與模組化迷你主機。從澳洲打工淋過啤酒的 ThinkPad、9.98 mm 超薄 Swift 7、2021 礦潮雙 RTX 3060，一路繞回今年專跑本機 AI 的 MacBook Air M2。",
+    "category": "tech",
+    "categoryLabel": "科技玩物與車庫",
+    "cover": "./assets/laptop-history/images/macbook-m2-13-hq.webp",
+    "series": "tech-garage",
+    "cardType": "laptop-caliper",
+    "isEditorial": true
+  },
+  {
     "file": "20261207_mobility_garage.html",
     "date": "2026-12-07",
     "title": "十二台車的移動車庫：2000–2026 二十五年移動紀錄",
