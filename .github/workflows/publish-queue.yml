@@ -1,0 +1,87 @@
+name: Auto-Publish Queue to Main
+
+on:
+  schedule:
+    # 每天台灣時間 09:00（UTC 01:00）檢查一次待發布佇列
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      override_date:
+        description: '手動指定日期 YYYY-MM-DD（留空則用今天台灣時間）'
+        required: false
+        default: ''
+      dry_run:
+        description: '只演練不推送（true / false）'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: klio-publish-queue
+  cancel-in-progress: false
+
+env:
+  QUEUE_BRANCH: feat/reports-series-curation
+
+jobs:
+  publish-due:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: target_main
+          token: ${{ secrets.PUBLISH_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Checkout queue working branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.QUEUE_BRANCH }}
+          path: source_queue
+          token: ${{ secrets.PUBLISH_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Run due-item publisher
+        id: run_pub
+        run: |
+          ARGS="--source-dir source_queue --target-dir target_main --summary-out /tmp/publish_msg.txt"
+          if [ -n "${{ inputs.override_date }}" ]; then
+            ARGS="$ARGS --today ${{ inputs.override_date }}"
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          python3 source_queue/queue/publish-due.py $ARGS
+
+      - name: Commit and push main if updated
+        if: ${{ inputs.dry_run != true }}
+        working-directory: target_main
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "KLIO Publisher Bot"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            MSG=$(cat /tmp/publish_msg.txt 2>/dev/null || echo "publish: 自動發布佇列稿件")
+            git add -A
+            git commit -m "$MSG"
+            git push origin main
+            echo "MAIN_PUSHED=true" >> "$GITHUB_ENV"
+          else
+            echo "No changes for main."
+          fi
+
+      - name: Archive published items on queue branch
+        if: ${{ inputs.dry_run != true }}
+        working-directory: source_queue
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "KLIO Publisher Bot"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add queue/ebook-entries.json queue/QUEUE.md
+            git commit -m "chore(queue): 自動歸檔已發布至 main 的電子書入口"
+            git push origin "${{ env.QUEUE_BRANCH }}"
+          else
+            echo "No queue archive changes."
+          fi
