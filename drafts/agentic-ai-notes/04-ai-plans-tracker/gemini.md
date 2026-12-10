@@ -111,33 +111,9 @@ Google 將影音創作能力整合至專屬 AI 電影創作工作室 **Google Fl
 
 ---
 
-## 4. 工作資料夾規範與 Skill / Plugin 標準
+## 4. 適合誰與 $20 級距定位總結
 
-Google Antigravity 與 Gemini 開發工具全面擁抱開放標準，同時提供細緻的階層式客製化架構（詳見 [antigravity.google/docs/rules](https://antigravity.google/docs/rules)、[skills](https://antigravity.google/docs/skills)、[plugins](https://antigravity.google/docs/plugins)、[hooks](https://antigravity.google/docs/hooks) 與 [mcp](https://antigravity.google/docs/mcp)）：
-
-| 客製化類型 | 設定檔案／資料夾路徑 | 載入範圍與機制 | 適用情境 |
-| :--- | :--- | :--- | :--- |
-| **Rules（規則）** | `AGENTS.md`、`GEMINI.md`、`.agents/rules/*.md` | 階層式自動發現（由 CWD 向上遍歷至 Repo 根目錄），依路徑自動去重 | 專案編碼規範、API 限制、語系與團隊協作準則（支援 `always_on` 與 `model_decision` 觸發） |
-| **Skills（技能）** | `.agents/skills/<name>/SKILL.md` | **漸進式揭露（Progressive Disclosure）**，按需載入 | 多步驟 SOP、發布流程、除錯手冊與特定工具工作流 |
-| **Plugins（外掛）** | `plugins/<name>/plugin.json` | 單一套件封裝（可統一安裝／啟用／停用） | 將一組相關的 Skills、Rules、Hooks、Agents 與 MCP 打包分享或上架市集 |
-| **Hooks（生命週期掛鉤）** | `hooks.json` | 事件驅動（如工具執行前後） | 自動化防呆檢查、格式驗證或強制觸發本地腳本 |
-| **MCP Servers** | `mcp_config.json` | 外部工具協定整合 | 串接資料庫、瀏覽器自動化、內部 API 或第三方雲端服務 |
-
-### 關鍵設計與實務重點
-
-1. **相容 `AGENTS.md` 與 `GEMINI.md`**：專案根目錄與子目錄皆可放置跨平台標準的 `AGENTS.md` 或 Google 專屬的 `GEMINI.md`；團隊共享設定建議統一放在版控下的 `.agents/`（亦相容 `.agent/`）資料夾。
-2. **漸進式揭露省 Token**：`SKILL.md` 預設只將名稱與簡短描述注入系統提示，不會一次把所有手冊塞進上下文視窗；唯有當模型判斷任務相關或使用者明確觸發時，才會讀取完整內容，大幅降低 Context 汙染。
-3. **明確的載入優先序（由高至低）**：
-   1. 專案工作區階層自動發現（由當前工作目錄向上至 `.git` 根目錄）
-   2. 專案內明確宣告的 `skills.json` / `plugins.json`
-   3. 本機全域設定（`~/.gemini/config/`，跨專案通用）
-   4. 平台內建（Built-in）技能
-   5. 全域 JSON 宣告設定
-4. **子代理（Subagents）與多代理協作**：Antigravity 原生支援將獨立子任務委派給子代理（Subagents），或在複雜多檔作業中透過 Swarm 共享看板進行分工與獨立審查（Verifier），並可為不同角色設定獨立工作副本與權限邊界。
-
----
-
-## 5. 適合誰與 $20 級距定位總結
+> 註：Google Antigravity / Gemini CLI 的工作資料夾規範與 Skill / Plugin 標準已移至 [`03-agent-frameworks-and-skills/workspace-and-skills.md`](../03-agent-frameworks-and-skills/workspace-and-skills.md)。
 
 在各家 AI 平台都將主力消費方案定在 $20／月（約 NT$650）的戰場中，**Google AI Pro** 扮演的是**「跨場景全能整合王（生態系性價比最高）」**的角色：
 

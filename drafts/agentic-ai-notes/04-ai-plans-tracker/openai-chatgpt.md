@@ -122,45 +122,9 @@ OpenAI 在 2025–2026 年間完成了「快速對話」與「深度推理（o �
 
 ---
 
-## 4. 工作資料夾規範與 Skill 標準
+## 4. 適合誰與 $20 級距定位總結
 
-OpenAI Codex 積極擁抱跨工具開放標準，將「專案常駐規範」與「按需任務流程」清楚分離，並以作業系統級沙盒確保代理安全執行：
-
-### 4.1 `AGENTS.md` 分層繼承與 `AGENTS.override.md`
-
-- **官方規範**：[agents.md](https://agents.md/) ｜ [Codex AGENTS.md 指南](https://developers.openai.com/codex/guides/agents-md)
-- **定位**：給 AI 寫程式代理看的專案 `README`，用來記錄專案架構、建置與測試指令、程式碼風格與不可觸碰的敏感區。
-- **分層繼承機制**：Codex 啟動時會自動由上而下逐層讀取並合併指引：
-  1. 全域個人預設：`~/.codex/AGENTS.md`
-  2. 專案根目錄：`AGENTS.md`
-  3. 當前工作子目錄：各層子資料夾底下的 `AGENTS.md`（越靠近工作目錄的規則優先度越高）
-- **`AGENTS.override.md`**：若開發者有僅限本機的個人偏好（如特定本機路徑、除錯習慣）且不想提交到團隊 Git 儲存庫，可建立 `AGENTS.override.md` 進行本地覆寫與補充。
-
-### 4.2 `SKILL.md` 開放標準與漸進式披露
-
-- **官方規範**：[agentskills.io](https://agentskills.io/) ｜ [Codex Skills 文件](https://developers.openai.com/codex/skills)
-- **結構設計**：每個 Skill 是一個獨立資料夾，核心為帶有 YAML frontmatter（定義 `name` 與 `description`）的 `SKILL.md`，並可搭配輔助腳本與參考文件。
-- **漸進式披露（Progressive Disclosure）**：為了避免大量 SOP 塞爆上下文視窗，Codex 平時僅載入所有 Skill 的名稱與簡短描述；只有在任務語意符合描述（隱式觸發）或使用者透過 `$`、`/skills` 明確呼叫（顯式觸發）時，才會完整讀取該 `SKILL.md` 與相關腳本。
-- **掃描路徑**：Codex 會從目前工作目錄一路向上掃描至專案根目錄的 `.agents/skills/`，同時載入個人級目錄（`$HOME/.agents/skills/`）與系統內建技能。
-
-### 4.3 `$skill-installer` 與 `$skill-creator`
-
-- **`$skill-installer`**：Codex 內建的技能安裝工具，可直接從官方精選儲存庫（[github.com/openai/skills](https://github.com/openai/skills)）或指定來源一鍵安裝、管理與更新現成技能（如 GitHub CI 除錯、Issue 管理、文件產生等）。
-- **`$skill-creator`**：內建的互動式技能建立器，能透過對話把你日常重複的操作步驟自動起草並封裝為符合標準的資料夾與 `SKILL.md`。
-
-> **分工口訣**：`AGENTS.md` 定義「**這個專案**是什麼、有哪些長期規矩」；`SKILL.md` 定義「執行**某項特定任務**時的標準作業步驟（SOP）」。
-
-### 4.4 無網路沙盒與安全防呆機制
-
-- **官方文件**：[Codex Security 文件](https://developers.openai.com/codex/security)
-- **OS 原生層級隔離**：本地執行的 Codex CLI / IDE 會在作業系統原生沙盒中運行（macOS 採用 **Seatbelt**、Linux 採用 **`bubblewrap`**）；雲端任務則執行於隔離容器。
-- **預設無網路與工作區寫入邊界**：沙盒預設**關閉對外網路存取**，並將檔案修改權限嚴格限制在當前工作區內，防止代理誤刪系統檔案或意外外洩機密。
-- **審批策略（Approval Policy）與 Auto-review**：在安全邊界內讀取檔案、跑單元測試可自主執行以減少打斷；一旦涉及跨出沙盒邊界或高風險操作，系統會依 `on-request` 等策略暫停詢問使用者，亦可啟用 **Auto-review** 由審查子代理協助把關常規跨越請求，降低審批疲勞。
-- **Codex Security**：針對應用安全需求，提供獨立的威脅建模、隔離環境漏洞驗證與自動修補建議，並可串接 CI/CD 管線。
-
----
-
-## 5. 適合誰與 $20 級距定位總結
+> 註：OpenAI Codex 的 `AGENTS.md`、`SKILL.md`、`$skill-installer` 與無網路沙盒規範已統一歸檔至 [`03-agent-frameworks-and-skills/workspace-and-skills.md`](../03-agent-frameworks-and-skills/workspace-and-skills.md)。
 
 ### 最適合 OpenAI / ChatGPT 生態的使用者
 

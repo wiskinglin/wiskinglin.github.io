@@ -1,7 +1,7 @@
 # Anthropic Claude 生態系完整筆記（2026 年底版）
 
-> **最後更新：2026-12-08**  
-> 本筆記彙整截至 2026 年底 Anthropic Claude 官方方案、核心代理功能、雲端整合實務，以及 Claude Code 工作資料夾與開放標準規範，提供個人與開發者評估 $20/月級距配置之參考。
+> **最後更新：2026-12-10**  
+> 本筆記彙整截至 2026 年底 Anthropic Claude 官方方案、核心代理功能與 Google Colab 雲端整合實務，供追蹤各級訂閱權益之用。（工作資料夾規範與 Skill / Hooks / Subagents 標準已移至 [`03-agent-frameworks-and-skills/workspace-and-skills.md`](../03-agent-frameworks-and-skills/workspace-and-skills.md)）
 
 ---
 
@@ -135,130 +135,9 @@ print(response.content[0].text)
 
 ---
 
-## 四、工作資料夾規範與 Skill / Hooks / Subagents 標準
+## 四、適合誰與 $20 級距定位總結
 
-Claude Code 的設計核心是將代理控制機制明確拆分為兩類：**非決定性指令（Non-deterministic，由模型閱讀並遵循，可能偶有遺漏）** 與 **決定性護欄（Deterministic，由底層 Harness 硬性攔截執行，零例外）**。完整官方文件見 https://code.claude.com/docs 。
-
-### 1. 標準專案目錄結構
-
-```text
-your-project/
-├── CLAUDE.md                        # 專案常駐記憶（精簡、每次對話必載入）
-└── .claude/
-    ├── rules/                       # 模組化規則（可依檔案路徑 glob 延遲載入）
-    │   ├── api-guidelines.md
-    │   └── frontend-style.md
-    ├── skills/                      # 可重複使用的程序手冊（遵循 agentskills.io 開放標準）
-    │   └── release-checklist/
-    │       ├── SKILL.md             # 必備：YAML frontmatter + 執行步驟
-    │       ├── scripts/             # 選用：輔助腳本
-    │       ├── references/          # 選用：參考文件或 Schema
-    │       └── assets/              # 選用：範本或靜態資源
-    ├── settings.json                # 專案設定與 Hooks 生命週期防呆
-    └── agents/                      # 隔離上下文的子代理定義（可進版控供團隊共用）
-        └── code-reviewer.md
-```
-
-### 2. 五大機制詳解
-
-#### ① `CLAUDE.md`（全域／專案常駐記憶）
-- **載入方式**：每次會話啟動時自動載入，並在上下文壓縮後重新注入。
-- **最佳實務**：官方建議保持精簡（**控制在 200 行以內**），因為每一輪對話都會計入上下文成本。只放高階專案架構、常用建置／測試指令與全專案通用的核心慣例，細節應拆分至 `.claude/rules/` 或 `skills/`。
-
-#### ② `.claude/rules/`（模組化與路徑限定規則）
-- 用於取代把所有規範塞進單一肥大 `CLAUDE.md` 的做法。
-- 支援在 Markdown 頂部透過 YAML frontmatter 的 `paths` 欄位指定 glob 範圍，實現**延遲載入（Lazy Loading）**——只有當 Claude 讀取或修改符合路徑的檔案時才會載入該規則，大幅節省 Token：
-
-```markdown
----
-paths:
-  - "src/api/**/*.ts"
----
-
-# API 開發規範
-- 所有端點必須使用 Zod 驗證輸入參數。
-- 禁止在錯誤回應中回傳內部堆疊追蹤。
-```
-
-#### ③ `.claude/skills/<name>/SKILL.md`（Agent Skills 開放標準）
-- **官方標準網址**：https://agentskills.io （由 Anthropic 發起，現已移交 Linux Foundation 旗下 Agentic AI Foundation 治理，跨 Claude Code、OpenAI Codex、Cursor、Gemini CLI、GitHub Copilot 通用）。
-- **三層漸進式揭露（Progressive Disclosure）**：
-  1. **啟動探索（Discovery）**：僅載入每個 Skill 的 `name` 與 `description`（每個約數十至百個 Token），不佔用大量上下文。
-  2. **按需啟動（Activation）**：當使用者意圖符合 `description` 或以斜線指令（如 `/release-checklist`）呼叫時，才載入 `SKILL.md` 完整內文。
-  3. **執行呼叫（Execution）**：依步驟按需讀取 `references/`、`assets/` 或執行 `scripts/` 中的腳本。
-- **`SKILL.md` Frontmatter 欄位**：
-  - `name`（**必填**，限小寫英數字與連字號 `-`，最長 64 字元）
-  - `description`（**必填**，最長 1024 字元，寫清楚「做什麼」與「何時觸發」）
-  - `license`、`compatibility`、`metadata`、`allowed-tools`（皆為選填）
-
-#### ④ `.claude/settings.json`（Hooks 生命週期決定性防呆）
-- **核心價值**：`CLAUDE.md` 與 Rules 屬於軟性提醒，模型在長對話中偶爾可能忽略；**Hooks 則是硬性決定性執行**，直接由 Claude Code Harness 在特定生命週期事件（`SessionStart`、`PreToolUse`、`PostToolUse`、`Stop` 等）觸發本機 Shell 指令，**不消耗任何模型 Token**。
-- **關鍵事件與防呆規則**：
-  - `PreToolUse`：在工具執行**前**觸發。若腳本回傳 **Exit Code `2`**，Harness 會**硬性阻擋**該次工具呼叫，並把錯誤訊息回傳給 Claude 修正（適合阻擋危險指令、禁止改動敏感檔、強制安全掃描）；回傳 `0` 則放行。
-  - `PostToolUse`：在工具執行**後**觸發（無法阻擋），適合在寫檔或編輯後自動執行 `prettier`、Linter 或測試。
-  - 可用環境變數包含 `$CLAUDE_PROJECT_DIR`、`$TOOL_NAME`、`$TOOL_INPUT`、`$FILEPATH`，且完整 JSON 資訊會透過 `stdin` 傳入腳本。
-
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 $CLAUDE_PROJECT_DIR/.claude/hooks/block-dangerous-cmd.py"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "npx prettier --write \"$FILEPATH\""
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-#### ⑤ `.claude/agents/*.md`（Subagents 隔離子代理）
-- **存放位置**：專案級 `.claude/agents/<name>.md`（隨 Git 共享）或個人全域級 `~/.claude/agents/<name>.md`。
-- **核心價值**：每個 Subagent 擁有**獨立的上下文視窗**、專屬系統提示詞與最小權限的工具清單（`tools`），執行完大量檔案搜尋或重度審查後，只回傳精簡摘要給主對話，避免主視窗上下文被雜訊淹沒。
-
-```markdown
----
-name: "code-reviewer"
-description: "在程式碼修改後執行獨立安全與品質審查，檢查邊界條件與資安漏洞。"
-tools:
-  - Read
-  - Grep
-  - Glob
-  - Bash
-model: inherit
----
-
-你是嚴謹的程式碼審查員。被呼叫時請執行 `git diff` 檢視最新變更，並依「嚴重錯誤 / 警告 / 建議」分級回報。
-```
-
-### 3. 五大機制選用決策矩陣
-
-| 機制 | 載入／觸發時機 | 上下文 Token 成本 | 執行強制力 | 最佳適用場景 |
-| :--- | :--- | :--- | :--- | :--- |
-| **`CLAUDE.md`** | 每輪對話常駐載入 | 高（持續計費） | 非決定性（模型遵循） | 全域架構事實、常用指令、高階規範（< 200 行） |
-| **`.claude/rules/`** | 檔案路徑符合 `paths` 時延遲載入 | 中（按需載入） | 非決定性（模型遵循） | 特定目錄或副檔名專屬規則（如 API vs. UI） |
-| **`.claude/skills/`** | 意圖匹配或斜線指令觸發 | 極低（啟動僅讀摘要，觸發才載全文） | 非決定性（模型遵循） | 多步驟重複工作流、發布檢查清單、跨工具標準 SOP |
-| **Hooks（`settings.json`）** | 生命週期事件自動觸發 | **零（由 Harness 執行）** | **決定性（硬性攔截）** | 不可破例的資安檢查、提交前自動格式化與測試防呆 |
-| **Subagents（`.claude/agents/`）** | 任務委派時動態生成 | 獨立視窗（僅回傳摘要至主對話） | 非決定性（受限於工具白名單） | 大規模程式碼探索、平行子任務、獨立審查 |
-
----
-
-## 五、適合誰與 $20 級距定位總結
+> 註：Claude Code 的 `CLAUDE.md`、`.claude/rules/`、`SKILL.md`、`settings.json` Hooks 與 `.claude/agents/` Subagents 規範已統一歸檔至 [`03-agent-frameworks-and-skills/workspace-and-skills.md`](../03-agent-frameworks-and-skills/workspace-and-skills.md)。
 
 ### 1. 最適合的使用族群
 - **軟體工程師與全端開發者**：需要高穩定度跨檔開發與嚴謹工程護欄（Claude Code ＋ `CLAUDE.md` ＋ Hooks ＋ Subagents ＋ `agentskills.io`）。

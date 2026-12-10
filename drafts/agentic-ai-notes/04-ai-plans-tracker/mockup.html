@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>五大主流 AI 訂閱方案追蹤手冊｜KLIO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --reader-font-size: 16px;
+    }
+
+    body {
+      transition: background-color 0.25s ease, color 0.25s ease;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    /* 三種閱讀主題（承襲 tools/ebook.html） */
+    .theme-light {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --surface-muted: #f1f3f5;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+    }
+    .theme-sepia {
+      --bg: #f4ecd8;
+      --surface: #efe4ca;
+      --surface-muted: #e6d7b7;
+      --text: #4a3728;
+      --text-muted: #7c624c;
+      --border: #d4c5ab;
+      --accent: #9a5b13;
+      --accent-soft: #eadbc0;
+      --code-bg: #3b2d22;
+      --code-text: #f7efe0;
+    }
+    .theme-dark {
+      --bg: #14161a;
+      --surface: #1d2026;
+      --surface-muted: #262a33;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #333945;
+      --accent: #60a5fa;
+      --accent-soft: #1e293b;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .nav-bar {
+      background-color: var(--surface);
+      border-color: var(--border);
+    }
+
+    .sidebar {
+      background-color: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .toc-btn {
+      color: var(--text);
+    }
+    .toc-btn:hover {
+      background-color: var(--surface-muted);
+    }
+    .toc-btn.active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Markdown 閱讀區排版 */
+    .reader-content {
+      font-size: var(--reader-font-size);
+      line-height: 1.8;
+      word-break: break-word;
+    }
+    .reader-content h1 {
+      font-size: 1.75em;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 0.75em;
+      padding-bottom: 0.45em;
+      border-bottom: 2px solid var(--border);
+    }
+    .reader-content h2 {
+      font-size: 1.35em;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-top: 2em;
+      margin-bottom: 0.75em;
+      padding-bottom: 0.35em;
+      border-bottom: 1px solid var(--border);
+    }
+    .reader-content h3 {
+      font-size: 1.12em;
+      font-weight: 700;
+      margin-top: 1.5em;
+      margin-bottom: 0.55em;
+    }
+    .reader-content h4 {
+      font-size: 1.02em;
+      font-weight: 700;
+      margin-top: 1.25em;
+      margin-bottom: 0.4em;
+    }
+    .reader-content p {
+      margin-bottom: 1em;
+    }
+    .reader-content a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .reader-content blockquote {
+      border-left: 4px solid var(--accent);
+      background-color: var(--surface-muted);
+      padding: 0.85em 1.1em;
+      margin: 1.25em 0;
+      border-radius: 0 8px 8px 0;
+    }
+    .reader-content blockquote p:last-child {
+      margin-bottom: 0;
+    }
+    .reader-content ul, .reader-content ol {
+      margin: 0.85em 0 1.25em 0;
+      padding-left: 1.5em;
+    }
+    .reader-content ul { list-style-type: disc; }
+    .reader-content ol { list-style-type: decimal; }
+    .reader-content li {
+      margin-bottom: 0.45em;
+    }
+    .reader-content hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 1.8em 0;
+    }
+    .reader-content code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background-color: var(--surface-muted);
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+    }
+    .reader-content pre {
+      background-color: var(--code-bg);
+      color: var(--code-text);
+      padding: 1em 1.15em;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 1.25em 0;
+      line-height: 1.55;
+    }
+    .reader-content pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: 0.86em;
+    }
+
+    /* 表格 RWD 橫向捲動（保護 390px 手機版不爆版） */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 1.25em 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--surface);
+    }
+    .reader-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9em;
+      min-width: 560px;
+    }
+    .reader-content th, .reader-content td {
+      padding: 0.7em 0.85em;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .reader-content thead th {
+      background-color: var(--surface-muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .reader-content tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* 捲動條美化 */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.4); border-radius: 4px; }
+  </style>
+</head>
+<body class="theme-light min-h-screen flex flex-col" id="bodyElement">
+
+  <!-- 頂部導覽列 -->
+  <header class="nav-bar border-b fixed top-0 inset-x-0 z-40 h-14 px-3 sm:px-5 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <button onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-black/5 transition-colors shrink-0" title="章節目錄" aria-label="開啟目錄">
+        <i class="fas fa-bars text-lg"></i>
+      </button>
+      <div class="min-w-0">
+        <h1 id="book-title" class="text-sm sm:text-base font-bold truncate">五大主流 AI 訂閱方案追蹤手冊</h1>
+        <p id="book-subtitle" class="text-[11px] opacity-65 truncate hidden sm:block">直接讀取資料夾內的 Markdown 檔案・持續更新</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+      <!-- 字體大小 -->
+      <div class="flex items-center border rounded-lg overflow-hidden" style="border-color: var(--border);">
+        <button onclick="changeFontSize(-1)" class="px-2.5 py-1 text-xs sm:text-sm hover:bg-black/5 transition-colors" title="縮小字體">A-</button>
+        <div class="w-px h-5" style="background-color: var(--border);"></div>
+        <button onclick="changeFontSize(1)" class="px-2.5 py-1 text-xs sm:text-sm hover:bg-black/5 transition-colors" title="放大字體">A+</button>
+      </div>
+
+      <!-- 主題切換（淺色 / 護眼 / 深色） -->
+      <div class="flex items-center gap-1">
+        <button onclick="setTheme('theme-light')" class="w-7 h-7 rounded-full border border-gray-300 bg-white text-gray-800 flex items-center justify-center hover:scale-105 transition-transform" title="淺色模式" aria-label="淺色模式">
+          <i class="fas fa-sun text-[11px]"></i>
+        </button>
+        <button onclick="setTheme('theme-sepia')" class="w-7 h-7 rounded-full border border-[#d4c5ab] bg-[#f4ecd8] text-[#5b4636] flex items-center justify-center hover:scale-105 transition-transform" title="護眼模式" aria-label="護眼模式">
+          <i class="fas fa-book-open text-[11px]"></i>
+        </button>
+        <button onclick="setTheme('theme-dark')" class="w-7 h-7 rounded-full border border-gray-600 bg-gray-800 text-gray-200 flex items-center justify-center hover:scale-105 transition-transform" title="深色模式" aria-label="深色模式">
+          <i class="fas fa-moon text-[11px]"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 側邊欄（章節目錄） -->
+  <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 w-72 z-50 lg:z-30 transition-transform duration-200 ease-in-out pt-14 flex flex-col shadow-xl lg:shadow-none">
+    <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border);">
+      <div>
+        <h2 class="text-sm font-bold tracking-wide uppercase opacity-75">章節目錄（Markdown）</h2>
+        <p id="updated-badge" class="text-xs opacity-60 mt-0.5">載入中...</p>
+      </div>
+      <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded hover:bg-black/5" aria-label="關閉目錄">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <nav class="flex-1 overflow-y-auto p-3">
+      <ul id="toc-list" class="space-y-1"></ul>
+    </nav>
+    <div class="p-3 border-t text-xs opacity-65 flex items-center justify-between" style="border-color: var(--border);">
+      <span><i class="fas fa-file-alt mr-1"></i>資料源：<code>chapters.json</code></span>
+      <button onclick="reloadCurrentChapter()" class="underline hover:opacity-100" title="重新讀取 MD">重新載入</button>
+    </div>
+  </aside>
+
+  <!-- 手機版側邊欄遮罩 -->
+  <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+  <!-- 閱讀主內容區 -->
+  <main class="flex-grow pt-20 pb-20 px-4 sm:px-8 lg:pl-80 flex justify-center">
+    <div class="w-full max-w-3xl">
+      <!-- 來源檔名提示列 -->
+      <div class="flex items-center justify-between text-xs opacity-65 mb-4 pb-2 border-b" style="border-color: var(--border);">
+        <span id="source-file-label"><i class="fab fa-markdown mr-1"></i>讀取中...</span>
+        <span id="chapter-badge-label" class="px-2 py-0.5 rounded-full font-medium" style="background-color: var(--surface-muted);"></span>
+      </div>
+
+      <!-- Markdown 渲染容器 -->
+      <article id="reader-content" class="reader-content transition-opacity duration-200">
+        <p class="opacity-60">正在讀取 Markdown 內容...</p>
+      </article>
+    </div>
+  </main>
+
+  <!-- 底部導覽（上一章 / 下一章） -->
+  <footer class="nav-bar border-t fixed bottom-0 inset-x-0 lg:left-72 z-30 h-14 px-4 flex items-center justify-between">
+    <button id="prev-btn" onclick="prevChapter()" class="px-3 py-1.5 rounded-lg hover:bg-black/5 transition-colors flex items-center gap-2 text-sm font-medium">
+      <i class="fas fa-chevron-left text-xs"></i>
+      <span id="prev-label">上一章</span>
+    </button>
+    <span id="chapter-indicator" class="text-xs sm:text-sm opacity-65 font-mono">- / -</span>
+    <button id="next-btn" onclick="nextChapter()" class="px-3 py-1.5 rounded-lg hover:bg-black/5 transition-colors flex items-center gap-2 text-sm font-medium">
+      <span id="next-label">下一章</span>
+      <i class="fas fa-chevron-right text-xs"></i>
+    </button>
+  </footer>
+
+  <script>
+    let manifest = null;
+    let chapters = [];
+    let currentChapterIndex = 0;
+    let fontSize = Number(localStorage.getItem('ai-tracker-font-size')) || 16;
+    const savedTheme = localStorage.getItem('ai-tracker-theme') || 'theme-light';
+    const mdCache = new Map();
+
+    // 設定 marked 選項（支援 GFM 表格與換行）
+    if (window.marked) {
+      marked.setOptions({
+        gfm: true,
+        breaks: false
+      });
+    }
+
+    function applyPreferences() {
+      document.documentElement.style.setProperty('--reader-font-size', `${fontSize}px`);
+      setTheme(savedTheme, false);
+    }
+
+    function setTheme(themeName, persist = true) {
+      const body = document.getElementById('bodyElement');
+      body.classList.remove('theme-light', 'theme-sepia', 'theme-dark');
+      body.classList.add(themeName);
+      if (persist) localStorage.setItem('ai-tracker-theme', themeName);
+    }
+
+    function changeFontSize(delta) {
+      fontSize = Math.max(13, Math.min(24, fontSize + delta));
+      document.documentElement.style.setProperty('--reader-font-size', `${fontSize}px`);
+      localStorage.setItem('ai-tracker-font-size', String(fontSize));
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function closeSidebarOnMobile() {
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-overlay').classList.add('hidden');
+      }
+    }
+
+    function renderSidebar() {
+      const tocList = document.getElementById('toc-list');
+      tocList.innerHTML = chapters.map((ch, idx) => `
+        <li>
+          <button
+            onclick="loadChapter(${idx}); closeSidebarOnMobile();"
+            class="toc-btn w-full text-left px-3 py-2.5 rounded-lg transition-colors flex items-center justify-between gap-2 text-sm ${idx === currentChapterIndex ? 'active' : ''}"
+          >
+            <span class="truncate">${idx + 1}. ${ch.title}</span>
+            ${ch.badge ? `<span class="text-[11px] px-1.5 py-0.5 rounded shrink-0 opacity-80" style="background-color: var(--surface-muted);">${ch.badge}</span>` : ''}
+          </button>
+        </li>
+      `).join('');
+    }
+
+    function postProcessMarkdownDom(container) {
+      // 1. 將所有 table 包在橫向捲動容器內，確保手機 390px 不破版
+      container.querySelectorAll('table').forEach(table => {
+        const wrap = document.createElement('div');
+        wrap.className = 'table-wrap';
+        table.parentNode.insertBefore(wrap, table);
+        wrap.appendChild(table);
+      });
+
+      // 2. 處理連結：站外連結開新分頁；若指向本資料夾其他 .md 則自動切換章節
+      container.querySelectorAll('a[href]').forEach(a => {
+        const href = a.getAttribute('href');
+        if (!href) return;
+        if (/^https?:\/\//i.test(href)) {
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+        } else if (href.endsWith('.md') || href.includes('.md#')) {
+          const cleanName = href.split('#')[0].replace(/^\.\//, '');
+          const targetIdx = chapters.findIndex(c => c.file === cleanName);
+          if (targetIdx !== -1) {
+            a.addEventListener('click', (e) => {
+              e.preventDefault();
+              loadChapter(targetIdx);
+            });
+          }
+        }
+      });
+    }
+
+    async function loadChapter(index, forceReload = false) {
+      if (index < 0 || index >= chapters.length) return;
+      currentChapterIndex = index;
+      const chapter = chapters[index];
+      const contentDiv = document.getElementById('reader-content');
+      const sourceLabel = document.getElementById('source-file-label');
+      const badgeLabel = document.getElementById('chapter-badge-label');
+
+      contentDiv.style.opacity = '0.35';
+      sourceLabel.innerHTML = `<i class="fab fa-markdown mr-1"></i>來源檔案：<code>${chapter.file}</code>`;
+      badgeLabel.textContent = chapter.badge || '';
+      badgeLabel.style.display = chapter.badge ? 'inline-block' : 'none';
+
+      // 同步 URL hash 方便分享與重整保留位置
+      if (window.location.hash !== `#${chapter.id}`) {
+        history.replaceState(null, '', `#${chapter.id}`);
+      }
+
+      try {
+        let mdText;
+        if (!forceReload && mdCache.has(chapter.file)) {
+          mdText = mdCache.get(chapter.file);
+        } else {
+          const res = await fetch(`./${chapter.file}?t=${Date.now()}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status} (${chapter.file})`);
+          mdText = await res.text();
+          mdCache.set(chapter.file, mdText);
+        }
+
+        contentDiv.innerHTML = marked.parse(mdText);
+        postProcessMarkdownDom(contentDiv);
+      } catch (err) {
+        contentDiv.innerHTML = `
+          <div class="p-5 rounded-xl border" style="border-color: var(--border); background-color: var(--surface);">
+            <h2 style="margin-top:0; border:none;">無法讀取 <code>${chapter.file}</code></h2>
+            <p>錯誤訊息：<code>${err.message}</code></p>
+            <p class="text-sm opacity-80">
+              如果你是直接雙擊本機 <code>mockup.html</code>（<code>file://</code> 協議），瀏覽器會因安全性限制阻擋讀取同資料夾的 <code>.md</code> 檔。<br>
+              請在網站根目錄啟動本機伺服器（例如 <code>python -m http.server 8000</code> 或 VS Code Live Server），或在 GitHub Pages 上開啟即可自動讀取所有最新 Markdown！
+            </p>
+          </div>
+        `;
+      } finally {
+        contentDiv.style.opacity = '1';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        updateControls();
+        renderSidebar();
+      }
+    }
+
+    function reloadCurrentChapter() {
+      loadChapter(currentChapterIndex, true);
+    }
+
+    function updateControls() {
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const indicator = document.getElementById('chapter-indicator');
+
+      prevBtn.style.visibility = currentChapterIndex > 0 ? 'visible' : 'hidden';
+      nextBtn.style.visibility = currentChapterIndex < chapters.length - 1 ? 'visible' : 'hidden';
+      indicator.textContent = `${currentChapterIndex + 1} / ${chapters.length}`;
+    }
+
+    function prevChapter() {
+      if (currentChapterIndex > 0) loadChapter(currentChapterIndex - 1);
+    }
+
+    function nextChapter() {
+      if (currentChapterIndex < chapters.length - 1) loadChapter(currentChapterIndex + 1);
+    }
+
+    // 鍵盤左右鍵切換章節
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft') prevChapter();
+      if (e.key === 'ArrowRight') nextChapter();
+    });
+
+    async function init() {
+      applyPreferences();
+      try {
+        const res = await fetch(`./chapters.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`無法載入 chapters.json (HTTP ${res.status})`);
+        manifest = await res.json();
+        chapters = manifest.chapters || [];
+
+        if (manifest.title) {
+          document.getElementById('book-title').textContent = manifest.title;
+          document.title = `${manifest.title}｜KLIO`;
+        }
+        if (manifest.subtitle) {
+          document.getElementById('book-subtitle').textContent = manifest.subtitle;
+        }
+        if (manifest.updatedAt) {
+          document.getElementById('updated-badge').textContent = `最後更新：${manifest.updatedAt}`;
+        }
+
+        const hashId = window.location.hash.replace(/^#/, '');
+        const initialIdx = Math.max(0, chapters.findIndex(c => c.id === hashId));
+        renderSidebar();
+        await loadChapter(initialIdx);
+      } catch (err) {
+        document.getElementById('reader-content').innerHTML = `
+          <div class="p-5 rounded-xl border" style="border-color: var(--border); background-color: var(--surface);">
+            <h2 style="margin-top:0; border:none;">請透過 HTTP 伺服器或 GitHub Pages 開啟</h2>
+            <p>無法自動讀取 <code>chapters.json</code>（<code>${err.message}</code>）。</p>
+            <p class="text-sm opacity-80">在專案根目錄執行 <code>python -m http.server 8000</code> 後，瀏覽 <code>http://localhost:8000/drafts/agentic-ai-notes/04-ai-plans-tracker/mockup.html</code> 即可即時閱讀此資料夾內的所有 <code>.md</code> 檔案。</p>
+          </div>
+        `;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
