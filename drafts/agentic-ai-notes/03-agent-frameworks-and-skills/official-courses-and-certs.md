@@ -10,10 +10,10 @@
 
 | 廠商 | 免費官方學習平台 | 正式監考認證（Proctored Exam） | 代表性 Agent / 實戰課程 | 考試費用參考 |
 | :--- | :--- | :--- | :--- | :--- |
-| **Google** | [Google Cloud Skills Boost](https://www.cloudskillsboost.google/) / [Grow with Google](https://grow.google/)（Coursera） | • **Generative AI Leader**（商務／PM）<br>• **Professional ML Engineer**（工程師） | Google AI Professional Certificate、Vertex AI & Agent Platform 實作路徑、MLOps 管線實驗室 | Generative AI Leader：\$99 USD<br>Professional ML Engineer：\$200 USD |
-| **Anthropic (Claude)** | [Anthropic Academy](https://academy.claude.com/)（Skilljar，`anthropic.com/learn`） | Pearson VUE 五級認證：<br>• **CCAO-F**（商務應用）<br>• **CCDV-F / P**（API 開發）<br>• **CCAR-F / P**（**Agent 架構師**） | AI Fluency（4D 框架）、Claude Cowork、**Claude Code 101 & In Action**、**Introduction to MCP**、**Agent Skills & Subagents** | CCAO-F：\$99<br>CCDV-F / CCAR-F：\$125<br>CCDV-P / CCAR-P：\$175 |
+| **Google** | [Google Cloud Skills Boost](https://www.cloudskillsboost.google/) / [Grow with Google](https://grow.google/)（Coursera） | • **Generative AI Leader**（商務／PM）<br>• **Professional ML Engineer**（工程師） | Google AI Professional Certificate、Vertex AI & Agent Platform 實作路徑、MLOps 管線實驗室 | Generative AI Leader：$99 USD<br>Professional ML Engineer：$200 USD |
+| **Anthropic (Claude)** | [Anthropic Academy](https://academy.claude.com/)（Skilljar，`anthropic.com/learn`） | Pearson VUE 五級認證：<br>• **CCAO-F**（商務應用）<br>• **CCDV-F / P**（API 開發）<br>• **CCAR-F / P**（**Agent 架構師**） | AI Fluency（4D 框架）、Claude Cowork、**Claude Code 101 & In Action**、**Introduction to MCP**、**Agent Skills & Subagents** | CCAO-F：$99<br>CCDV-F / CCAR-F：$125<br>CCDV-P / CCAR-P：$175 |
 | **OpenAI** | [OpenAI Academy](https://academy.openai.com/)（登入 ChatGPT 帳號即免費） | 目前公開免費版僅發放 **Academy Badge / 結業證書**（測驗 ≥ 80%）；正式認證多屬企業／教育試點 | **Agents and Workflows**、**Codex / SDLC**、Scope AI Solutions、**Evaluate AI Applications** | 課程與測驗免費（非正式監考執照） |
-| **GitHub** | [Microsoft Learn](https://learn.microsoft.com/)（`GH-300T00-A`） / [GitHub Skills](https://skills.github.com/) | Pearson VUE 正式認證：<br>• **GH-300（GitHub Copilot Certification）** | GH-300 官方自學指南、Copilot Agent Mode / 多檔編輯 / CLI / MCP 整合實戰 | 約 \$99 USD（依地區與考試券而異） |
+| **GitHub** | [Microsoft Learn](https://learn.microsoft.com/)（`GH-300T00-A`） / [GitHub Skills](https://skills.github.com/) | Pearson VUE 正式認證：<br>• **GH-300（GitHub Copilot Certification）** | GH-300 官方自學指南、Copilot Agent Mode / 多檔編輯 / CLI / MCP 整合實戰 | 約 $99 USD（依地區與考試券而異） |
 
 ---
 
@@ -75,4 +75,4 @@
    - 想補 **工作流設計與評估思維**：搭配 **OpenAI Academy** 的 `Agents and Workflows` 與 `Evaluate AI Applications`。
 2. **如果要考一張對履歷有加分、門檻合理的認證**：
    - 工程師首選 **GitHub GH-300**（考綱最貼近日常 IDE 與企業合規）或 **Anthropic CCAR-F / CCDV-F**；
-   - PM／商務與管理者首選 **Google Generative AI Leader**（\$99、不考寫扣、系統化建立 AI 策略與治理語言）。
+   - PM／商務與管理者首選 **Google Generative AI Leader**（$99、不考寫扣、系統化建立 AI 策略與治理語言）。

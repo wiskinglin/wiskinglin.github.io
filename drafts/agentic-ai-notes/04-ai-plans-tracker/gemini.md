@@ -2,7 +2,7 @@
 
 > 最後更新：2026-12-08
 
-2026 年底的 Google Gemini 已不再只是單一聊天機器人，而是整合了 **Gemini 4 世代模型**、**Google One 雲端儲存**、**Workspace 辦公 AI**、**Gemini Notebook（原 NotebookLM）**、**Google Flow / Veo 影音工作室**、**Google Colab GPU 算力**與 **Google Antigravity 代理開發平台**的全方位生態系。
+2026 年底的 Google Gemini 已從單一聊天機器人擴展為整合 **Gemini 4 世代模型**、**Google One 雲端儲存**、**Workspace 辦公 AI**、**Gemini Notebook（原 NotebookLM）**、**Google Flow / Veo 影音工作室**、**Google Colab GPU 算力**與 **Google Antigravity 代理開發平台**的完整產品群。
 
 ---
 

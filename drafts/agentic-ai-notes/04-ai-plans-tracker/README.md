@@ -19,9 +19,9 @@
 | :--- | :--- |
 | [mockup.html](./mockup.html) | **Markdown 動態電子書閱讀器**（支援側邊欄目錄、淺色／護眼／深色主題、字體縮放、手機 RWD 表格橫向捲動、上一章／下一章與 URL Hash 分享） |
 | [chapters.json](./chapters.json) | 電子書章節清單設定檔（控制側邊欄順序、標籤與對應 `.md` 檔名） |
-| [overview.md](./overview.md) | 五大 AI 方案橫向比較總表、\$20 預算混搭建議、Google Colab 專區與更新紀錄 |
+| [overview.md](./overview.md) | 五大 AI 方案橫向比較總表、$20 預算混搭建議、Google Colab 專區與更新紀錄 |
 | [claude.md](./claude.md) | Anthropic Claude（Free / Pro / Max / Ultra、共用額度池、Colab 串接） |
 | [openai-chatgpt.md](./openai-chatgpt.md) | OpenAI ChatGPT（Free / Plus / Pro、GPT-6、Codex、Deep Research） |
-| [gemini.md](./gemini.md) | Google Gemini（Free / AI Pro NT\$650 / Ultra、Antigravity、Notebook、Colab 200 CU） |
-| [grok.md](./grok.md) | xAI Grok（Free / Plus \$8 / Premium \$30＋Cursor Pro、Grok Bot） |
+| [gemini.md](./gemini.md) | Google Gemini（Free / AI Pro NT$650 / Ultra、Antigravity、Notebook、Colab 200 CU） |
+| [grok.md](./grok.md) | xAI Grok（Free / Plus $8 / Premium $30＋Cursor Pro、Grok Bot） |
 | [perplexity.md](./perplexity.md) | Perplexity AI（Free / Pro / Max、多模型切換、Deep Research、Comet） |

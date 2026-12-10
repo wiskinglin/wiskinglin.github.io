@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>五大主流 AI 訂閱方案追蹤手冊｜KLIO</title>
+  <title>AI 訂閱方案追蹤手冊｜KLIO</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
@@ -86,10 +86,10 @@
     .reader-content {
       font-size: var(--reader-font-size);
       line-height: 1.8;
-      word-break: break-word;
+      overflow-wrap: break-word;
     }
     .reader-content h1 {
-      font-size: 1.75em;
+      font-size: 1.65em;
       font-weight: 800;
       line-height: 1.3;
       margin-bottom: 0.75em;
@@ -97,7 +97,7 @@
       border-bottom: 2px solid var(--border);
     }
     .reader-content h2 {
-      font-size: 1.35em;
+      font-size: 1.3em;
       font-weight: 700;
       line-height: 1.35;
       margin-top: 2em;
@@ -106,13 +106,13 @@
       border-bottom: 1px solid var(--border);
     }
     .reader-content h3 {
-      font-size: 1.12em;
+      font-size: 1.1em;
       font-weight: 700;
       margin-top: 1.5em;
       margin-bottom: 0.55em;
     }
     .reader-content h4 {
-      font-size: 1.02em;
+      font-size: 1em;
       font-weight: 700;
       margin-top: 1.25em;
       margin-bottom: 0.4em;
@@ -137,7 +137,7 @@
     }
     .reader-content ul, .reader-content ol {
       margin: 0.85em 0 1.25em 0;
-      padding-left: 1.5em;
+      padding-left: 1.4em;
     }
     .reader-content ul { list-style-type: disc; }
     .reader-content ol { list-style-type: decimal; }
@@ -172,12 +172,22 @@
       font-size: 0.86em;
     }
 
-    /* 表格 RWD 橫向捲動（保護 390px 手機版不爆版） */
+    /* 表格 RWD 橫向捲動（保護 375px 手機版不爆版，第一欄不強制斷字） */
+    .table-block {
+      margin: 1.25em 0;
+    }
+    .table-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
     .table-wrap {
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      margin: 1.25em 0;
       border: 1px solid var(--border);
       border-radius: 10px;
       background-color: var(--surface);
@@ -186,13 +196,23 @@
       width: 100%;
       border-collapse: collapse;
       font-size: 0.9em;
-      min-width: 560px;
+      min-width: 680px;
+    }
+    .reader-content table.wide-table {
+      min-width: 860px;
     }
     .reader-content th, .reader-content td {
       padding: 0.7em 0.85em;
       border-bottom: 1px solid var(--border);
       text-align: left;
       vertical-align: top;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    .reader-content th:first-child,
+    .reader-content td:first-child {
+      white-space: nowrap;
+      font-weight: 600;
     }
     .reader-content thead th {
       background-color: var(--surface-muted);
@@ -212,23 +232,23 @@
 <body class="theme-light min-h-screen flex flex-col" id="bodyElement">
 
   <!-- 頂部導覽列 -->
-  <header class="nav-bar border-b fixed top-0 inset-x-0 z-40 h-14 px-3 sm:px-5 flex items-center justify-between shadow-sm">
-    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+  <header class="nav-bar border-b fixed top-0 inset-x-0 z-40 h-14 px-3 sm:px-5 flex items-center justify-between gap-2 shadow-sm">
+    <div class="flex items-center gap-2 min-w-0">
       <button onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-black/5 transition-colors shrink-0" title="章節目錄" aria-label="開啟目錄">
-        <i class="fas fa-bars text-lg"></i>
+        <i class="fas fa-bars text-base"></i>
       </button>
       <div class="min-w-0">
-        <h1 id="book-title" class="text-sm sm:text-base font-bold truncate">五大主流 AI 訂閱方案追蹤手冊</h1>
-        <p id="book-subtitle" class="text-[11px] opacity-65 truncate hidden sm:block">直接讀取資料夾內的 Markdown 檔案・持續更新</p>
+        <h1 id="book-title" class="text-sm sm:text-base font-bold truncate">AI 方案追蹤手冊</h1>
+        <p id="book-subtitle" class="text-[11px] opacity-65 truncate hidden sm:block">Free vs. $20 級距・持續更新版</p>
       </div>
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
       <!-- 字體大小 -->
       <div class="flex items-center border rounded-lg overflow-hidden" style="border-color: var(--border);">
-        <button onclick="changeFontSize(-1)" class="px-2.5 py-1 text-xs sm:text-sm hover:bg-black/5 transition-colors" title="縮小字體">A-</button>
-        <div class="w-px h-5" style="background-color: var(--border);"></div>
-        <button onclick="changeFontSize(1)" class="px-2.5 py-1 text-xs sm:text-sm hover:bg-black/5 transition-colors" title="放大字體">A+</button>
+        <button onclick="changeFontSize(-1)" class="px-2 py-1 text-xs hover:bg-black/5 transition-colors" title="縮小字體">A-</button>
+        <div class="w-px h-4" style="background-color: var(--border);"></div>
+        <button onclick="changeFontSize(1)" class="px-2 py-1 text-xs hover:bg-black/5 transition-colors" title="放大字體">A+</button>
       </div>
 
       <!-- 主題切換（淺色 / 護眼 / 深色） -->
@@ -250,7 +270,7 @@
   <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 w-72 z-50 lg:z-30 transition-transform duration-200 ease-in-out pt-14 flex flex-col shadow-xl lg:shadow-none">
     <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border);">
       <div>
-        <h2 class="text-sm font-bold tracking-wide uppercase opacity-75">章節目錄（Markdown）</h2>
+        <h2 class="text-sm font-bold tracking-wide opacity-80">章節目錄</h2>
         <p id="updated-badge" class="text-xs opacity-60 mt-0.5">載入中...</p>
       </div>
       <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded hover:bg-black/5" aria-label="關閉目錄">
@@ -260,10 +280,6 @@
     <nav class="flex-1 overflow-y-auto p-3">
       <ul id="toc-list" class="space-y-1"></ul>
     </nav>
-    <div class="p-3 border-t text-xs opacity-65 flex items-center justify-between" style="border-color: var(--border);">
-      <span><i class="fas fa-file-alt mr-1"></i>資料源：<code>chapters.json</code></span>
-      <button onclick="reloadCurrentChapter()" class="underline hover:opacity-100" title="重新讀取 MD">重新載入</button>
-    </div>
   </aside>
 
   <!-- 手機版側邊欄遮罩 -->
@@ -271,16 +287,16 @@
 
   <!-- 閱讀主內容區 -->
   <main class="flex-grow pt-20 pb-20 px-4 sm:px-8 lg:pl-80 flex justify-center">
-    <div class="w-full max-w-3xl">
-      <!-- 來源檔名提示列 -->
-      <div class="flex items-center justify-between text-xs opacity-65 mb-4 pb-2 border-b" style="border-color: var(--border);">
-        <span id="source-file-label"><i class="fab fa-markdown mr-1"></i>讀取中...</span>
+    <div class="w-full max-w-4xl">
+      <!-- 章節頂部標籤列（僅顯示對讀者有意義的資訊） -->
+      <div class="flex items-center justify-between text-xs opacity-70 mb-4 pb-2 border-b" style="border-color: var(--border);">
+        <span id="chapter-breadcrumb">載入中...</span>
         <span id="chapter-badge-label" class="px-2 py-0.5 rounded-full font-medium" style="background-color: var(--surface-muted);"></span>
       </div>
 
-      <!-- Markdown 渲染容器 -->
+      <!-- 內容渲染容器 -->
       <article id="reader-content" class="reader-content transition-opacity duration-200">
-        <p class="opacity-60">正在讀取 Markdown 內容...</p>
+        <p class="opacity-60">正在載入章節內容...</p>
       </article>
     </div>
   </main>
@@ -289,11 +305,11 @@
   <footer class="nav-bar border-t fixed bottom-0 inset-x-0 lg:left-72 z-30 h-14 px-4 flex items-center justify-between">
     <button id="prev-btn" onclick="prevChapter()" class="px-3 py-1.5 rounded-lg hover:bg-black/5 transition-colors flex items-center gap-2 text-sm font-medium">
       <i class="fas fa-chevron-left text-xs"></i>
-      <span id="prev-label">上一章</span>
+      <span>上一章</span>
     </button>
     <span id="chapter-indicator" class="text-xs sm:text-sm opacity-65 font-mono">- / -</span>
     <button id="next-btn" onclick="nextChapter()" class="px-3 py-1.5 rounded-lg hover:bg-black/5 transition-colors flex items-center gap-2 text-sm font-medium">
-      <span id="next-label">下一章</span>
+      <span>下一章</span>
       <i class="fas fa-chevron-right text-xs"></i>
     </button>
   </footer>
@@ -306,12 +322,8 @@
     const savedTheme = localStorage.getItem('ai-tracker-theme') || 'theme-light';
     const mdCache = new Map();
 
-    // 設定 marked 選項（支援 GFM 表格與換行）
     if (window.marked) {
-      marked.setOptions({
-        gfm: true,
-        breaks: false
-      });
+      marked.setOptions({ gfm: true, breaks: false });
     }
 
     function applyPreferences() {
@@ -368,15 +380,30 @@
     }
 
     function postProcessMarkdownDom(container) {
-      // 1. 將所有 table 包在橫向捲動容器內，確保手機 390px 不破版
+      // 1. 將所有 table 包在橫向捲動容器內，多欄寬表自動套用較寬最小寬度避免擠壓斷字
       container.querySelectorAll('table').forEach(table => {
+        const colCount = table.querySelectorAll('thead th').length;
+        if (colCount >= 6) {
+          table.classList.add('wide-table');
+        }
+        const block = document.createElement('div');
+        block.className = 'table-block';
+
+        if (colCount >= 4) {
+          const hint = document.createElement('div');
+          hint.className = 'table-hint';
+          hint.innerHTML = '<i class="fas fa-arrows-left-right text-[11px]"></i><span>表格可左右滑動檢視完整欄位</span>';
+          block.appendChild(hint);
+        }
+
         const wrap = document.createElement('div');
         wrap.className = 'table-wrap';
-        table.parentNode.insertBefore(wrap, table);
+        table.parentNode.insertBefore(block, table);
         wrap.appendChild(table);
+        block.appendChild(wrap);
       });
 
-      // 2. 處理連結：站外連結開新分頁；若指向本資料夾其他 .md 則自動切換章節
+      // 2. 站外連結開新分頁；同資料夾 .md 連結自動切換章節
       container.querySelectorAll('a[href]').forEach(a => {
         const href = a.getAttribute('href');
         if (!href) return;
@@ -401,15 +428,14 @@
       currentChapterIndex = index;
       const chapter = chapters[index];
       const contentDiv = document.getElementById('reader-content');
-      const sourceLabel = document.getElementById('source-file-label');
+      const breadcrumb = document.getElementById('chapter-breadcrumb');
       const badgeLabel = document.getElementById('chapter-badge-label');
 
       contentDiv.style.opacity = '0.35';
-      sourceLabel.innerHTML = `<i class="fab fa-markdown mr-1"></i>來源檔案：<code>${chapter.file}</code>`;
+      breadcrumb.textContent = `第 ${index + 1} 章・${chapter.title}`;
       badgeLabel.textContent = chapter.badge || '';
       badgeLabel.style.display = chapter.badge ? 'inline-block' : 'none';
 
-      // 同步 URL hash 方便分享與重整保留位置
       if (window.location.hash !== `#${chapter.id}`) {
         history.replaceState(null, '', `#${chapter.id}`);
       }
@@ -420,7 +446,7 @@
           mdText = mdCache.get(chapter.file);
         } else {
           const res = await fetch(`./${chapter.file}?t=${Date.now()}`);
-          if (!res.ok) throw new Error(`HTTP ${res.status} (${chapter.file})`);
+          if (!res.ok) throw new Error(`無法載入章節內容`);
           mdText = await res.text();
           mdCache.set(chapter.file, mdText);
         }
@@ -430,12 +456,8 @@
       } catch (err) {
         contentDiv.innerHTML = `
           <div class="p-5 rounded-xl border" style="border-color: var(--border); background-color: var(--surface);">
-            <h2 style="margin-top:0; border:none;">無法讀取 <code>${chapter.file}</code></h2>
-            <p>錯誤訊息：<code>${err.message}</code></p>
-            <p class="text-sm opacity-80">
-              如果你是直接雙擊本機 <code>mockup.html</code>（<code>file://</code> 協議），瀏覽器會因安全性限制阻擋讀取同資料夾的 <code>.md</code> 檔。<br>
-              請在網站根目錄啟動本機伺服器（例如 <code>python -m http.server 8000</code> 或 VS Code Live Server），或在 GitHub Pages 上開啟即可自動讀取所有最新 Markdown！
-            </p>
+            <h2 style="margin-top:0; border:none;">目前無法載入本章節</h2>
+            <p class="text-sm opacity-80">若你在本機直接雙擊開啟此頁，瀏覽器會阻擋讀取同資料夾的文章檔案。請改用本機預覽伺服器或直接透過 GitHub Pages 開啟。</p>
           </div>
         `;
       } finally {
@@ -444,10 +466,6 @@
         updateControls();
         renderSidebar();
       }
-    }
-
-    function reloadCurrentChapter() {
-      loadChapter(currentChapterIndex, true);
     }
 
     function updateControls() {
@@ -468,7 +486,6 @@
       if (currentChapterIndex < chapters.length - 1) loadChapter(currentChapterIndex + 1);
     }
 
-    // 鍵盤左右鍵切換章節
     document.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') prevChapter();
@@ -479,7 +496,7 @@
       applyPreferences();
       try {
         const res = await fetch(`./chapters.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error(`無法載入 chapters.json (HTTP ${res.status})`);
+        if (!res.ok) throw new Error('無法載入目錄');
         manifest = await res.json();
         chapters = manifest.chapters || [];
 
@@ -491,7 +508,7 @@
           document.getElementById('book-subtitle').textContent = manifest.subtitle;
         }
         if (manifest.updatedAt) {
-          document.getElementById('updated-badge').textContent = `最後更新：${manifest.updatedAt}`;
+          document.getElementById('updated-badge').textContent = `更新於 ${manifest.updatedAt}`;
         }
 
         const hashId = window.location.hash.replace(/^#/, '');
@@ -501,9 +518,8 @@
       } catch (err) {
         document.getElementById('reader-content').innerHTML = `
           <div class="p-5 rounded-xl border" style="border-color: var(--border); background-color: var(--surface);">
-            <h2 style="margin-top:0; border:none;">請透過 HTTP 伺服器或 GitHub Pages 開啟</h2>
-            <p>無法自動讀取 <code>chapters.json</code>（<code>${err.message}</code>）。</p>
-            <p class="text-sm opacity-80">在專案根目錄執行 <code>python -m http.server 8000</code> 後，瀏覽 <code>http://localhost:8000/drafts/agentic-ai-notes/04-ai-plans-tracker/mockup.html</code> 即可即時閱讀此資料夾內的所有 <code>.md</code> 檔案。</p>
+            <h2 style="margin-top:0; border:none;">請透過網頁伺服器開啟閱讀器</h2>
+            <p class="text-sm opacity-80">本閱讀器會自動載入最新章節，請透過 GitHub Pages 或本機 HTTP 伺服器開啟。</p>
           </div>
         `;
       }

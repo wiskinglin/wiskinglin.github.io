@@ -23,7 +23,7 @@
 
 ```text
 drafts/agentic-ai-notes/
-├── README.md                                  # 👈 你現在看的地方：四大主題總導覽
+├── README.md                                  # 四大主題總導覽
 ├── shared-notes.md                            # 共用附錄：出發點、白話名詞表、站上舊文盤點
 │
 ├── 01-industry-playbooks/                     # 【主題 1】大廠與 AI Summit 實戰案例庫
@@ -50,7 +50,7 @@ drafts/agentic-ai-notes/
     ├── README.md
     ├── mockup.html                            # 仿 tools/ebook.html：動態讀取 .md 的電子書閱讀器
     ├── chapters.json                          # 章節目錄設定檔
-    ├── overview.md                            # 五大方案總覽、\$20 混搭與 Colab 專區
+    ├── overview.md                            # 五大方案總覽、$20 混搭與 Colab 專區
     ├── claude.md                              # Anthropic Claude
     ├── openai-chatgpt.md                      # OpenAI / ChatGPT
     ├── gemini.md                              # Google Gemini & Colab
