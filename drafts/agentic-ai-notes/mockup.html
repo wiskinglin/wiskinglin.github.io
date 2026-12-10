@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI 方案追蹤手冊｜KLIO</title>
+  <title>Agentic AI 筆記｜KLIO</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -114,6 +114,19 @@
     .toc-btn:hover { background-color: var(--surface-muted); }
     .toc-btn.active { background-color: var(--accent-soft); color: var(--accent); font-weight: 500; }
     .toc-badge { color: var(--text-muted); background-color: var(--surface-muted); }
+    .toc-group + .toc-group { margin-top: 0.35rem; }
+    .toc-group > summary {
+      list-style: none; cursor: pointer; user-select: none;
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.55rem 0.75rem; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; color: var(--text-muted);
+    }
+    .toc-group > summary::-webkit-details-marker { display: none; }
+    .toc-group > summary:hover { background-color: var(--surface-muted); }
+    .toc-group > summary .fa-chevron-right { font-size: 0.65rem; transition: transform .15s; }
+    .toc-group[open] > summary .fa-chevron-right { transform: rotate(90deg); }
+    .toc-group.has-active > summary { color: var(--text); }
+    .toc-group ul { padding-left: 0.5rem; }
 
     /* ===== 閱讀區：文字欄維持舒適行長，表格可放寬 ===== */
     .reader-content {
@@ -235,7 +248,7 @@
         <i class="fas fa-bars text-lg"></i>
       </button>
       <div class="min-w-0">
-        <h1 id="book-title" class="text-[15px] sm:text-base font-semibold truncate">AI 方案追蹤手冊</h1>
+        <h1 id="book-title" class="text-[15px] sm:text-base font-semibold truncate">Agentic AI 筆記</h1>
         <p id="book-subtitle" class="text-[11px] truncate hidden sm:block" style="color: var(--text-muted);"></p>
       </div>
     </div>
@@ -274,6 +287,7 @@
 
   <!-- 閱讀主內容區 -->
   <main class="page-main flex-grow pt-20 pb-24 px-4 sm:px-8">
+    <p id="group-label" class="mx-auto mb-3 text-xs" style="max-width: calc(var(--reader-font-size) * 42); color: var(--text-muted);"></p>
     <article id="reader-content" class="reader-content transition-opacity duration-200 mx-auto" style="max-width: 72rem;">
       <p style="color: var(--text-muted);">內容載入中…</p>
     </article>
@@ -296,9 +310,11 @@
     const DESKTOP_MIN = 1024;
     const CARD_COL_EM = 7.5; // 每欄至少需要的寬度（em），不足時改用卡片
 
-    let chapters = [];
+    let groups = [];   // [{ id, title, chapters: [...] }]
+    let chapters = []; // 攤平後的章節，供上一章 / 下一章使用（每筆帶 groupIndex）
     let currentChapterIndex = 0;
-    let fontSize = Number(localStorage.getItem('ai-tracker-font-size')) || 17;
+    const openGroups = new Set();
+    let fontSize = Number(localStorage.getItem('agentic-notes-font-size')) || 17;
     const mdCache = new Map();
 
     if (window.marked) marked.setOptions({ gfm: true, breaks: false });
@@ -313,20 +329,20 @@
       document.querySelectorAll('.theme-dot').forEach(btn => {
         btn.setAttribute('aria-pressed', btn.dataset.theme === themeName ? 'true' : 'false');
       });
-      if (persist) localStorage.setItem('ai-tracker-theme', themeName);
+      if (persist) localStorage.setItem('agentic-notes-theme', themeName);
     }
 
     function changeFontSize(delta) {
       fontSize = Math.max(14, Math.min(24, fontSize + delta));
       document.documentElement.style.setProperty('--reader-font-size', `${fontSize}px`);
-      localStorage.setItem('ai-tracker-font-size', String(fontSize));
+      localStorage.setItem('agentic-notes-font-size', String(fontSize));
       layoutTables();
     }
 
     /* ---------- 側邊欄 ---------- */
     function setSidebar(open) {
       document.body.classList.toggle('sidebar-open', open);
-      if (isDesktop()) localStorage.setItem('ai-tracker-sidebar', open ? 'open' : 'closed');
+      if (isDesktop()) localStorage.setItem('agentic-notes-sidebar', open ? 'open' : 'closed');
     }
     function toggleSidebar() {
       setSidebar(!document.body.classList.contains('sidebar-open'));
@@ -335,15 +351,36 @@
       if (!isDesktop()) setSidebar(false);
     }
 
-    function renderSidebar() {
-      document.getElementById('toc-list').innerHTML = chapters.map((ch, idx) => `
+    function renderChapterItem(ch) {
+      const idx = chapters.indexOf(ch);
+      return `
         <li>
           <button onclick="loadChapter(${idx}); closeSidebarOnMobile();"
-            class="toc-btn w-full text-left px-3 py-2.5 rounded-lg transition-colors flex items-center justify-between gap-2 text-sm ${idx === currentChapterIndex ? 'active' : ''}">
+            class="toc-btn w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center justify-between gap-2 text-sm ${idx === currentChapterIndex ? 'active' : ''}">
             <span class="truncate">${ch.title}</span>
             ${ch.badge ? `<span class="toc-badge text-[11px] px-1.5 py-0.5 rounded shrink-0">${ch.badge}</span>` : ''}
           </button>
+        </li>`;
+    }
+
+    // 依資料夾分組，可個別展開 / 收合；目前章節所在的分組自動展開
+    function renderSidebar() {
+      const current = chapters[currentChapterIndex];
+      if (current) openGroups.add(current.groupIndex);
+      const list = document.getElementById('toc-list');
+      list.innerHTML = groups.map((g, gi) => `
+        <li>
+          <details class="toc-group ${current && current.groupIndex === gi ? 'has-active' : ''}" data-group="${gi}" ${openGroups.has(gi) ? 'open' : ''}>
+            <summary><i class="fas fa-chevron-right"></i><span class="truncate">${g.title}</span></summary>
+            <ul class="space-y-0.5 mt-0.5">${g.chapters.map(renderChapterItem).join('')}</ul>
+          </details>
         </li>`).join('');
+      list.querySelectorAll('.toc-group').forEach(el => {
+        el.addEventListener('toggle', () => {
+          const gi = Number(el.dataset.group);
+          if (el.open) openGroups.add(gi); else openGroups.delete(gi);
+        });
+      });
     }
 
     /* ---------- 表格：包裝 + 產生卡片版 ---------- */
@@ -395,19 +432,40 @@
       });
     }
 
-    function wireLinks(container) {
+    // 把 md 裡的相對路徑（相對於該 md 檔）轉成相對於閱讀器的路徑；穿出本資料夾則回傳 null
+    function resolveFromFile(baseFile, href) {
+      const base = new URL(baseFile, 'https://reader.local/');
+      const url = new URL(href, base);
+      if (url.origin !== base.origin) return null;
+      return { path: decodeURIComponent(url.pathname.slice(1)), hash: url.hash };
+    }
+
+    function wireLinks(container, baseFile) {
       container.querySelectorAll('a[href]').forEach(a => {
         const href = a.getAttribute('href');
-        if (/^https?:\/\//i.test(href)) {
+        if (/^[a-z]+:/i.test(href)) {
           a.setAttribute('target', '_blank');
           a.setAttribute('rel', 'noopener noreferrer');
           return;
         }
-        if (!href.includes('.md')) return;
-        const cleanName = href.split('#')[0].replace(/^\.\//, '');
-        const targetIdx = chapters.findIndex(c => c.file === cleanName);
-        if (targetIdx === -1) return;
-        a.addEventListener('click', e => { e.preventDefault(); loadChapter(targetIdx); });
+        if (href.startsWith('#')) return;
+        const target = resolveFromFile(baseFile, href);
+        if (!target) return;
+        // 指向資料夾時當作該資料夾的 README.md
+        const mdPath = target.path.endsWith('/') || target.path === '' ? `${target.path}README.md` : target.path;
+        const targetIdx = chapters.findIndex(c => c.file === mdPath);
+        if (targetIdx !== -1) {
+          a.setAttribute('href', `#${chapters[targetIdx].id}`);
+          a.addEventListener('click', e => { e.preventDefault(); loadChapter(targetIdx); });
+          return;
+        }
+        a.setAttribute('href', `./${target.path}${target.hash}`); // 其他檔案（圖片、html）改成從閱讀器出發的路徑
+      });
+      container.querySelectorAll('img[src]').forEach(img => {
+        const src = img.getAttribute('src');
+        if (/^[a-z]+:/i.test(src)) return;
+        const target = resolveFromFile(baseFile, src);
+        if (target) img.setAttribute('src', `./${target.path}`);
       });
     }
 
@@ -418,6 +476,7 @@
       const chapter = chapters[index];
       const contentDiv = document.getElementById('reader-content');
       contentDiv.style.opacity = '0.35';
+      document.getElementById('group-label').textContent = groups[chapter.groupIndex]?.title || '';
 
       if (window.location.hash !== `#${chapter.id}`) history.replaceState(null, '', `#${chapter.id}`);
 
@@ -431,7 +490,7 @@
         }
         contentDiv.innerHTML = marked.parse(mdText);
         wrapTables(contentDiv);
-        wireLinks(contentDiv);
+        wireLinks(contentDiv, chapter.file);
         layoutTables();
       } catch (err) {
         contentDiv.innerHTML = `
@@ -476,15 +535,16 @@
 
     async function init() {
       document.documentElement.style.setProperty('--reader-font-size', `${fontSize}px`);
-      setTheme(localStorage.getItem('ai-tracker-theme') || 'theme-light', false);
+      setTheme(localStorage.getItem('agentic-notes-theme') || 'theme-light', false);
       // 預設收起（同 ebook.html）；桌機記住上次狀態
-      setSidebar(isDesktop() && localStorage.getItem('ai-tracker-sidebar') === 'open');
+      setSidebar(isDesktop() && localStorage.getItem('agentic-notes-sidebar') === 'open');
 
       try {
         const res = await fetch(`./chapters.json?t=${Date.now()}`);
         if (!res.ok) throw new Error(`chapters.json HTTP ${res.status}`);
         const manifest = await res.json();
-        chapters = manifest.chapters || [];
+        groups = manifest.groups || [];
+        chapters = groups.flatMap((g, gi) => g.chapters.map(ch => Object.assign(ch, { groupIndex: gi })));
         if (manifest.title) {
           document.getElementById('book-title').textContent = manifest.title;
           document.title = `${manifest.title}｜KLIO`;
@@ -492,7 +552,7 @@
         if (manifest.subtitle) document.getElementById('book-subtitle').textContent = manifest.subtitle;
         if (manifest.updatedAt) document.getElementById('updated-badge').textContent = `更新於 ${manifest.updatedAt}`;
 
-        const hashId = window.location.hash.replace(/^#/, '');
+        const hashId = decodeURIComponent(window.location.hash.replace(/^#/, ''));
         renderSidebar();
         await loadChapter(Math.max(0, chapters.findIndex(c => c.id === hashId)));
       } catch (err) {

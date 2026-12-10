@@ -13,7 +13,7 @@
 | **[01-industry-playbooks/](./01-industry-playbooks/)** | **主題 1：大廠與 AI Summit 實戰案例庫** | 純蒐集 AI Summit、Lead Engineer、PM 的 Agentic AI 導入實戰（SpaceX 11,000 PR、Claude Code、OpenAI Codex、GitHub Agent HQ、Stripe/Ramp/Shopify），**不含訂閱方案比較** | 🟡 已獨立拆檔，待持續補齊 Claude Code PM 與各場 AI Summit 深度案例 |
 | **[02-local-hardware-and-apps/](./02-local-hardware-and-apps/)** | **主題 2：本機硬體裝置 → 應用 App 完整盤點** | 從硬體裝置規格（雙 RTX 3060 6GB / Mac mini / Mac Studio / NVIDIA DGX Spark）一路盤點到本機 LLM App（LM Studio / Ollama / llama.cpp / vLLM / MLX）與多模態 App（Draw Things / ComfyUI / Whisper / TTS / OCR） | 🟢 硬體＋LLM App＋多模態 App 三層素材齊全 |
 | **[03-agent-frameworks-and-skills/](./03-agent-frameworks-and-skills/)** | **主題 3：從硬體與軟體往上延伸 → Agent 框架、工作資料夾與官方課程技能** | 承接主題 2 往上延伸：主流 Agent 框架生態、跨平台工作資料夾與 `SKILL.md` 標準，以及 **Google / Anthropic / OpenAI / GitHub 官方線上課程與認證技能分析** | 🟢 框架＋規範＋四大廠課程認證分析皆已完成 |
-| **[04-ai-plans-tracker/](./04-ai-plans-tracker/)** | **主題 4：AI 訂閱方案追蹤專頁（Markdown 電子書）** | 集中 Claude / ChatGPT / Gemini / Grok / Perplexity 方案與 Colab 混搭；內建仿 `tools/ebook.html` 的 **[mockup.html](./04-ai-plans-tracker/mockup.html)**，直接動態讀取資料夾內 `.md` 檔 | 🟢 電子書閱讀器與六章 Markdown 皆已完成，日後直接更新 `.md` 即可 |
+| **[04-ai-plans-tracker/](./04-ai-plans-tracker/)** | **主題 4：AI 訂閱方案追蹤專頁** | 集中 Claude / ChatGPT / Gemini / Grok / Perplexity 方案與 Colab 混搭 | 🟢 六章 Markdown 皆已完成，由根目錄 **[mockup.html](./mockup.html)** 統一閱讀 |
 
 > 共用的白話名詞翻譯、KLIO 站上舊文盤點與隨手靈感，統一放在根目錄的 **[shared-notes.md](./shared-notes.md)**。
 
@@ -23,6 +23,9 @@
 
 ```text
 drafts/agentic-ai-notes/
+├── mockup.html                                # 動態讀取本資料夾所有 .md 的電子書閱讀器
+├── chapters.json                              # 全資料夾分組目錄設定檔
+├── build-chapters.ps1                         # 自動掃描 .md 並更新 chapters.json 的腳本
 ├── README.md                                  # 四大主題總導覽
 ├── shared-notes.md                            # 共用附錄：出發點、白話名詞表、站上舊文盤點
 │
@@ -46,10 +49,8 @@ drafts/agentic-ai-notes/
 │   ├── workspace-and-skills.md                # AGENTS.md / CLAUDE.md / SKILL.md / Hooks / Subagents
 │   └── official-courses-and-certs.md          # Google / Claude / OpenAI / GitHub 課程認證與五大核心技能
 │
-└── 04-ai-plans-tracker/                       # 【主題 4】AI 訂閱方案追蹤專頁（Markdown 電子書）
+└── 04-ai-plans-tracker/                       # 【主題 4】AI 訂閱方案追蹤專頁
     ├── README.md
-    ├── mockup.html                            # 仿 tools/ebook.html：動態讀取 .md 的電子書閱讀器
-    ├── chapters.json                          # 章節目錄設定檔
     ├── overview.md                            # 五大方案總覽、$20 混搭與 Colab 專區
     ├── claude.md                              # Anthropic Claude
     ├── openai-chatgpt.md                      # OpenAI / ChatGPT
@@ -62,7 +63,7 @@ drafts/agentic-ai-notes/
 
 ## 三、日後維護 SOP
 
-1. **更新訂閱方案**：直接改 `04-ai-plans-tracker/<平台>.md` 與 `overview.md`，開啟 `mockup.html` 即自動呈現最新版本；新增平台只需放 `.md` 並在 `chapters.json` 加一筆。
+1. **更新或新增文章**：直接編輯或新增任一資料夾內的 `.md` 檔；若新增或刪除檔案，執行 `powershell -ExecutionPolicy Bypass -File drafts/agentic-ai-notes/build-chapters.ps1` 更新 `chapters.json`，開啟根目錄 `mockup.html` 即可閱讀全部內容。
 2. **新增大廠案例**：在 `01-industry-playbooks/` 新增一案一檔，並補進該資料夾 `README.md`。
 3. **每次整理告一段落**：執行主題獨立 commit：
    ```powershell
