@@ -193,3 +193,16 @@ GitHub 支援多層級指令設定，確保本機 Copilot 與雲端 Coding Agent
    格式排版、型別檢查、敏感檔案保護、禁止直接推送 `main` 等硬性規定，應落實為 **Linter、Git Hooks、CI 檢查、Agent Hooks 或 GitHub `safe-outputs`**；Markdown 規則僅用來說明「為什麼與怎麼修」，確保零幻覺執行。
 5. **將規則與技能納入 Code Review 與 CI 稽核**：
    把 `AGENTS.md`、`.cursor/rules/`、`.github/instructions/` 與 `skills/` 視為正式程式碼資產，隨 PR 一起審查與更新；當 CI 或審查發現代理反覆犯錯時，直接修訂對應的規則或技能，形成團隊級的持續改進閉環。
+
+
+---
+
+## 參考資料（官方來源）
+
+- **[官方文件]** Cursor — [cursor.com/docs](https://cursor.com/docs) ｜ [Rules 文件](https://cursor.com/docs/context/rules) ｜ [Cloud Agents](https://cursor.com/docs/cloud-agent)
+- **[官方部落格 / 影片]** GitHub Agent HQ — [Welcome home, agents](https://blog.github.com/news-insights/company-news/welcome-home-agents/) ｜ [Introducing Agent HQ mission control（YouTube）](https://www.youtube.com/watch?v=KniyIrpTDE8)
+- **[官方文件 / 開源]** GitHub Agentic Workflows — [About GitHub Agentic Workflows](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/about-github-agentic-workflows) ｜ [github.com/github/gh-aw](https://github.com/github/gh-aw)
+- **[官方文件 / 開源]** OpenClaw — [openclaw.ai](https://openclaw.ai) ｜ [docs.openclaw.ai](https://docs.openclaw.ai) ｜ [github.com/openclaw/openclaw](https://github.com/openclaw/openclaw)
+- **[官方文件 / 開源]** Hermes Agent（Nous Research）— [hermes-agent.nousresearch.com](https://hermes-agent.nousresearch.com/) ｜ [github.com/NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)
+- **[官方網站 / 新聞室]** Meta Muse — [muse.ai](https://muse.ai) ｜ [Meta Newsroom](https://about.fb.com/)
+- **[開放標準]** `AGENTS.md` — [agents.md](https://agents.md/) ｜ `SKILL.md` — [agentskills.io](https://agentskills.io/)

@@ -86,3 +86,12 @@
 | **價格級距定位** | 沒有 $20 檔位：**Plus（$8/月）** 偏向 X 社群輕度入門；**Premium（$30/月，年繳 $25/月）** 雖比競品 $20 檔位貴 $10，但一次打包 **Grok 旗艦＋Grok Bot＋Cursor Pro＋X Premium+**，在「同時需要寫程式 IDE、社群即時情報與雲端代理」的場景下具備極高整合性價比。 |
 | **最適合誰** | 1. **重度 X 使用者、創作者與科技／金融情報追蹤者**：需要即時結合 X 社群動態與網頁搜尋。<br>2. **想用單一帳單搞定「聊天＋影音生成＋AI IDE＋雲端 Bot」的開發者與獨立創業者**：特別是願意以 Grok 系列作為主力模型、同時重度使用 Cursor 與 Grok Bot 的族群。<br>3. **重視背景自動化與多步驟營運任務的使用者**：Premium 級距即可啟用自帶雲端 Linux 環境的 Grok Bot。 |
 | **較不適合誰** | 1. **嚴格鎖定 $20 預算、且不需要 X 平台福利的純聊天用戶**（ChatGPT Plus / Claude Pro / Gemini AI Pro 單價更低）。<br>2. **在 Cursor 內高度依賴 Claude 或 GPT 模型、不願額外按 API 儲值（Top-ups）的重度開發者**（應審慎評估是否維持獨立訂閱或直購對應模型原廠方案）。 |
+
+
+---
+
+## 參考資料（官方來源）
+
+- **[官方主站 / 方案]** xAI Grok — [grok.com](https://grok.com) ｜ [grok.com/pricing](https://grok.com/pricing) ｜ [X 訂閱管理](https://x.com/i/premium_sign_up)
+- **[官方開發者文件 / 開源]** [x.ai](https://x.ai) ｜ [docs.x.ai](https://docs.x.ai) ｜ [console.x.ai](https://console.x.ai) ｜ [Grok Build（GitHub）](https://github.com/xai-org/grok-build)
+- **[整合夥伴官方]** Cursor — [cursor.com](https://cursor.com)

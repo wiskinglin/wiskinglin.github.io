@@ -156,3 +156,12 @@ Perplexity 的個人訂閱分為 **Free**、**Pro** 與高階 **Max** 三個級�
 - 它用**強制行內引用**解決了通用聊天機器人最惱人的幻覺查證成本。
 - 它以**多模型切換 + Deep Research + Labs + Comet 瀏覽器代理**，將「搜尋 → 閱讀 → 整理 → 產出報告／表格」串成一條完整管線。
 - 如果個人預算只打算配置一到兩個 $20 級距工具，**「一個主力推理／寫程式平台 + 一個 Perplexity Pro 負責聯網研究與查證」**，是目前實務上最互補、投資報酬率最高的雙軌組合；至於 $200/月的 Max，則僅建議給每天大量執行 Deep Research、高頻使用 Labs 與 Comet 代理的重度專業研究人員評估。
+
+
+---
+
+## 參考資料（官方來源）
+
+- **[官方主站 / 方案]** Perplexity AI — [perplexity.ai](https://www.perplexity.ai/) ｜ [Pro 方案頁](https://www.perplexity.ai/pro) ｜ [Introducing Perplexity Max](https://www.perplexity.ai/hub/blog/introducing-perplexity-max)
+- **[官方功能公告]** [Comet 瀏覽器](https://www.perplexity.ai/comet) ｜ [Introducing Deep Research](https://www.perplexity.ai/hub/blog/introducing-perplexity-deep-research) ｜ [Introducing Perplexity Labs](https://www.perplexity.ai/hub/blog/introducing-perplexity-labs)
+- **[官方文件 / 隱私]** [API 文件](https://docs.perplexity.ai/) ｜ [說明中心](https://www.perplexity.ai/help-center) ｜ [隱私權政策](https://www.perplexity.ai/hub/legal/privacy-policy)

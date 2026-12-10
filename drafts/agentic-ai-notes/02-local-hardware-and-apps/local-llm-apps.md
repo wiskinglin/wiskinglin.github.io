@@ -246,3 +246,18 @@ models:
 | **Apple Silicon 使用者（Mac mini 64GB / Mac Studio）** | **LM Studio (MLX)** / **Ollama (MLX)** / **`mlx-lm`** | 善用 Apple 統一記憶體與 MLX 原生加速，主力運行 14B–32B 密集模型或高效率 MoE 模型，靜音常駐對接 OpenClaw / Hermes Agent。 |
 | **需要私有文件問答（本機 RAG）** | **AnythingLLM**（輕量桌面）或 **Open WebUI + Ollama**（多人／進階） | 免手寫向量資料庫與切片管線，直接把本機 PDF、Markdown、內部資料變成離線知識庫。 |
 | **NVIDIA 高階卡／DGX Spark／團隊併發伺服器** | **vLLM** 或 **SGLang**（搭配 **Open WebUI**） | 徹底釋放 CUDA、FP8 / NVFP4 Tensor Core 與 Continuous Batching / RadixAttention 效能，支援多代理高併發與超長上下文推論。 |
+
+
+---
+
+## 參考資料（官方來源）
+
+- **[官方網站 / 開源]** Ollama — [ollama.com](https://ollama.com) ｜ [github.com/ollama/ollama](https://github.com/ollama/ollama)
+- **[官方網站 / 開源]** LM Studio — [lmstudio.ai](https://lmstudio.ai) ｜ [github.com/lmstudio-ai](https://github.com/lmstudio-ai)
+- **[官方開源]** llama.cpp — [github.com/ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)
+- **[官方網站 / 開源]** Open WebUI — [openwebui.com](https://openwebui.com) ｜ [github.com/open-webui/open-webui](https://github.com/open-webui/open-webui)
+- **[官方文件 / 開源]** vLLM — [docs.vllm.ai](https://docs.vllm.ai/) ｜ [github.com/vllm-project/vllm](https://github.com/vllm-project/vllm)
+- **[官方文件 / 開源]** SGLang — [docs.sglang.ai](https://docs.sglang.ai/) ｜ [github.com/sgl-project/sglang](https://github.com/sgl-project/sglang)
+- **[官方開源]** Apple MLX / mlx-lm — [github.com/ml-explore/mlx](https://github.com/ml-explore/mlx) ｜ [github.com/ml-explore/mlx-lm](https://github.com/ml-explore/mlx-lm)
+- **[官方網站 / 開源]** Jan — [jan.ai](https://jan.ai/) ｜ [github.com/janhq/jan](https://github.com/janhq/jan)
+- **[官方網站 / 開源]** AnythingLLM — [anythingllm.com](https://anythingllm.com) ｜ [github.com/Mintplex-Labs/anything-llm](https://github.com/Mintplex-Labs/anything-llm)

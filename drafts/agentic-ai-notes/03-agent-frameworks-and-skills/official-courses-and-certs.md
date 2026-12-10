@@ -76,3 +76,13 @@
 2. **如果要考一張對履歷有加分、門檻合理的認證**：
    - 工程師首選 **GitHub GH-300**（考綱最貼近日常 IDE 與企業合規）或 **Anthropic CCAR-F / CCDV-F**；
    - PM／商務與管理者首選 **Google Generative AI Leader**（$99、不考寫扣、系統化建立 AI 策略與治理語言）。
+
+
+---
+
+## 參考資料（官方來源）
+
+- **[官方學習平台 / 認證]** Google Cloud — [Google Cloud Skills Boost](https://www.cloudskillsboost.google/) ｜ [Google Cloud Certifications](https://cloud.google.com/learn/certification) ｜ [Grow with Google](https://grow.google/)
+- **[官方學習平台 / 認證]** Anthropic — [Anthropic Academy（Claude Academy）](https://academy.claude.com/) ｜ [Anthropic Learn](https://www.anthropic.com/learn)
+- **[官方學習平台]** OpenAI — [OpenAI Academy](https://academy.openai.com/)
+- **[官方認證 / 學習路徑]** GitHub × Microsoft Learn — [GitHub Certifications](https://resources.github.com/learn/certifications/) ｜ [Microsoft Learn GH-300 Study Guide](https://learn.microsoft.com/en-us/credentials/certifications/github-copilot/) ｜ [GitHub Skills](https://skills.github.com/)

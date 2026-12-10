@@ -72,3 +72,15 @@ print(msg.content[0].text)
 | :--- | :--- |
 | **2026-12-10** | 1. 修正 ChatGPT Plus 表格誤列 Sora 之舊資料（Sora 已於 2026 年下線）。<br>2. 瘦身總覽頁、移除與五家分章重複之長段落與未填佔位符，改以電子書多章結構維護。 |
 | **2026-12-08** | 建立五家 AI 訂閱追蹤初版，補入 Google AI Pro 內含 200 個 Colab 運算單元與 Claude 串接方式。 |
+
+
+---
+
+## 參考資料（官方來源）
+
+- **[官方方案頁]** Anthropic Claude — [claude.com/pricing](https://claude.com/pricing)
+- **[官方方案頁]** OpenAI ChatGPT — [chatgpt.com/pricing](https://chatgpt.com/pricing) ｜ [Sora 停用公告](https://sora.chatgpt.com/sunset)
+- **[官方方案頁]** Google AI 訂閱 — [gemini.google/subscriptions](https://gemini.google/subscriptions/) ｜ [Google Colab](https://colab.research.google.com) ｜ [Google Colab CLI](https://github.com/googlecolab/google-colab-cli)
+- **[官方方案頁]** xAI Grok / The X Subscription — [grok.com/pricing](https://grok.com/pricing)
+- **[官方方案頁]** Perplexity AI — [perplexity.ai](https://www.perplexity.ai/)
+- **[官方 SDK]** Anthropic Python SDK（Colab 串接用）— [pypi.org/project/anthropic](https://pypi.org/project/anthropic/)

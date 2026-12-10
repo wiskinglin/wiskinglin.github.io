@@ -138,3 +138,12 @@ OpenAI 在 2025–2026 年間完成了「快速對話」與「深度推理（o �
 - **需要注意的短板與邊界**：
   - **無原生影片生成**：隨著 Sora 於 2026 年全面下線，若工作流高度依賴 AI 影片生成，需另尋其他生態（例如 Google Veo 等）。
   - **重度 Codex／深度研究易撞到 5 小時上限**：Plus 受限於統一 Token 額度池與 5 小時滾動上限，若每天長時間跑 Codex 重構加上多份 Deep Research，容易提前耗盡額度；此時需評估升級至 **Pro（$100 / $200 / 月）** 以解除 5 小時限制並取得 10x–20x 倍數配額，或搭配其他 $20 級距工具分工使用。
+
+
+---
+
+## 參考資料（官方來源）
+
+- **[官方主站 / 定價]** OpenAI ChatGPT — [chatgpt.com](https://chatgpt.com/) ｜ [chatgpt.com/pricing](https://chatgpt.com/pricing) ｜ [openai.com/chatgpt/pricing](https://openai.com/chatgpt/pricing/)
+- **[官方公告 / 文件]** OpenAI Codex — [openai.com/codex](https://openai.com/codex/) ｜ [developers.openai.com/codex](https://developers.openai.com/codex) ｜ [github.com/openai/codex](https://github.com/openai/codex)
+- **[官方公告 / 支援]** [Deep Research 官方介紹](https://openai.com/index/introducing-deep-research/) ｜ [Sora 停用與資料匯出頁](https://sora.chatgpt.com/sunset) ｜ [OpenAI 幫助中心](https://help.openai.com/)

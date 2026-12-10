@@ -125,3 +125,12 @@ Google 將影音創作能力整合至專屬 AI 電影創作工作室 **Google Fl
 * **定位取捨與搭配建議**：
   * 若你需要最高階的 **Gemini 4 Carbon** 長程推理或極大量 Veo 影片與 Colab 算力（2,000 CU），才需要考慮升級至 $99.99–$199.99 的 **Google AI Ultra**。
   * 在 $20 級距中，Google AI Pro 的強項在於「**超長上下文＋雲端空間＋GPU 算力＋多媒體影音＋Workspace 整合**」的廣度；若你的日常工作高度偏重特定高強度軟體工程代理體驗，許多進階開發者會將 Google AI Pro 作為基礎設施底座（吃 5 TB、Colab A100、Notebook 與 Deep Research），再視需求搭配其他 $20 級距工具互補。
+
+
+---
+
+## 參考資料（官方來源）
+
+- **[官方主站 / 方案]** Google Gemini — [gemini.google.com](https://gemini.google.com) ｜ [gemini.google/subscriptions](https://gemini.google/subscriptions/) ｜ [one.google.com/about/google-ai-plans](https://one.google.com/about/google-ai-plans/)
+- **[官方工具與文件]** Google Antigravity — [antigravity.google](https://antigravity.google) ｜ [官方文件](https://antigravity.google/docs/getting-started) ｜ [官方 Changelog](https://antigravity.google/docs/changelog/)
+- **[官方研究 / 影音 / 算力]** [Gemini Notebook](https://notebook.google) ｜ [Google Flow](https://flow.google) ｜ [Google Colab](https://colab.research.google.com) ｜ [Google Colab CLI（GitHub）](https://github.com/googlecolab/google-colab-cli) ｜ [Gemini API 文件](https://ai.google.dev)

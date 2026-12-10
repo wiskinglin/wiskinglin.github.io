@@ -1,37 +1,47 @@
 # 本機 AI 硬體裝置盤點與算帳：RTX 3060 6GB vs. Mac mini / Mac Studio vs. NVIDIA DGX Spark
 
-> **最後更新**：2026-12-10
-> **搭配閱讀**：看完硬體規格定位後，請接著看 [local-llm-apps.md](./local-llm-apps.md) 與 [local-multimodal-apps.md](./local-multimodal-apps.md) 了解各裝置實際能跑哪些應用 App。
+> **最後更新**：2026-12-10  
+> **搭配閱讀**：[local-llm-apps.md](./local-llm-apps.md)（本地 LLM 應用）｜[local-multimodal-apps.md](./local-multimodal-apps.md)（本地多模態應用）
 
 ---
 
-## 一、主流個人本機 AI 硬體規格對照
+## 一、主流個人本機 AI 硬體官方規格對照
 
-| 項目 | 手上現有：雙 RTX 3060 6GB | Mac mini（64GB 統一記憶體） | Mac Studio（M 系列大記憶體） | NVIDIA DGX Spark（GB10） |
+| 項目 | 現有設備：雙 RTX 3060 6GB（筆電級 GPU） | Mac mini（M4 / M4 Pro） | Mac Studio（M4 Max / M3 Ultra） | NVIDIA DGX Spark（GB10） |
 | :--- | :--- | :--- | :--- | :--- |
-| **預算區間（概估）** | 既有設備（免額外購機） | 約 8～10 萬台幣（$2,700 美元左右） | 20 萬起跳（大記憶體版本） | 約 15～20+ 萬台幣（$4,700 美元起） |
-| **記憶體 / VRAM** | 單卡 6GB VRAM（分散在兩台機器） | 16 GB ～ 64 GB 統一記憶體 | 64 GB ～ 256 / 512 GB 統一記憶體 | 128 GB 統一記憶體（標配） |
-| **記憶體頻寬** | 受限單卡容量與跨機網路延遲 | 約 150+ GB/s | 約 400 ～ 1,200 GB/s | 約 273 GB/s |
-| **作業系統與生態** | Windows / Linux + CUDA | macOS + Apple MLX / llama.cpp | macOS + Apple MLX / llama.cpp | 原生 Linux + CUDA（vLLM / SGLang） |
-| **最適合跑的應用 App** | Whisper 語音轉文字、本機 Embedding、OCR、輕量生圖、測試沙盒 | 24/7 掛 OpenClaw / Hermes、Ollama / LM Studio 跑 27B 級別日常模型、Draw Things | 高速跑中大型 Dense / MoE 模型（LM Studio / MLX）、Draw Things / ComfyUI 創作主力機 | 原生 CUDA 推論（vLLM / SGLang）、硬體 FP8 / NVFP4 跑大型 MoE、24/7 Linux 容器伺服器 |
-| **主要痛點** | 6GB 塞不下穩跑 Tool Calling 的 14B/32B 模型；跨兩台分散式推論設定麻煩且慢 | 64GB 扣掉系統大約穩跑 27B～32B，複雜跨檔 Agent 推論明顯輸雲端旗艦 | 高容量版本價格爆表；macOS 跑重度 Linux Docker 不如原生 Linux 順 | 頻寬不算高、不是日常桌面主力機 |
+| **參考定價** | 既有設備（免額外購機） | 視記憶體選配（64GB M4 Pro 約 US$2,000–$2,700 區間） | 依晶片與大容量統一記憶體跳升 | 官方首發 MSRP **US$3,999**，後續官方調價至 **US$4,699**（通路與 OEM 視容量而異） |
+| **記憶體 / VRAM** | 單卡 **6 GB GDDR6**（分散於兩台機器） | M4 最高 32 GB；M4 Pro 最高 **64 GB** 統一記憶體 | M4 Max 最高 128 GB；M3 Ultra 最高 **512 GB** 統一記憶體 | **128 GB** LPDDR5x 統一記憶體（256-bit，另有 64 GB OEM 版本） |
+| **官方記憶體頻寬** | 受限單卡 6 GB 容量與跨機網路延遲 | M4：**120 GB/s**<br>M4 Pro：**273 GB/s** | M4 Max：**410～546 GB/s**<br>M3 Ultra：**819 GB/s** | **273 GB/s** |
+| **晶片與運算規格** | NVIDIA Ampere 架構（CUDA） | Apple Silicon（Metal / MLX） | Apple Silicon（Metal / MLX） | NVIDIA GB10（20 核 Arm CPU + Blackwell GPU，FP4 稀疏算力最高 1 PetaFLOP） |
+| **網路與擴充** | 一般消費級網路 | Thunderbolt 5 / 10GbE 選配 | Thunderbolt 5 / 10GbE | 內建 **ConnectX-7 200 Gbps**（支援多台串聯叢集）、10GbE、Wi-Fi 7、240W 供電、1.2 kg |
+| **作業系統與生態** | Windows / Linux + CUDA | macOS + Apple MLX / llama.cpp | macOS + Apple MLX / llama.cpp | DGX OS（Ubuntu Linux）+ CUDA / TensorRT-LLM / NVIDIA NIM |
 
 ---
 
-## 二、先算最殘酷的經濟帳（10～20 萬買不買？）
+## 二、經濟算帳：10～20 萬台幣買本機硬體會回本嗎？
 
-- **15 萬台幣 ÷ $20 美元／月（約 650 元）＝ 230 個月（超過 19 年）**。
-- 就算升級到 **$100 美元／月（約 3,250 元）** 的重度 Agent 方案，15 萬也夠付 **近 4 年**；且雲端每半年模型就進化一輪，本機硬體三年後折舊剩不到一半。
-- **結論**：單純為了「省月費」買 10～20 萬本機幾乎不可能回本。真的會買通常只有三個理由：
-  1. **資料絕對不能上雲**（NDA、機密文件、企業內網限制）。
-  2. **24/7 背景無限跑 Agent**（掛 OpenClaw / Hermes 半夜狂跑不想撞雲端 Rate Limit）。
-  3. **硬體折騰的興趣預算**（像買相機、改車一樣的玩具錢）。
+- **對比 $20/月訂閱**：15 萬台幣 ÷ 約 NT$650/月 ＝ **約 230 個月（超過 19 年）**。
+- **對比 $100/月重度方案**：15 萬台幣 ÷ 約 NT$3,250/月 ＝ **約 46 個月（近 4 年）**，期間雲端前沿模型持續演進，本機硬體則逐年折舊。
+- **務實結論**：單純為了「省月費」很難回本；真正合理的購機理由通常只有三種：
+  1. **資料合規與隱私需求**（NDA、內部機密文件不可上雲）。
+  2. **24/7 高頻背景執行**（全天候掛個人代理，不想受雲端 Rate Limit 限制）。
+  3. **硬體折騰與實驗興趣預算**。
 
 ---
 
-## 三、手上兩台 RTX 3060 6GB 的務實定位：「零 Token 本機手腳」
+## 三、既有雙 RTX 3060 6GB 的務實定位：「零 Token 本機手腳」
 
-- **為什麼別硬串跑大模型**：6GB VRAM 卡在尷尬點，連能穩跑 Tool Calling 的 14B/32B 模型都放不下；跨兩台電腦做分散式推論設定麻煩，網路延遲會讓 Agent 多輪思考（特別是 Prefill 階段）慢到無法忍受。
-- **最佳分工策略**：
-  - **本機（RTX 3060 6GB）當「零 Token 成本的手腳」**：跑語音轉文字（Whisper）、本機文件檢索（Embedding）、OCR、輕量生圖（Draw Things / ComfyUI）或當測試沙盒。
-  - **雲端（$20 訂閱 ＋ Colab 200 CU）當「大腦與重算力」**：複雜多檔推理交給雲端主力模型，偶發的大顯存需求交給 Google Colab A100。
+- **為何不硬串跑大模型**：6 GB VRAM 容不下穩跑 Tool Calling 的中大型模型；跨兩台電腦做分散式推論設定門檻高且網路延遲會大幅拖慢 Agent 多輪上下文讀取（Prefill）。
+- **混合架構分工**：
+  - **本機（RTX 3060 6GB）當零 Token 手腳**：執行語音轉文字（Whisper）、本機文件 Embedding、OCR、輕量生圖或作為測試沙盒。
+  - **雲端（$20 訂閱 ＋ Google Colab 200 CU）當大腦與重算力**：複雜多檔推理交給雲端模型，偶發的大顯存需求交給 Colab A100。
+
+---
+
+## 參考資料（官方來源）
+
+- **[官方產品頁]** NVIDIA — [NVIDIA DGX Spark 官方產品頁](https://www.nvidia.com/en-us/products/workstations/dgx-spark/)
+- **[官方硬體規格書]** NVIDIA Docs — [DGX Spark Hardware Specification](https://docs.nvidia.com/dgx/dgx-spark/hardware.html)
+- **[官方技術規格]** Apple Support — [Mac mini (2024, M4 / M4 Pro) Technical Specifications](https://support.apple.com/en-us/121555)
+- **[官方技術規格]** Apple Support — [Mac Studio (M4 Max / M3 Ultra) 技術規格](https://support.apple.com/zh-hk/122211)
+- **[官方規格頁]** NVIDIA — [GeForce RTX 30 Series Laptops（RTX 3060 6GB）](https://www.nvidia.com/en-us/geforce/laptops/30-series/)

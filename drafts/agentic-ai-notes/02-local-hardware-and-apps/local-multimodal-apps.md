@@ -208,3 +208,20 @@
 4. **全天候免盯螢幕的語音回報 Agent（雲端推理 → 本機 TTS 播報）**
    - **雲端做**：Agent 在背景跑完長任務（如程式碼審查、自動化測試或每日新聞彙整）後產出簡短中文／英文結論。
    - **本機做**：透過本地腳本呼叫 **Kokoro-82M**（超低延遲、僅佔 1–2 GB 記憶體）或 **Fish Speech**（自然中文語調），直接念出執行結果，打造零 API 費用的個人語音助理體驗。
+
+
+---
+
+## 參考資料（官方來源）
+
+- **[官方網站 / 開源]** Draw Things — [drawthings.ai](https://drawthings.ai/) ｜ [github.com/drawthingsai](https://github.com/drawthingsai)
+- **[官方網站 / 文件]** ComfyUI — [comfy.org](https://www.comfy.org/) ｜ [docs.comfy.org](https://docs.comfy.org/) ｜ [github.com/Comfy-Org/ComfyUI](https://github.com/Comfy-Org/ComfyUI)
+- **[官方開源]** Stable Diffusion WebUI Forge — [github.com/lllyasviel/stable-diffusion-webui-forge](https://github.com/lllyasviel/stable-diffusion-webui-forge)
+- **[官方開源]** whisper.cpp — [github.com/ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp)
+- **[官方開源]** Faster-Whisper — [github.com/SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper)
+- **[官方網站]** MacWhisper — [macwhisper.com](https://www.macwhisper.com/)
+- **[官方模型 / 開源]** Kokoro-82M — [huggingface.co/hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) ｜ [github.com/hexgrad/kokoro](https://github.com/hexgrad/kokoro)
+- **[官方網站 / 開源]** Fish Speech — [fish.audio](https://fish.audio/) ｜ [github.com/fishaudio/fish-speech](https://github.com/fishaudio/fish-speech)
+- **[官方文件 / 開源]** IBM Docling — [docling-project.github.io/docling](https://docling-project.github.io/docling/) ｜ [github.com/docling-project/docling](https://github.com/docling-project/docling)
+- **[官方開源]** Datalab Marker — [github.com/datalab-to/marker](https://github.com/datalab-to/marker)
+- **[官方開源]** PaddleOCR — [github.com/PaddlePaddle/PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)

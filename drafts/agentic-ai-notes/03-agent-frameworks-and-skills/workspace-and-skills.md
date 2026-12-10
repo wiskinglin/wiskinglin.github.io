@@ -74,3 +74,16 @@ wiskinglin.github.io/
 2. **真的需要特定工具時，只寫薄薄一層轉接**：例如 `CLAUDE.md` 直接寫「請先閱讀並遵守 `AGENTS.md`」，只在裡面補 Claude 專屬細節；Cursor 只在 `.cursor/rules/*.mdc` 補特定副檔名的 `globs` 規則。
 3. **重複做三次以上的事，就抽成一個 `SKILL.md`**：讓 AI 照 SOP 跑，同時靠漸進式揭露省下 $20 方案的珍貴額度。
 4. **AI 犯過兩次以上的錯，改寫成腳本或 Lint**：不要再往規則檔裡加「拜託一定要記得…」的長文。
+
+
+---
+
+## 參考資料（官方來源）
+
+- **[開放標準]** AGENTS.md 開放規範 — [https://agents.md/](https://agents.md/)
+- **[開放標準]** Agent Skills（`SKILL.md`）開放規範 — [https://agentskills.io/](https://agentskills.io/)
+- **[官方文件]** Anthropic Claude Code（`CLAUDE.md` / Rules / Skills / Hooks / Subagents）— [https://code.claude.com/docs](https://code.claude.com/docs)
+- **[官方文件]** OpenAI Codex（`AGENTS.md` / Skills / Security）— [AGENTS.md 指南](https://developers.openai.com/codex/guides/agents-md) ｜ [Codex Skills](https://developers.openai.com/codex/skills) ｜ [Codex Security](https://developers.openai.com/codex/security)
+- **[官方文件]** Cursor Rules（`.cursor/rules/*.mdc`）— [https://cursor.com/docs/context/rules](https://cursor.com/docs/context/rules)
+- **[官方文件]** GitHub Copilot 自訂指令 — [https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot](https://docs.github.com/en/copilot/customizing-copilot/adding-repository-custom-instructions-for-github-copilot)
+- **[官方文件]** Google Antigravity 客製化指南 — [https://antigravity.google/docs/getting-started](https://antigravity.google/docs/getting-started)

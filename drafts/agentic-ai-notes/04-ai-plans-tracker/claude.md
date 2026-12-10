@@ -149,3 +149,12 @@ print(response.content[0].text)
 - **主要取捨與建議**：
   - **額度是最現實的瓶頸**：由於全平台共用單一額度池且受 5 小時滾動＋每週雙重上限約束，若每天高頻使用 Claude Code 搭配 Opus 5.5，Pro 方案相當容易觸頂。
   - **實務配置建議**：日常開發與一般任務預設使用 **Sonnet 5.5**（或以 **Haiku 5.5** 處理輕量 Subagent），將 **Opus 5.5** 保留給關鍵架構與困難除錯；若仍經常撞牆，可先開啟 Pro 的 API 超額計費彈性緩衝，確認重度需求穩定後再升級 **Max（$100/月，5x 用量＋$100 API 額度）**。
+
+
+---
+
+## 參考資料（官方來源）
+
+- **[官方主站 / 定價]** Anthropic Claude — [claude.ai](https://claude.ai) ｜ [claude.com/pricing](https://claude.com/pricing) ｜ [claude.ai/download](https://claude.ai/download)
+- **[官方開發者文件]** Claude Platform & Claude Code — [platform.claude.com](https://platform.claude.com) ｜ [code.claude.com/docs](https://code.claude.com/docs) ｜ [console.anthropic.com](https://console.anthropic.com)
+- **[官方支援與套件]** [Anthropic 支援中心](https://support.anthropic.com) ｜ [Anthropic Python SDK（PyPI）](https://pypi.org/project/anthropic/) ｜ [Claude in Chrome](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn)
