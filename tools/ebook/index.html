@@ -424,11 +424,24 @@
       if (!isDesktop()) setSidebar(false);
     }
 
+    function setBookGroups(rawGroups) {
+      let flatIdx = 0;
+      groups = (rawGroups || []).map((g, gi) => ({
+        id: g.id || `group-${gi}`,
+        title: g.title || g.id || `分組 ${gi + 1}`,
+        chapters: (g.chapters || []).map(ch => Object.assign({}, ch, {
+          groupIndex: gi,
+          chapterIndex: flatIdx++
+        }))
+      }));
+      chapters = groups.flatMap(g => g.chapters);
+    }
+
     function renderChapterItem(ch) {
-      const idx = chapters.indexOf(ch);
+      const idx = ch.chapterIndex;
       return `
         <li>
-          <button onclick="loadChapter(${idx}); closeSidebarOnMobile();"
+          <button type="button" onclick="loadChapter(${idx}); closeSidebarOnMobile();"
             class="toc-btn w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center justify-between gap-2 text-sm ${idx === currentChapterIndex ? 'active' : ''}">
             <span class="truncate">${escapeHtml(ch.title)}</span>
             ${ch.badge ? `<span class="toc-badge text-[11px] px-1.5 py-0.5 rounded shrink-0">${escapeHtml(ch.badge)}</span>` : ''}
@@ -649,8 +662,7 @@
           })).filter(g => g.chapters.length > 0);
 
           if (validGroups.length > 0) {
-            groups = validGroups;
-            chapters = groups.flatMap((g, gi) => g.chapters.map(ch => Object.assign({}, ch, { groupIndex: gi })));
+            setBookGroups(validGroups);
             const title = manifest.title || rootFolderName;
             document.getElementById('book-title').textContent = title;
             document.getElementById('book-subtitle').textContent = manifest.subtitle || '本機電子書模式';
@@ -693,12 +705,11 @@
           return a.localeCompare(b, 'zh-Hant', { numeric: true, sensitivity: 'base' });
         });
 
-        groups = sortedKeys.map(key => ({
+        setBookGroups(sortedKeys.map(key => ({
           id: key,
           title: key === '__root__' ? '主目錄' : key,
           chapters: groupedMap.get(key)
-        }));
-        chapters = groups.flatMap((g, gi) => g.chapters.map(ch => Object.assign({}, ch, { groupIndex: gi })));
+        })));
         document.getElementById('book-title').textContent = rootFolderName;
         document.getElementById('book-subtitle').textContent = `本機資料夾・共 ${chapters.length} 章`;
         document.title = `${rootFolderName}｜本機電子書`;
@@ -800,8 +811,7 @@
         const res = await fetch(`./chapters.json?t=${Date.now()}`);
         if (!res.ok) throw new Error(`chapters.json HTTP ${res.status}`);
         const manifest = await res.json();
-        groups = manifest.groups || [];
-        chapters = groups.flatMap((g, gi) => g.chapters.map(ch => Object.assign({}, ch, { groupIndex: gi })));
+        setBookGroups(manifest.groups || []);
         if (manifest.title) {
           document.getElementById('book-title').textContent = manifest.title;
           document.title = `${manifest.title}｜KLIO 電子書`;
