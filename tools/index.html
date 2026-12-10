@@ -11,14 +11,227 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Noto+Sans+TC:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/klio-design.css?v=20261125">
-  <script src="../assets/js/klio-shell.js?v=20261125" data-klio-shell data-base="../" data-active="tools"></script>
+  <script src="../assets/js/klio-shell.js?v=20261207c" data-klio-shell data-base="../" data-active="tools"></script>
+  <style>
+    /* ========================================================================
+       App Store / Play Store Inspired Tool Cards
+       ======================================================================== */
+    .klio-app-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .klio-app-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+    .klio-app-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid var(--klio-border);
+      background: var(--klio-bg-elevated);
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--klio-shadow-sm);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .klio-app-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--klio-border-strong);
+      box-shadow: var(--klio-shadow-md);
+    }
+
+    .klio-app-card:focus-visible {
+      outline: 2px solid var(--klio-accent);
+      outline-offset: 2px;
+    }
+
+    /* Header row: Icon + Title/Meta + Open pill */
+    .klio-app-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .klio-app-icon {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--klio-border);
+      background: var(--klio-bg-subtle);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    html[data-theme="light"] .klio-app-icon {
+      box-shadow: 0 4px 12px rgba(20, 20, 19, 0.1);
+    }
+
+    .klio-app-info {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .klio-app-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      color: var(--klio-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .klio-app-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .klio-app-meta .klio-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+    }
+
+    .klio-app-tag {
+      font-family: var(--klio-font-mono);
+      font-size: 0.72rem;
+      color: var(--klio-text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .klio-app-cta {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--klio-accent-soft);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--klio-accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    html[data-theme="light"] .klio-app-cta {
+      border-color: rgba(161, 98, 7, 0.28);
+    }
+
+    .klio-app-card:hover .klio-app-cta {
+      background: var(--klio-accent);
+      border-color: var(--klio-accent);
+      color: #09090c;
+    }
+
+    html[data-theme="light"] .klio-app-card:hover .klio-app-cta {
+      color: #ffffff;
+    }
+
+    /* Short description */
+    .klio-app-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--klio-text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Screenshot preview frame */
+    .klio-app-shot {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--klio-border);
+      background: var(--klio-bg-subtle);
+      margin-top: auto;
+    }
+
+    .klio-app-shot img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .klio-app-card:hover .klio-app-shot img {
+      transform: scale(1.025);
+    }
+
+    @media (max-width: 520px) {
+      .klio-app-card {
+        padding: 16px;
+        gap: 12px;
+        border-radius: 16px;
+      }
+
+      .klio-app-header {
+        gap: 12px;
+      }
+
+      .klio-app-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+      }
+
+      .klio-app-title {
+        font-size: 1rem;
+      }
+
+      .klio-app-cta {
+        padding: 6px 13px;
+        font-size: 0.78rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .klio-app-card,
+      .klio-app-cta,
+      .klio-app-shot img {
+        transition: none !important;
+      }
+      .klio-app-card:hover {
+        transform: none;
+      }
+      .klio-app-card:hover .klio-app-shot img {
+        transform: none;
+      }
+    }
+  </style>
 </head>
 
 <body>
   <main class="klio-container">
     <section class="klio-page-hero">
       <h1 class="klio-page-title">實用工具箱</h1>
-      <p class="klio-page-subtitle">隱私優先、瀏覽器原生執行的線上小工具與實驗專案。</p>
+      <p class="klio-page-subtitle">隱私優先、瀏覽器原生執行的線上小工具與實驗專案，支援個別安裝至手機桌面。</p>
     </section>
 
     <section class="klio-controls-bar" aria-label="工具分類與搜尋">
@@ -28,7 +241,7 @@
       </div>
     </section>
 
-    <section id="klio-tools-grid" class="klio-grid" aria-live="polite"></section>
+    <section id="klio-tools-grid" class="klio-app-grid" aria-live="polite"></section>
   </main>
 
   <script>
@@ -44,6 +257,8 @@
         {
           name: 'Privacy-First PDF 編輯器',
           href: './pdf/',
+          icon: './pdf/pdf.png',
+          preview: './pdf/preview.webp',
           category: 'productivity',
           categoryLabel: '金融與生產力',
           badgeClass: 'klio-badge--business',
@@ -53,15 +268,19 @@
         {
           name: 'CALCUKLIO 科學計算機',
           href: './calculator/',
+          icon: './calculator/calculator.png',
+          preview: './calculator/preview.webp',
           category: 'productivity',
           categoryLabel: '金融與生產力',
           badgeClass: 'klio-badge--business',
           tag: 'PWA',
-          desc: '支援鍵盤輸入、歷史算式與流暢觸控體驗的現代化線上計算機。'
+          desc: '支援鍵盤輸入、歷史算式與多單位換算的現代化線上計算機。'
         },
         {
           name: '本地端 AI 秒速去背 (RMBG)',
           href: './rmbg/',
+          icon: './rmbg/rmbg.png',
+          preview: './rmbg/preview.webp',
           category: 'media',
           categoryLabel: '影像與設計',
           badgeClass: 'klio-badge--tech',
@@ -71,6 +290,8 @@
         {
           name: '兩吋證件照拍攝與排版器',
           href: './photo/',
+          icon: './photo/photo.png',
+          preview: './photo/preview.webp',
           category: 'media',
           categoryLabel: '影像與設計',
           badgeClass: 'klio-badge--tech',
@@ -80,33 +301,41 @@
         {
           name: 'KLIO COLOR 色彩工具',
           href: './color/',
+          icon: './color/color.png',
+          preview: './color/preview.webp',
           category: 'media',
           categoryLabel: '影像與設計',
           badgeClass: 'klio-badge--tech',
           tag: 'PWA / 色票',
-          desc: '色碼轉換、對比度檢視與設計師日常調色輔助工具。'
+          desc: '精選動漫與商務色票、即時 UI 動態預覽與一鍵匯出 CSS 的設計調色助手。'
         },
         {
           name: '螢幕色彩測試工具 (Screen Test)',
           href: './screentest/',
+          icon: './screentest/screentest.png',
+          preview: './screentest/preview.webp',
           category: 'lab',
           categoryLabel: '硬體與實驗室',
           badgeClass: 'klio-badge--life',
           tag: 'Display QA',
-          desc: '全螢幕純色、灰階、漸層與壞點檢測工具，適用於新螢幕或顯示器驗機。'
+          desc: '全螢幕純色、灰階與壞點漏光檢測工具，適用於新螢幕或顯示器驗機。'
         },
         {
           name: 'Sky Fly 飛行小遊戲',
           href: './fly/',
+          icon: './fly/fly.png',
+          preview: './fly/preview.webp',
           category: 'lab',
           categoryLabel: '硬體與實驗室',
           badgeClass: 'klio-badge--life',
           tag: 'Canvas Game',
-          desc: '輕量級瀏覽器街機飛行避障小遊戲。'
+          desc: '輕量級瀏覽器街機飛行避障小遊戲，支援觸控、鍵盤與手把操作。'
         },
         {
           name: '互動電子書閱讀頁《非理性效應》',
           href: './ebook/',
+          icon: './ebook/ebook.png',
+          preview: './ebook/preview.webp',
           category: 'lab',
           categoryLabel: '硬體與實驗室',
           badgeClass: 'klio-badge--life',
@@ -155,18 +384,21 @@
         gridEl.style.display = 'grid';
         gridEl.innerHTML = list.map(function (t) {
           return (
-            '<a class="klio-card" href="' + t.href + '">' +
-              '<div>' +
-                '<div class="klio-card-meta">' +
-                  '<span class="klio-badge ' + t.badgeClass + '">' + t.categoryLabel + '</span>' +
-                  '<span class="klio-date">' + t.tag + '</span>' +
+            '<a class="klio-app-card" href="' + t.href + '">' +
+              '<div class="klio-app-header">' +
+                '<img class="klio-app-icon" src="' + t.icon + '" alt="' + t.name + ' 圖示" width="58" height="58" loading="lazy" decoding="async">' +
+                '<div class="klio-app-info">' +
+                  '<h2 class="klio-app-title">' + t.name + '</h2>' +
+                  '<div class="klio-app-meta">' +
+                    '<span class="klio-badge ' + t.badgeClass + '">' + t.categoryLabel + '</span>' +
+                    '<span class="klio-app-tag">' + t.tag + '</span>' +
+                  '</div>' +
                 '</div>' +
-                '<h2 class="klio-card-title" style="margin-top:12px;">' + t.name + '</h2>' +
-                '<p class="klio-card-desc" style="margin-top:8px;">' + t.desc + '</p>' +
+                '<span class="klio-app-cta">開啟</span>' +
               '</div>' +
-              '<div class="klio-card-footer">' +
-                '<span>開啟工具</span>' +
-                '<span aria-hidden="true">-&gt;</span>' +
+              '<p class="klio-app-desc">' + t.desc + '</p>' +
+              '<div class="klio-app-shot">' +
+                '<img src="' + t.preview + '" alt="' + t.name + ' 應用截圖" width="960" height="600" loading="lazy" decoding="async">' +
               '</div>' +
             '</a>'
           );
