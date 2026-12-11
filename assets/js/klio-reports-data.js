@@ -63,6 +63,21 @@ window.KLIO_SERIES_CHAINS = {
 
 window.KLIO_REPORTS = [
   {
+    "file": "ebook_ch14_plans_overview",
+    "href": "./tools/ebook/#14-plans-overview",
+    "date": "2026-12-12",
+    "title": "五大 AI 訂閱方案與預算混搭",
+    "summary": "Claude、ChatGPT、Gemini、Grok 與 Perplexity 攤開比對：同樣每月 20 美元，誰給最深寫碼代理，誰打包 5 TB 空間與 A100 算力。",
+    "category": "tech",
+    "categoryLabel": "AI實戰與開發",
+    "cover": "./assets/images/ebook-covers/ch14-plans-overview.webp",
+    "mobileFocal": "78% 45%",
+    "series": "ai-dev",
+    "cardType": "ebook-spotlight",
+    "ebookChapter": "14",
+    "ebookPart": "第四篇 · 訂閱指南"
+  },
+  {
     "file": "20261210_laptop_history.html",
     "date": "2026-12-10",
     "title": "在輕薄與算力之間擺盪：2010–2026 十六年筆電演進紀錄",
