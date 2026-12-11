@@ -11,7 +11,6 @@
 
 | 順序 | 預計發布日 | 目標電子書入口 | 書本篇序 | 專題（series） | 專屬海報底圖 | 狀態 |
 | :---: | :---: | :--- | :---: | :--- | :--- | :---: |
-| 1 | 2026-12-12 | `tools/ebook/#14-plans-overview`（五大 AI 訂閱方案與預算混搭） | 第四篇 | `ai-dev` | `assets/images/ebook-covers/ch14-plans-overview.webp` | 已完稿待發（下次發布） |
 | 2 | 2026-12-15 | `tools/ebook/#12-workspace-and-skills`（跨工具不漂移的 AGENTS.md 與 Skill 規範） | 第三篇 | `ai-dev` | `assets/images/ebook-covers/ch12-workspace-and-skills.webp` | 已完稿待發 |
 | 3 | 2026-12-17 | `tools/ebook/#08-hardware-devices`（本機 AI 硬體盤點與經濟算帳） | 第二篇 | `ai-dev` | `assets/images/ebook-covers/ch08-hardware-devices.webp` | 已完稿待發 |
 | 4 | 2026-12-20 | `tools/ebook/#01-spacex-grok-bot`（SpaceX 單月萬筆 PR 的工程護欄） | 第一篇 | `ai-dev` | `assets/images/ebook-covers/ch01-spacex-grok-bot.webp` | 已完稿待發 |
@@ -29,6 +28,7 @@
 
 | 發布日期 | 正式檔案（`main`） | 專題（series） | 主題 | 草稿歸檔 |
 | :---: | :--- | :--- | :--- | :--- |
+| 2026-12-12 | `tools/ebook/#14-plans-overview` | `ai-dev` | 五大 AI 訂閱方案與預算混搭 | — |
 | 2026-12-10 | `reports/20261210_laptop_history.html` | `tech-garage` | 在輕薄與算力之間擺盪：2010–2026 十六年筆電演進紀錄 | — |
 | 2026-12-07 | `reports/20261207_mobility_garage.html` | `tech-garage` | 十二台車的移動車庫：2000–2026 二十五年移動紀錄 | — |
 | 2026-11-30 | `index.html` ＋ `assets/js/klio-featured-topic.js` | 站台架構 | 首頁主打專題改版與期號方章卡片 | `drafts/_archived/home-kobo-mockup/` |
