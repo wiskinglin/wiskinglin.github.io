@@ -11,7 +11,6 @@
 
 | 順序 | 預計發布日 | 目標電子書入口 | 書本篇序 | 專題（series） | 專屬海報底圖 | 狀態 |
 | :---: | :---: | :--- | :---: | :--- | :--- | :---: |
-| 4 | 2026-12-20 | `tools/ebook/#01-spacex-grok-bot`（SpaceX 單月萬筆 PR 的工程護欄） | 第一篇 | `ai-dev` | `assets/images/ebook-covers/ch01-spacex-grok-bot.webp` | 已完稿待發 |
 
 ### 首頁頂部多比例演進（新文永遠在最上方）
 
@@ -26,6 +25,7 @@
 
 | 發布日期 | 正式檔案（`main`） | 專題（series） | 主題 | 草稿歸檔 |
 | :---: | :--- | :--- | :--- | :--- |
+| 2026-12-20 | `tools/ebook/#01-spacex-grok-bot` | `ai-dev` | SpaceX 單月萬筆 PR 的工程護欄 | — |
 | 2026-12-17 | `tools/ebook/#08-hardware-devices` | `ai-dev` | 本機 AI 硬體盤點與經濟算帳 | — |
 | 2026-12-15 | `tools/ebook/#12-workspace-and-skills` | `ai-dev` | 跨工具不漂移的 AGENTS.md 與 Skill 規範 | — |
 | 2026-12-12 | `tools/ebook/#14-plans-overview` | `ai-dev` | 五大 AI 訂閱方案與預算混搭 | — |
