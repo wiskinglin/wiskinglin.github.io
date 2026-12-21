@@ -25,12 +25,12 @@
 
 | 發布日期 | 正式檔案（`main`） | 專題（series） | 主題 | 草稿歸檔 |
 | :---: | :--- | :--- | :--- | :--- |
-| 2026-12-20 | `tools/ebook/#01-spacex-grok-bot` | `ai-dev` | SpaceX 單月萬筆 PR 的工程護欄 | — |
-| 2026-12-17 | `tools/ebook/#08-hardware-devices` | `ai-dev` | 本機 AI 硬體盤點與經濟算帳 | — |
-| 2026-12-15 | `tools/ebook/#12-workspace-and-skills` | `ai-dev` | 跨工具不漂移的 AGENTS.md 與 Skill 規範 | — |
-| 2026-12-12 | `tools/ebook/#14-plans-overview` | `ai-dev` | 五大 AI 訂閱方案與預算混搭 | — |
-| 2026-12-10 | `reports/20261210_laptop_history.html` | `tech-garage` | 在輕薄與算力之間擺盪：2010–2026 十六年筆電演進紀錄 | — |
-| 2026-12-07 | `reports/20261207_mobility_garage.html` | `tech-garage` | 十二台車的移動車庫：2000–2026 二十五年移動紀錄 | — |
+| 2026-12-20 | `tools/ebook/#01-spacex-grok-bot` | `ai-dev` | SpaceX 單月萬筆 PR 的工程護欄 | `drafts/_archived/agentic-ai-notes/` |
+| 2026-12-17 | `tools/ebook/#08-hardware-devices` | `ai-dev` | 本機 AI 硬體盤點與經濟算帳 | `drafts/_archived/agentic-ai-notes/` |
+| 2026-12-15 | `tools/ebook/#12-workspace-and-skills` | `ai-dev` | 跨工具不漂移的 AGENTS.md 與 Skill 規範 | `drafts/_archived/agentic-ai-notes/` |
+| 2026-12-12 | `tools/ebook/#14-plans-overview` | `ai-dev` | 五大 AI 訂閱方案與預算混搭 | `drafts/_archived/agentic-ai-notes/` |
+| 2026-12-10 | `reports/20261210_laptop_history.html` | `tech-garage` | 在輕薄與算力之間擺盪：2010–2026 十六年筆電演進紀錄 | `drafts/_archived/laptop-history-notes/` |
+| 2026-12-07 | `reports/20261207_mobility_garage.html` | `tech-garage` | 十二台車的移動車庫：2000–2026 二十五年移動紀錄 | `drafts/_archived/mobility-garage-notes/` |
 | 2026-11-30 | `index.html` ＋ `assets/js/klio-featured-topic.js` | 站台架構 | 首頁主打專題改版與期號方章卡片 | `drafts/_archived/home-kobo-mockup/` |
 | 2026-11-30 | `reports/20261130_phone_history_part1.html` | `tech-garage` | 《十七支手機，二十年手感》第 1 篇：在黑色玻璃之前 | `drafts/_archived/phone-history/` |
 | 2026-11-30 | `reports/20261130_phone_history_part2.html` | `tech-garage` | 《十七支手機，二十年手感》第 2 篇：拿掉實體鍵盤之後 | `drafts/_archived/phone-history/` |

@@ -8,13 +8,19 @@
 
 | 資料夾 | 預計標題 / 主題 | 對應專題 | 目前進度 | 下一步動作 |
 | :--- | :--- | :--- | :--- | :--- |
-| [phone-history/](./phone-history/PLAN.md) | 十七支手機的二十年演進（從 Nokia 8310 到 Sharp AQUOS R10） | `tech-garage`（科技玩物與車庫） | 規格與結構已完成，待補個人換機體感 | 在 [draft.md](./phone-history/draft.md) 補上各支手機「個人回憶 / 體感」與選購動機後，轉成 HTML 發布 |
-| [gaming-hardware-notes/](./gaming-hardware-notes/draft.md) | 遊戲機與 PC DIY 硬體記憶庫（SS / DC / PS2 / Xbox 360 / NDSL / NDSi / Wii / Switch / PS5＋Q6600 / 萬轉暴龍 / 6600GT） | `tech-garage`（科技玩物與車庫） | 素材收集中，尚未定題 | 持續往 [draft.md](./gaming-hardware-notes/draft.md) 丟關鍵字與回憶，待有想法再決定拆篇或定調寫 `PLAN.md` |
-| [_archived/mobility-garage-notes/](./_archived/mobility-garage-notes/draft.md) | 十二台車的移動車庫（G3 / G4 / Fighter / Techno 125 / GSR / 勁戰五代 / JET SL 125＋Holden VX Berlina Wagon / 柴油 Tucson / G35 / CR-V 5代 S / Model Y Juniper） | `tech-garage`（科技玩物與車庫） | 已發布並歸檔（2026-12-07） | 正式版見 [20261207_mobility_garage.html](../reports/20261207_mobility_garage.html) |
-| [laptop-history-notes/](./laptop-history-notes/draft.md) | 筆電與平板演進記憶庫（ThinkPad Edge 紅 / MacBook Pro 15 / X260 / Swift 7 / LG gram / ROG Strix 1650 / MSI GF65 Thin 10UE / HP Victus 3060 / LG gram Style 16＋iPad Pro 12.9 / Acer Revo Build） | `tech-garage`（科技玩物與車庫） | 素材收集中，尚未定題 | 持續補充各機換機動因與使用體感，待定題再建 `PLAN.md` |
-| [agentic-ai-notes/](./agentic-ai-notes/draft.md) | Agentic AI 與個人算力觀察記憶庫（SpaceX / Claude Code / OpenAI / GitHub Agent HQ / Antigravity / OpenClaw / Hermes Agent / Meta Muse＋\$20 月費 vs. Mac mini / DGX Spark / 雙 RTX 3060 6GB） | `ai-dev`（AI實戰與開發） | 素材收集中，尚未定題 | 持續補充各工具體驗與本機算力想法，待定題再建 `PLAN.md` |
-| [agentic-ai-notes/](./agentic-ai-notes/draft.md) | Agentic AI 與個人算力觀察記憶庫（SpaceX / Claude Code / OpenAI / GitHub Agent HQ / Antigravity / OpenClaw / Hermes Agent / Meta Muse＋\$20 月費 vs. Mac mini / DGX Spark / 雙 RTX 3060 6GB） | `ai-dev`（AI實戰與開發） | 素材收集中，尚未定題 | 持續補充各工具體驗與本機算力想法，待定題再建 `PLAN.md` |
-| [anime-manga-notes/](./anime-manga-notes/draft.md) | 經典動漫記憶庫（1984–2022 共 50 部：七龍珠、EVA、灌籃高手、航海王、獵人、星際牛仔、男女蹺蹺板、葬送的芙莉蓮、邊緣行者等） | `life-design`（思考生活與設計） | 50 部完整清單已收錄，尚未定題 | 持續在 [draft.md](./anime-manga-notes/draft.md) 補充各部觀看回憶與切題方向，待定題再建 `PLAN.md` |
+| [gaming-hardware-notes/](./gaming-hardware-notes/draft.md) | 遊戲機與 PC DIY 硬體記憶庫（SS / DC / PS2 / Xbox 360 / NDSL / NDSi / Wii / Switch / PS5＋Q6600 / 萬轉暴龍 / 6600GT） | `tech-garage`（科技玩物與車庫） | 已有 `draft.md` 與 `mockup.html` 初版 | 補齊個人回憶與圖片檢視，確認定調後進入發布流程 |
+| [anime-manga-notes/](./anime-manga-notes/draft.md) | 經典動漫記憶庫（1984–2022 共 50 部：七龍珠、EVA、灌籃高手、航海王、獵人、星際牛仔、男女蹺板、葬送的芙莉蓮、邊緣行者等） | `life-design`（思考生活與設計） | 50 部完整清單已收錄，尚未定題 | 持續在 [draft.md](./anime-manga-notes/draft.md) 補充各部觀看回憶與切題方向，待定題再建 `PLAN.md` |
+| [travel-footprint-notes/](./travel-footprint-notes/draft.md) | 旅遊與海外足跡紀錄（含 2011 馬來西亞與 2013 返台職涯轉折） | `life-design`（思考生活與設計） | 已有 `draft.md`、`mockup.html` 與 [plan-and-todo.md](./travel-footprint-notes/plan-and-todo.md) | 依 `plan-and-todo.md` 補齊待查細節與畫面打磨 |
+| [ki-natal-chart/](./ki-natal-chart/mockup.html) | 星盤檔案靜態網頁 | `life-design`（思考生活與設計） | 已轉為獨立靜態網頁 `mockup.html` | 檢視桌機與手機寬度排版，確認是否收錄發布 |
+
+### 已發布並歸檔（Archived）
+
+| 歸檔資料夾 | 正式發布標題 / 入口 | 對應專題 | 發布日期 |
+| :--- | :--- | :--- | :---: |
+| [_archived/agentic-ai-notes/](./_archived/agentic-ai-notes/README.md) | 《Agentic AI 實戰手冊》21 章電子書與 4 篇首頁入口（[tools/ebook/](../tools/ebook/index.html)） | `ai-dev` | 2026-12-10 ～ 12-20 |
+| [_archived/laptop-history-notes/](./_archived/laptop-history-notes/draft.md) | 在輕薄與算力之間擺盪：2010–2026 十六年筆電演進紀錄（[20261210_laptop_history.html](../reports/20261210_laptop_history.html)） | `tech-garage` | 2026-12-10 |
+| [_archived/mobility-garage-notes/](./_archived/mobility-garage-notes/draft.md) | 十二台車的移動車庫：2000–2026 二十五年移動紀錄（[20261207_mobility_garage.html](../reports/20261207_mobility_garage.html)） | `tech-garage` | 2026-12-07 |
+| [_archived/phone-history/](./_archived/phone-history/PLAN.md) | 《十七支手機，二十年手感》四部曲（[part1](../reports/20261130_phone_history_part1.html) ～ [part4](../reports/20261130_phone_history_part4.html)） | `tech-garage` | 2026-11-30 |
 
 ---
 
@@ -37,7 +43,7 @@
 ### 3. `tech-garage`｜科技玩物與車庫
 * **核心定位**：手機、筆電、電視、遊戲機到汽機車，寫每天摸得到、開出門的硬體與移動觀察。
 * **接下來可開的題目**：
-  - `phone-history`（**進行中**）：十七支手機的二十年演進
+  - ~~`phone-history`~~（**已發布歸檔**）：十七支手機的二十年演進
   - `desk-setup-gear`：日常主力螢幕、筆電與桌面周邊的長期使用復盤（買了後悔 vs. 每天必用）
   - `tw-hybrid-vs-ev`：台灣通勤與長途情境下，油電車、純電車與大型重機／白牌機車的持有成本試算
   - `living-room-console`：客廳電視、遊戲機（Switch / PS）與串流盒子的規格選擇與實際開機率
