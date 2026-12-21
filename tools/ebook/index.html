@@ -244,6 +244,39 @@
 
     .notice-box { border: 1px solid var(--border); background-color: var(--surface); border-radius: 12px; padding: 1.2em 1.3em; }
 
+    /* 開啟電子書下拉選單 */
+    .open-menu-wrap { position: relative; }
+    .open-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 248px;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--bg);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      z-index: 60;
+    }
+    .open-menu-item {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: transparent;
+      border: 0;
+      color: var(--text-strong);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .open-menu-item:hover { background-color: var(--hover); }
+    .open-menu-item i { margin-top: 3px; color: var(--accent); width: 15px; text-align: center; flex-shrink: 0; }
+    .open-menu-title { display: block; font-size: 13px; font-weight: 600; line-height: 1.35; }
+    .open-menu-desc { display: block; font-size: 11px; color: var(--text-muted); line-height: 1.45; margin-top: 2px; }
+
     /* 避開右下角 KLIO 導覽浮動膠囊 */
     .page-footer {
       padding-left: 0.75rem;
@@ -281,7 +314,8 @@
 </head>
 <body class="theme-light font-sans min-h-screen flex flex-col" id="bodyElement">
 
-  <!-- 隱藏的本機資料夾選擇器 -->
+  <!-- 隱藏的本機檔案與資料夾選擇器 -->
+  <input id="local-files-input" type="file" accept=".md,.markdown,.json,text/markdown,text/plain" multiple class="hidden" aria-hidden="true">
   <input id="local-folder-input" type="file" webkitdirectory directory multiple class="hidden" aria-hidden="true">
 
   <!-- 頂部導覽列 -->
@@ -311,12 +345,30 @@
         <button class="theme-dot" data-theme="theme-dark" onclick="setTheme('theme-dark')" title="深色" aria-label="深色"><i class="fas fa-moon"></i></button>
       </div>
 
-      <!-- 開啟本機電子書資料夾 -->
-      <button id="open-local-btn" type="button" onclick="openLocalFolder()" class="open-book-btn" title="選擇本機 Markdown 資料夾作為電子書閱讀" aria-label="開啟電子書">
-        <i class="fas fa-folder-open text-xs"></i>
-        <span class="hidden sm:inline">開啟電子書</span>
-        <span class="sm:hidden">開啟</span>
-      </button>
+      <!-- 開啟本機電子書（單檔／多檔或資料夾） -->
+      <div class="open-menu-wrap" id="open-menu-wrap">
+        <button id="open-local-btn" type="button" onclick="toggleOpenMenu(event)" class="open-book-btn" title="開啟本機 Markdown 檔案或資料夾" aria-label="開啟電子書" aria-haspopup="true" aria-expanded="false" aria-controls="open-menu">
+          <i class="fas fa-folder-open text-xs"></i>
+          <span class="hidden sm:inline">開啟電子書</span>
+          <span class="sm:hidden">開啟</span>
+        </button>
+        <div id="open-menu" class="open-menu hidden" role="menu" aria-label="開啟本機電子書方式">
+          <button type="button" class="open-menu-item" role="menuitem" onclick="openLocalFiles()">
+            <i class="fas fa-file-lines text-xs"></i>
+            <span>
+              <span class="open-menu-title">選擇 Markdown 檔案（.md）</span>
+              <span class="open-menu-desc">可單選或多選 .md 檔直接閱讀</span>
+            </span>
+          </button>
+          <button type="button" class="open-menu-item" role="menuitem" onclick="openLocalFolder()">
+            <i class="fas fa-folder-tree text-xs"></i>
+            <span>
+              <span class="open-menu-title">選擇整個電子書資料夾</span>
+              <span class="open-menu-desc">整包讀入子目錄與圖片（系統視窗僅顯示資料夾）</span>
+            </span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -588,12 +640,41 @@
       });
     }
 
-    /* ---------- 本機資料夾（MD Viewer） ---------- */
+    /* ---------- 本機檔案／資料夾（MD Viewer） ---------- */
+    function closeOpenMenu() {
+      const menu = document.getElementById('open-menu');
+      const btn = document.getElementById('open-local-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleOpenMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('open-menu');
+      const btn = document.getElementById('open-local-btn');
+      const willOpen = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    function openLocalFiles() {
+      closeOpenMenu();
+      const input = document.getElementById('local-files-input');
+      input.value = '';
+      input.click();
+    }
+
     function openLocalFolder() {
+      closeOpenMenu();
       const input = document.getElementById('local-folder-input');
       input.value = '';
       input.click();
     }
+
+    document.addEventListener('click', e => {
+      const wrap = document.getElementById('open-menu-wrap');
+      if (wrap && !wrap.contains(e.target)) closeOpenMenu();
+    });
 
     function extractHeadingTitle(mdText, fallbackName) {
       const lines = mdText.split(/\r?\n/);
@@ -647,7 +728,9 @@
       readerMode = 'local';
       document.getElementById('open-local-btn').classList.add('is-local');
       document.getElementById('local-mode-bar').classList.remove('hidden');
-      document.getElementById('source-badge').textContent = `本機資料夾：${rootFolderName}`;
+      document.getElementById('source-badge').textContent = hasRelPaths
+        ? `本機資料夾：${rootFolderName}`
+        : `本機檔案（${mdPaths.length} 篇）`;
 
       // 優先檢查資料夾根目錄是否自帶 chapters.json
       let loadedFromManifest = false;
@@ -707,12 +790,16 @@
 
         setBookGroups(sortedKeys.map(key => ({
           id: key,
-          title: key === '__root__' ? '主目錄' : key,
+          title: key === '__root__' ? (hasRelPaths ? '主目錄' : '已開啟的檔案') : key,
           chapters: groupedMap.get(key)
         })));
-        document.getElementById('book-title').textContent = rootFolderName;
-        document.getElementById('book-subtitle').textContent = `本機資料夾・共 ${chapters.length} 章`;
-        document.title = `${rootFolderName}｜本機電子書`;
+        const singleTitle = (!hasRelPaths && chapters.length === 1) ? chapters[0].title : rootFolderName;
+        const subText = !hasRelPaths
+          ? (chapters.length === 1 ? '本機單篇閱讀' : `本機檔案・共 ${chapters.length} 篇`)
+          : `本機資料夾・共 ${chapters.length} 章`;
+        document.getElementById('book-title').textContent = singleTitle;
+        document.getElementById('book-subtitle').textContent = subText;
+        document.title = `${singleTitle}｜本機電子書`;
       }
 
       renderSidebar();
@@ -731,6 +818,9 @@
       await loadBuiltinManifest();
     }
 
+    document.getElementById('local-files-input').addEventListener('change', e => {
+      loadLocalFiles(e.target.files);
+    });
     document.getElementById('local-folder-input').addEventListener('change', e => {
       loadLocalFiles(e.target.files);
     });
@@ -801,7 +891,7 @@
       if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
       if (e.key === 'ArrowLeft') prevChapter();
       if (e.key === 'ArrowRight') nextChapter();
-      if (e.key === 'Escape') closeSidebarOnMobile();
+      if (e.key === 'Escape') { closeOpenMenu(); closeSidebarOnMobile(); }
     });
 
     new ResizeObserver(() => layoutTables()).observe(document.getElementById('reader-content'));
