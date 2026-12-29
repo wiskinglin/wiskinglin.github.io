@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-series="gaming-a">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>方案 A｜主機選台大廳 Console OS | KLIO.</title>
+<meta name="description" content="遊戲主機記憶庫提案 A：把網頁做成一台可以切台、開機、聽提示音的主機大廳 OS。" />
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32x32.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+<style>
+@import url("../../assets/css/klio-design.css?v=20261130a") layer(shell);
+@layer shell, article;
+
+@layer article {
+  :root {
+    --os-bg: #1a1b1f;
+    --os-panel: #22242a;
+    --os-panel-soft: rgba(34, 36, 42, 0.84);
+    --os-ink: #f2efe9;
+    --os-ink-2: #b4b7c0;
+    --os-muted: #7d818d;
+    --os-line: rgba(255, 255, 255, 0.1);
+    --os-line-strong: rgba(255, 255, 255, 0.2);
+    --os-accent: #f39c4b;
+    --os-led: #f39c4b;
+    --os-sans: "Instrument Sans", "Noto Sans TC", system-ui, sans-serif;
+    --os-mono: "JetBrains Mono", ui-monospace, monospace;
+    --os-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--os-bg) !important;
+    background-image: none !important;
+    color: var(--os-ink) !important;
+    font-family: var(--os-sans);
+    overflow-x: hidden;
+  }
+  .mono { font-family: var(--os-mono); letter-spacing: 0.03em; }
+  :focus-visible { outline: 2px solid var(--os-accent); outline-offset: 2px; border-radius: 6px; }
+
+  /* 提案切換浮動列 */
+  .proto-bar {
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+    padding: 8px 12px;
+    background: rgba(15, 16, 20, 0.9);
+    border-bottom: 1px solid var(--os-line);
+    font-size: 0.72rem;
+  }
+  .proto-bar a {
+    color: var(--os-muted); text-decoration: none; padding: 4px 10px; border-radius: 99px;
+    border: 1px solid transparent; transition: color .2s, border-color .2s, background .2s;
+  }
+  .proto-bar a:hover { color: var(--os-ink); border-color: var(--os-line-strong); }
+  .proto-bar a.is-current {
+    color: #16171a; background: var(--os-accent); font-weight: 700;
+  }
+
+  /* 主機大廳整體容器 */
+  .os-shell {
+    min-height: calc(100svh - var(--klio-header-height, 64px) - 41px);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    position: relative;
+    background:
+      radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--os-led) 11%, transparent), transparent 58%),
+      var(--os-bg);
+    transition: background .5s var(--os-ease);
+  }
+
+  /* 1. 頂部電視訊號 OSD 列 */
+  .os-osd {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px clamp(16px, 4vw, 40px);
+    border-bottom: 1px solid var(--os-line);
+  }
+  .os-signal {
+    display: flex; align-items: center; gap: 10px; min-width: 0;
+  }
+  .os-led {
+    width: 9px; height: 9px; border-radius: 50%; flex: none;
+    background: #4e525d;
+    box-shadow: none;
+    transition: background .25s, box-shadow .35s;
+  }
+  .os-shell.is-on .os-led {
+    background: var(--os-led);
+    box-shadow: 0 0 12px var(--os-led), 0 0 0 3px color-mix(in srgb, var(--os-led) 25%, transparent);
+  }
+  .os-signal-text {
+    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+  }
+  .os-channel {
+    font-size: 0.78rem; color: var(--os-ink); font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .os-spec-line {
+    font-size: 0.68rem; color: var(--os-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .os-osd-right {
+    display: flex; align-items: center; gap: 8px; flex: none;
+  }
+  .os-counter {
+    font-size: 0.74rem; color: var(--os-muted);
+    padding: 4px 10px; border-radius: 99px; border: 1px solid var(--os-line);
+  }
+  .os-sound-btn {
+    height: 32px; padding: 0 11px; border-radius: 99px;
+    border: 1px solid var(--os-line); background: transparent;
+    color: var(--os-ink-2); font-size: 0.72rem; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .os-sound-btn:hover { border-color: var(--os-line-strong); color: var(--os-ink); }
+  .os-sound-btn[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--os-accent) 60%, transparent);
+    color: var(--os-accent);
+  }
+
+  /* 2. 中央大舞台 */
+  .os-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    padding: 16px clamp(16px, 4vw, 48px) 20px;
+    gap: 20px;
+    max-width: 1240px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  @media (min-width: 900px) {
+    .os-stage {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      padding-block: 24px;
+    }
+  }
+
+  /* 左：主機實體展示區 */
+  .os-hero-col {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .os-bg-year {
+    position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%, -56%);
+    font-size: clamp(5.5rem, 20vw, 13rem);
+    font-weight: 700; line-height: 1; letter-spacing: -0.04em;
+    color: rgba(255, 255, 255, 0.035);
+    pointer-events: none; user-select: none;
+  }
+  .os-machine-btn {
+    position: relative;
+    width: min(76vw, 430px);
+    aspect-ratio: 1;
+    border: 0; padding: 0; background: transparent; cursor: pointer;
+    display: grid; place-items: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .os-machine-img {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+    /* 邊緣微淡出，讓圖片與 #1a1b1f 舞台徹底無縫 */
+    -webkit-mask-image: radial-gradient(circle at center, #000 66%, transparent 96%);
+    mask-image: radial-gradient(circle at center, #000 66%, transparent 96%);
+    filter: brightness(0.86) saturate(0.92);
+    transform: translateY(4px) scale(0.97);
+    transition: transform .55s var(--os-ease), filter .45s var(--os-ease), opacity .28s ease;
+  }
+  .os-shell.is-on .os-machine-img {
+    filter: brightness(1.04) saturate(1.04) drop-shadow(0 24px 40px rgba(0, 0, 0, 0.45));
+    transform: translateY(-4px) scale(1.02);
+  }
+  .os-machine-img.is-swapping {
+    opacity: 0; transform: translateY(10px) scale(0.94);
+  }
+
+  /* 開機按鈕列 */
+  .os-power-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 6px; position: relative; z-index: 2;
+  }
+  .os-power-btn {
+    min-height: 44px; padding: 0 22px; border-radius: 99px;
+    border: 1px solid var(--os-line-strong);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--os-ink);
+    font: 600 0.86rem var(--os-mono);
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 10px;
+    transition: transform .18s var(--os-ease), background .25s, border-color .25s, color .25s;
+  }
+  .os-power-btn:hover { transform: translateY(-1px); border-color: var(--os-led); }
+  .os-power-btn:active { transform: scale(0.97); }
+  .os-shell.is-on .os-power-btn {
+    background: var(--os-led);
+    border-color: var(--os-led);
+    color: #141519;
+  }
+  .os-power-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+  }
+  .os-nav-arrow {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--os-line); background: transparent; color: var(--os-ink-2);
+    font-size: 1rem; cursor: pointer; display: grid; place-items: center;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .os-nav-arrow:hover { border-color: var(--os-line-strong); color: var(--os-ink); background: rgba(255,255,255,.04); }
+
+  /* 右：資訊與開機故事面板 */
+  .os-info-col {
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .os-meta-tags {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .os-tag {
+    font-size: 0.7rem; color: var(--os-ink-2);
+    padding: 4px 10px; border-radius: 6px;
+    border: 1px solid var(--os-line);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .os-tag.is-accent {
+    color: var(--os-led);
+    border-color: color-mix(in srgb, var(--os-led) 40%, transparent);
+    background: color-mix(in srgb, var(--os-led) 10%, transparent);
+  }
+  .os-title-group h1 {
+    margin: 0; font-size: clamp(1.9rem, 6vw, 3rem); line-height: 1.08; letter-spacing: -0.02em;
+  }
+  .os-title-group .os-sub {
+    margin: 6px 0 0; font-size: 0.86rem; color: var(--os-muted);
+  }
+
+  /* 待機 vs 開機 故事盒 */
+  .os-screen-box {
+    border-radius: 14px;
+    border: 1px solid var(--os-line);
+    background: var(--os-panel-soft);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .35s var(--os-ease);
+  }
+  .os-shell.is-on .os-screen-box {
+    border-color: color-mix(in srgb, var(--os-led) 50%, var(--os-line));
+  }
+  .os-boot-msg {
+    font-size: 0.72rem; color: var(--os-muted); margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .os-shell.is-on .os-boot-msg { color: var(--os-led); }
+  .os-quote {
+    margin: 0; font-size: 1.04rem; line-height: 1.7; color: var(--os-ink);
+  }
+  .os-standby-hint {
+    margin: 12px 0 0; font-size: 0.82rem; color: var(--os-muted); line-height: 1.6;
+  }
+  .os-live-detail {
+    margin-top: 14px; padding-top: 14px;
+    border-top: 1px dashed var(--os-line);
+    display: none;
+    gap: 12px;
+  }
+  .os-shell.is-on .os-live-detail { display: grid; animation: os-fade .4s var(--os-ease) both; }
+  @keyframes os-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .os-kv-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .os-kv {
+    padding: 9px 10px; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--os-line);
+  }
+  .os-kv small { display: block; font-size: 0.66rem; color: var(--os-muted); margin-bottom: 3px; }
+  .os-kv strong { display: block; font-size: 0.82rem; color: var(--os-ink); font-weight: 600; }
+
+  .os-memory-note {
+    margin: 0; font-size: 0.88rem; line-height: 1.7; color: var(--os-ink-2);
+  }
+  .os-easter {
+    margin-top: 4px; font-size: 0.74rem; color: var(--os-led);
+  }
+
+  /* 3. 底部主機切換列 Dock */
+  .os-dock-wrap {
+    border-top: 1px solid var(--os-line);
+    background: rgba(18, 19, 23, 0.92);
+    padding: 12px clamp(12px, 3vw, 32px) calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .os-dock {
+    list-style: none; margin: 0 auto; padding: 2px 0;
+    max-width: 1120px;
+    display: flex; gap: 8px;
+    overflow-x: auto; scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .os-dock::-webkit-scrollbar { display: none; }
+  .os-dock li { flex: none; scroll-snap-align: center; }
+  .os-dock-item {
+    width: 82px; padding: 7px 6px 8px; border-radius: 12px;
+    border: 1px solid var(--os-line);
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--os-muted);
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: transform .2s var(--os-ease), border-color .2s, background .2s, color .2s;
+  }
+  .os-dock-item:hover { border-color: var(--os-line-strong); color: var(--os-ink); }
+  .os-dock-item[aria-selected="true"] {
+    border-color: var(--os-led);
+    background: color-mix(in srgb, var(--os-led) 13%, #22242a);
+    color: var(--os-ink);
+    transform: translateY(-2px);
+  }
+  .os-dock-item img {
+    width: 48px; height: 48px; object-fit: contain;
+    -webkit-mask-image: radial-gradient(circle, #000 62%, transparent 96%);
+    mask-image: radial-gradient(circle, #000 62%, transparent 96%);
+  }
+  .os-dock-name { font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+  .os-dock-yr { font-size: 0.62rem; opacity: 0.75; }
+
+  @media (min-width: 900px) {
+    .os-dock { justify-content: center; }
+    .os-dock-item { width: 96px; }
+  }
+  @media (max-width: 899px) {
+    .os-machine-btn { width: min(64vw, 270px); }
+    .os-kv-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script src="../../assets/js/klio-shell.js?v=20261130b" data-klio-shell data-base="../../" data-active="reports"></script>
+</head>
+
+<body>
+<nav class="proto-bar mono" aria-label="Mockup 提案切換">
+  <a href="./mockup.html">原版</a>
+  <a href="./mockup-a-console-os.html" class="is-current">方案 A · 主機選台大廳</a>
+  <a href="./mockup-b-screen-distance.html">方案 B · 螢幕距離分鏡</a>
+  <a href="./mockup-c-tv-shelf.html">方案 C · 電視櫃對照</a>
+</nav>
+
+<main class="os-shell" id="os-shell">
+  <!-- 1. OSD 訊號列 -->
+  <header class="os-osd">
+    <div class="os-signal">
+      <span class="os-led" aria-hidden="true"></span>
+      <div class="os-signal-text mono">
+        <span class="os-channel" id="osd-channel">CH-03 · AV1 · 4:3 CRT</span>
+        <span class="os-spec-line" id="osd-status">STANDBY · 按下 POWER 開機</span>
+      </div>
+    </div>
+    <div class="os-osd-right mono">
+      <span class="os-counter" id="osd-counter">01 / 09</span>
+      <button class="os-sound-btn" id="sound-btn" type="button" aria-pressed="true">♪ 音效開</button>
+    </div>
+  </header>
+
+  <!-- 2. 中央舞台 -->
+  <section class="os-stage" aria-live="polite">
+    <div class="os-hero-col">
+      <div class="os-bg-year mono" id="bg-year" aria-hidden="true">1994</div>
+      <button class="os-machine-btn" id="machine-btn" type="button" aria-label="點擊主機開機或待機">
+        <img class="os-machine-img" id="machine-img" src="./images/ss.jpg" alt="Sega Saturn" width="1024" height="1024" />
+      </button>
+      <div class="os-power-row">
+        <button class="os-nav-arrow mono" id="prev-btn" type="button" aria-label="上一台主機">←</button>
+        <button class="os-power-btn" id="power-btn" type="button">
+          <span class="os-power-dot" aria-hidden="true"></span>
+          <span id="power-label">POWER ON</span>
+        </button>
+        <button class="os-nav-arrow mono" id="next-btn" type="button" aria-label="下一台主機">→</button>
+      </div>
+    </div>
+
+    <div class="os-info-col">
+      <div class="os-meta-tags mono" id="meta-tags"></div>
+      <div class="os-title-group">
+        <h1 id="c-name">Sega Saturn</h1>
+        <p class="os-sub mono" id="c-sub">SEGA · 1994 · 客廳電視前</p>
+      </div>
+
+      <div class="os-screen-box">
+        <div class="os-boot-msg mono">
+          <span id="boot-state">SIGNAL STANDBY</span>
+          <span id="boot-code">BIOS 1994</span>
+        </div>
+        <p class="os-quote" id="c-quote"></p>
+        <p class="os-standby-hint" id="standby-hint">點主機本體或按 POWER ON，切換訊號進入這台機器的記憶檔案。</p>
+
+        <div class="os-live-detail" id="live-detail">
+          <div class="os-kv-grid" id="kv-grid"></div>
+          <p class="os-memory-note" id="c-memory"></p>
+          <div class="os-easter mono" id="c-easter"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 底部切換列 -->
+  <footer class="os-dock-wrap">
+    <ul class="os-dock" id="dock" role="tablist" aria-label="選擇遊戲主機"></ul>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var CONSOLES = [
+    {
+      id: 'ss', short: 'SS', name: 'Sega Saturn', maker: 'SEGA', year: 1994, place: '客廳',
+      signal: 'CH-03 · AV1 · 4:3 CRT', bios: 'SH-2 DUAL · CD-ROM', led: '#5aa9ff',
+      quote: '32-bit 世代的 2D 王者。插上加速卡、聽著光碟機低速運轉，是客廳主機記憶的起點。',
+      kv: [['遊玩距離', '地板 1.5 m'], ['操控手感', '六鍵十字鍵'], ['時代記號', '記憶電池＋加速卡']],
+      memory: '那時候每次開機最怕系統時間歸零，因為 CR2032 電池沒電就代表存檔全滅。但只要畫面跳出那個立體拼合的 Saturn 標誌，整個下午就屬於電視機了。',
+      easter: '▶ 提示音：雙聲道復古合成和弦',
+      tone: [220, 330, 440, 660]
+    },
+    {
+      id: 'dc', short: 'DC', name: 'Dreamcast', maker: 'SEGA', year: 1998, place: '客廳',
+      signal: 'AV2 · S-VIDEO · 480i', bios: 'GD-ROM · VMU READY', led: '#ff8a3d',
+      quote: '太早降臨未來的最後一台 SEGA。手把裡塞著一塊小螢幕，機身後方還藏著電話線孔。',
+      kv: [['遊玩距離', '客廳 1.8 m'], ['專屬儀式', 'VMU 嗶一聲'], ['時代記號', '內建數據機']],
+      memory: '開機時 VMU 沒電的那聲長「嗶——」是所有 DC 玩家的共同記憶。光碟讀取聲像小馬達在桌面上工作，吵得很安心，好像機器正在拼命把次世代畫面搬出來。',
+      easter: '▶ VMU 狀態：01:24 · 記憶體剩餘 112 BLOCKS',
+      tone: [392, 523.25, 659.25, 784]
+    },
+    {
+      id: 'ps2', short: 'PS2', name: 'PlayStation 2', maker: 'SONY', year: 2000, place: '客廳',
+      signal: 'COMPONENT · 480p', bios: 'DVD-ROM · MC 8MB', led: '#4f7cff',
+      quote: '史上最賣座的家機，同時也是無數家庭裡第一台 DVD 播放器。客廳霸權從這裡定型。',
+      kv: [['遊玩距離', '客廳 2.0 m'], ['視覺符號', '藍色水晶柱'], ['時代記號', '8MB 記憶卡']],
+      memory: '開機時畫面上的透明方塊會隨著你玩過的遊戲越長越多。唯一讓人心跳加速的，是光碟放進去後停在黑畫面太久——心裡默念著「拜託不要跳紅畫面」。',
+      easter: '▶ 系統訊息：偵測到 MEMORY CARD (8MB) 插槽 1',
+      tone: [146.8, 220, 293.6, 440]
+    },
+    {
+      id: 'x360', short: '360', name: 'Xbox 360', maker: 'MICROSOFT', year: 2005, place: '客廳',
+      signal: 'HDMI 1 · 720p / 1080p', bios: 'XBOX LIVE · HD ERA', led: '#7ed957',
+      quote: '高畫質時代、無線手把、線上語音與「叮咚」成就系統的起點——也是三紅恐懼的起點。',
+      kv: [['遊玩距離', '沙發 2.5 m'], ['聽覺記憶', '成就解鎖音'], ['風險指標', '開機先看燈環']],
+      memory: '第一次把線拔掉、靠在沙發上開機，感覺客廳真的進入次世代了。只是風扇轉起來像小型吹風機，而且每次開機都忍不住瞄一眼那圈綠燈有沒有變色。',
+      easter: '▶ 彩蛋：連續開關這台主機 3 次試試看（小心三紅）',
+      tone: [330, 440, 554.37, 659.25]
+    },
+    {
+      id: 'wii', short: 'Wii', name: 'Wii', maker: 'NINTENDO', year: 2006, place: '客廳',
+      signal: 'AV / D-TERM · 480p', bios: 'MOTION · MII PLAZA', led: '#5ce1e6',
+      quote: '當大家都在拚畫質與算力時，它讓平常不打電動的家人也站起來一起揮手把。',
+      kv: [['遊玩距離', '客廳中央站姿'], ['操控革命', '體感＋腕帶'], ['客廳氛圍', '全家輪流上場']],
+      memory: '客廳電視前第一次需要「清空茶几」。Mii 廣場的背景音樂一響，沒人在乎解析度是不是 480p，大家只在乎保齡球這球會不會洗溝。',
+      easter: '▶ 安全提醒：請務必套上 Wii Remote 腕帶',
+      tone: [523.25, 659.25, 783.99, 1046.5]
+    },
+    {
+      id: 'ndsl', short: 'NDSL', name: 'Nintendo DS Lite', maker: 'NINTENDO', year: 2006, place: '口袋',
+      signal: 'HANDHELD · DUAL LCD', bios: 'TOUCH + GBA SLOT', led: '#9be564',
+      quote: '雙螢幕加觸控筆的黃金期。闔上蓋子就能隨時休眠，把遊戲從客廳帶進口袋與被窩。',
+      kv: [['遊玩距離', '掌心 30 cm'], ['經典介面', '雙螢幕＋觸控筆'], ['向下相容', '保留 GBA 卡槽']],
+      memory: '那時候出門包包裡一定有一台 NDSL。通勤車上、午休桌上、半夜關燈的被窩裡，一打開蓋子亮起來的兩塊小螢幕就是整個世界。',
+      easter: '▶ 系統訊息：PictoChat 頻道 A 待命中',
+      tone: [587.33, 880, 1174.66]
+    },
+    {
+      id: 'ndsi', short: 'NDSi', name: 'Nintendo DSi', maker: 'NINTENDO', year: 2008, place: '口袋',
+      signal: 'HANDHELD · 3.25" DUAL', bios: 'SD CARD · DSIWARE', led: '#64d2ff',
+      quote: '拿掉 GBA 卡槽，換來更俐落的霧面機身、前後鏡頭、SD 卡槽與第一次數位商店體驗。',
+      kv: [['遊玩距離', '掌心 30 cm'], ['新增機能', '鏡頭＋SD 卡'], ['時代轉折', 'DSiWare 數位化']],
+      memory: '從 NDSL 換到 DSi，最直覺的差異是十字鍵變脆了、螢幕大了一圈，而且開始可以在主機上直接買數位小遊戲，感覺掌機正悄悄走向智慧型手機時代。',
+      easter: '▶ 儲存空間：SD 卡已掛載 · 相簿就緒',
+      tone: [659.25, 783.99, 1046.5]
+    },
+    {
+      id: 'switch', short: 'Switch', name: 'Nintendo Switch', maker: 'NINTENDO', year: 2017, place: '客廳 / 隨身',
+      signal: 'DOCKED 1080p ↔ 720p', bios: 'HYBRID · JOY-CON', led: '#ff5c5c',
+      quote: '把家機和掌機合而為一。喀噠一聲拔出底座，從此不用再為了玩遊戲跟客廳電視妥協。',
+      kv: [['遊玩距離', '沙發 ↔ 床上'], ['靈魂音效', 'Joy-Con 喀噠'], ['生活改變', '碎片時間也能玩']],
+      memory: '原本以為自己會常插在底座接電視，結果九成時間都是拿在手上窩在沙發或床上。它救回了大人僅存的遊戲時間。',
+      easter: '▶ 狀態切換：手提模式 ↔ TV 模式無縫接軌',
+      tone: [440, 880]
+    },
+    {
+      id: 'ps5', short: 'PS5', name: 'PlayStation 5', maker: 'SONY', year: 2020, place: '客廳',
+      signal: 'HDMI 2.1 · 4K HDR 120Hz', bios: 'NVME SSD · DUALSENSE', led: '#7aa2ff',
+      quote: '算力與高速 SSD 把 25 年的讀取等待徹底消滅，DualSense 連雨滴與弓弦張力都能模擬。',
+      kv: [['遊玩距離', '沙發 2.8 m'], ['感官升級', '自適應板機'], ['現代悖論', '秒開卻沒空開']],
+      memory: '第一次進遊戲幾乎沒有讀取畫面時真的有被震撼到。諷刺的是，以前等 40 秒讀片卻天天開機，現在 2 秒進場，最難的關卡反而變成「今天下班還有沒有力氣按開機鍵」。',
+      easter: '▶ DualSense：觸覺回饋與自適應板機已連線',
+      tone: [261.63, 392, 523.25, 659.25]
+    }
+  ];
+
+  var idx = 0, isOn = false, soundOn = true, x360Toggles = 0, audioCtx = null;
+
+  var shell = document.getElementById('os-shell');
+  var osdChannel = document.getElementById('osd-channel');
+  var osdStatus = document.getElementById('osd-status');
+  var osdCounter = document.getElementById('osd-counter');
+  var bgYear = document.getElementById('bg-year');
+  var imgEl = document.getElementById('machine-img');
+  var metaTags = document.getElementById('meta-tags');
+  var cName = document.getElementById('c-name');
+  var cSub = document.getElementById('c-sub');
+  var bootState = document.getElementById('boot-state');
+  var bootCode = document.getElementById('boot-code');
+  var cQuote = document.getElementById('c-quote');
+  var standbyHint = document.getElementById('standby-hint');
+  var kvGrid = document.getElementById('kv-grid');
+  var cMemory = document.getElementById('c-memory');
+  var cEaster = document.getElementById('c-easter');
+  var powerLabel = document.getElementById('power-label');
+  var soundBtn = document.getElementById('sound-btn');
+  var dockEl = document.getElementById('dock');
+
+  function playChime(notes, isOff) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var now = audioCtx.currentTime;
+      var seq = isOff ? [notes[notes.length - 1], notes[0]] : notes;
+      seq.forEach(function (freq, i) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = isOff ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.075);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.075);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + i * 0.075 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.075 + 0.24);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.075);
+        osc.stop(now + i * 0.075 + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  dockEl.innerHTML = CONSOLES.map(function (c, i) {
+    return '<li role="presentation"><button class="os-dock-item" role="tab" type="button" data-i="' + i + '" aria-selected="' + (i === 0 ? 'true' : 'false') + '">' +
+      '<img src="./images/' + c.id + '.jpg" alt="' + c.name + '" loading="lazy" width="96" height="96" />' +
+      '<span class="os-dock-name">' + c.short + '</span>' +
+      '<span class="os-dock-yr mono">' + c.year + '</span>' +
+      '</button></li>';
+  }).join('');
+
+  var dockBtns = dockEl.querySelectorAll('.os-dock-item');
+
+  function render(swapAnim) {
+    var c = CONSOLES[idx];
+    var rrod = (c.id === 'x360' && isOn && x360Toggles >= 3 && x360Toggles % 3 === 0);
+    var ledColor = rrod ? '#ff3b3b' : c.led;
+    shell.style.setProperty('--os-led', ledColor);
+    shell.classList.toggle('is-on', isOn);
+
+    osdChannel.textContent = c.signal;
+    osdStatus.textContent = rrod
+      ? 'WARNING · 三紅警示燈（再按一次重開機修復）'
+      : (isOn ? 'ONLINE · ' + c.bios : 'STANDBY · 按下 POWER 開機');
+    osdCounter.textContent = '0' + (idx + 1) + ' / 0' + CONSOLES.length;
+    bgYear.textContent = c.year;
+
+    if (swapAnim) {
+      imgEl.classList.add('is-swapping');
+      setTimeout(function () {
+        imgEl.src = './images/' + c.id + '.jpg';
+        imgEl.alt = c.name;
+        imgEl.classList.remove('is-swapping');
+      }, 140);
+    } else {
+      imgEl.src = './images/' + c.id + '.jpg';
+      imgEl.alt = c.name;
+    }
+
+    metaTags.innerHTML =
+      '<span class="os-tag is-accent">' + c.year + '</span>' +
+      '<span class="os-tag">' + c.place + '</span>' +
+      '<span class="os-tag">' + c.maker + '</span>';
+
+    cName.textContent = c.name;
+    cSub.textContent = c.maker + ' · ' + c.year + ' · ' + c.place;
+    bootState.textContent = rrod ? 'ERROR · RROD 3-RING' : (isOn ? 'SYSTEM ONLINE' : 'SIGNAL STANDBY');
+    bootCode.textContent = c.bios;
+    cQuote.textContent = c.quote;
+    standbyHint.style.display = isOn ? 'none' : 'block';
+
+    kvGrid.innerHTML = c.kv.map(function (item) {
+      return '<div class="os-kv"><small class="mono">' + item[0] + '</small><strong>' + item[1] + '</strong></div>';
+    }).join('');
+    cMemory.textContent = c.memory;
+    cEaster.textContent = rrod ? '▶ 恭喜觸發 2005 經典三紅彩蛋！按 POWER 重新冷卻開機。' : c.easter;
+    powerLabel.textContent = isOn ? 'POWER OFF' : 'POWER ON';
+
+    dockBtns.forEach(function (b, i) {
+      var active = i === idx;
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active) b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    });
+  }
+
+  function selectConsole(newIdx) {
+    idx = (newIdx + CONSOLES.length) % CONSOLES.length;
+    isOn = true;
+    playChime(CONSOLES[idx].tone, false);
+    render(true);
+  }
+
+  function togglePower() {
+    isOn = !isOn;
+    if (CONSOLES[idx].id === 'x360' && isOn) x360Toggles++;
+    playChime(CONSOLES[idx].tone, !isOn);
+    render(false);
+  }
+
+  document.getElementById('power-btn').addEventListener('click', togglePower);
+  document.getElementById('machine-btn').addEventListener('click', togglePower);
+  document.getElementById('prev-btn').addEventListener('click', function () { selectConsole(idx - 1); });
+  document.getElementById('next-btn').addEventListener('click', function () { selectConsole(idx + 1); });
+
+  dockBtns.forEach(function (b) {
+    b.addEventListener('click', function () { selectConsole(+b.dataset.i); });
+  });
+
+  soundBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+    soundBtn.textContent = soundOn ? '♪ 音效開' : '✕ 靜音';
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') selectConsole(idx + 1);
+    else if (e.key === 'ArrowLeft') selectConsole(idx - 1);
+    else if (e.key === ' ' || e.key === 'Enter') {
+      if (document.activeElement === document.body) { e.preventDefault(); togglePower(); }
+    }
+  });
+
+  render(false);
+})();
+</script>
+</body>
+</html>

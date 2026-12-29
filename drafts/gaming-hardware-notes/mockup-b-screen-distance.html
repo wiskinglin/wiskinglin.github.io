@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-series="gaming-b">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>方案 B｜我們離螢幕有多遠？25 年遊戲主機分鏡 | KLIO.</title>
+<meta name="description" content="遊戲主機記憶庫提案 B：以「人與螢幕的距離、遊玩姿勢」為軸的沉浸式分鏡捲動敘事。" />
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32x32.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+<style>
+@import url("../../assets/css/klio-design.css?v=20261130a") layer(shell);
+@layer shell, article;
+
+@layer article {
+  :root {
+    --b-bg: #1a1b1f;
+    --b-surface: #22242a;
+    --b-ink: #f3f0ea;
+    --b-ink-2: #b5b8c2;
+    --b-muted: #7c808d;
+    --b-line: rgba(255, 255, 255, 0.1);
+    --b-accent: #f39c4b;
+    --b-sans: "Instrument Sans", "Noto Sans TC", system-ui, sans-serif;
+    --b-mono: "JetBrains Mono", ui-monospace, monospace;
+    --b-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--b-bg) !important;
+    background-image: none !important;
+    color: var(--b-ink) !important;
+    font-family: var(--b-sans);
+  }
+  .mono { font-family: var(--b-mono); letter-spacing: 0.03em; }
+  h1, h2, h3 { margin: 0; text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  /* 提案切換列 */
+  .proto-bar {
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+    padding: 8px 12px;
+    background: rgba(15, 16, 20, 0.9);
+    border-bottom: 1px solid var(--b-line);
+    font-size: 0.72rem;
+  }
+  .proto-bar a {
+    color: var(--b-muted); text-decoration: none; padding: 4px 10px; border-radius: 99px;
+    border: 1px solid transparent; transition: color .2s, border-color .2s;
+  }
+  .proto-bar a:hover { color: var(--b-ink); border-color: rgba(255,255,255,.22); }
+  .proto-bar a.is-current { color: #16171a; background: var(--b-accent); font-weight: 700; }
+
+  /* 開場封面 */
+  .b-cover {
+    min-height: 74svh;
+    display: grid; place-items: center;
+    padding: clamp(48px, 10vh, 96px) clamp(20px, 5vw, 48px);
+    text-align: center;
+    border-bottom: 1px solid var(--b-line);
+    position: relative;
+  }
+  .b-cover-in { max-width: 760px; }
+  .b-kicker {
+    font-size: 0.74rem; color: var(--b-accent); text-transform: uppercase; margin: 0 0 18px;
+  }
+  .b-cover h1 {
+    font-size: clamp(2.1rem, 7.5vw, 4.4rem); line-height: 1.08; letter-spacing: -0.03em;
+  }
+  .b-cover p.b-lead {
+    margin: 22px auto 0; max-width: 34em;
+    font-size: clamp(0.98rem, 2.5vw, 1.12rem); line-height: 1.8; color: var(--b-ink-2);
+  }
+  .b-acts-preview {
+    margin: 36px auto 0; padding: 0; list-style: none;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    max-width: 620px; text-align: left;
+  }
+  .b-acts-preview li {
+    padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--b-line); background: rgba(255,255,255,.025);
+  }
+  .b-acts-preview small { display: block; font-size: 0.68rem; color: var(--b-accent); }
+  .b-acts-preview strong { display: block; font-size: 0.86rem; margin-top: 4px; color: var(--b-ink); }
+  @media (max-width: 640px) {
+    .b-acts-preview { grid-template-columns: 1fr; }
+  }
+
+  /* 分鏡雙欄主體（手機上下 sticky，桌機左右 sticky） */
+  .b-story {
+    max-width: 1280px;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    position: relative;
+  }
+  @media (min-width: 900px) {
+    .b-story {
+      grid-template-columns: 1.08fr 0.92fr;
+      align-items: start;
+    }
+  }
+
+  /* Sticky 舞台 */
+  .b-stage {
+    position: sticky;
+    top: var(--klio-header-height, 64px);
+    z-index: 20;
+    background: var(--b-bg);
+    border-bottom: 1px solid var(--b-line);
+    padding: 14px clamp(16px, 4vw, 40px) 16px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  @media (min-width: 900px) {
+    .b-stage {
+      height: calc(100svh - var(--klio-header-height, 64px));
+      border-bottom: 0;
+      border-right: 1px solid var(--b-line);
+      padding: 28px 40px 32px;
+    }
+  }
+
+  /* 舞台頂部：幕次與比例尺 */
+  .b-stage-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 0.72rem; color: var(--b-muted);
+  }
+  .b-stage-act { color: var(--b-accent); font-weight: 700; }
+
+  /* 舞台中央：螢幕比例框線 ＋ 等角主機 */
+  .b-viewport {
+    position: relative;
+    display: grid; place-items: center;
+    height: clamp(210px, 31svh, 280px);
+    margin-block: 6px;
+  }
+  @media (min-width: 900px) {
+    .b-viewport { height: auto; flex: 1; margin-block: 16px; }
+  }
+
+  /* 動態變形的螢幕比例外框 */
+  .b-frame-guide {
+    position: absolute;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    pointer-events: none;
+    transition: width .6s var(--b-ease), height .6s var(--b-ease), border-color .5s;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 8px 10px;
+  }
+  .b-frame-guide span {
+    font-size: 0.64rem; color: var(--b-muted); background: var(--b-bg); padding: 0 4px;
+  }
+  .b-frame-guide[data-ratio="4:3"] { width: min(74%, 340px); height: min(82%, 255px); }
+  .b-frame-guide[data-ratio="16:9"] { width: min(92%, 440px); height: min(76%, 248px); }
+  .b-frame-guide[data-ratio="dual"] { width: min(52%, 210px); height: min(88%, 270px); border-color: rgba(243, 156, 75, 0.35); }
+  .b-frame-guide[data-ratio="4k"] { width: min(96%, 480px); height: min(82%, 270px); border-color: rgba(122, 162, 255, 0.4); }
+
+  .b-stage-img {
+    position: relative; z-index: 2;
+    width: min(54vw, 210px); height: min(54vw, 210px);
+    object-fit: contain;
+    -webkit-mask-image: radial-gradient(circle, #000 66%, transparent 96%);
+    mask-image: radial-gradient(circle, #000 66%, transparent 96%);
+    transition: opacity .3s ease, transform .5s var(--b-ease);
+  }
+  @media (min-width: 900px) {
+    .b-stage-img { width: min(34vw, 390px); height: min(34vw, 390px); }
+  }
+  .b-stage-img.is-fading { opacity: 0; transform: scale(0.94); }
+
+  /* 舞台底部：距離與姿勢儀表 */
+  .b-telemetry {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--b-line);
+  }
+  .b-tele-cell small { display: block; font-size: 0.64rem; color: var(--b-muted); }
+  .b-tele-cell strong { display: block; font-size: 0.82rem; margin-top: 2px; color: var(--b-ink); }
+  .b-tele-cell.is-hi strong { color: var(--b-accent); }
+
+  /* 右側／下方：敘事分鏡步進列表 */
+  .b-steps {
+    padding: 20px clamp(18px, 5vw, 48px) 120px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  @media (min-width: 900px) {
+    .b-steps { padding: 12vh 44px 28vh; gap: 18vh; }
+  }
+
+  .b-act-divider {
+    padding-top: 24px;
+    border-top: 1px dashed var(--b-line);
+  }
+  .b-act-divider:first-child { border-top: 0; padding-top: 0; }
+  .b-act-divider small { display: block; font-size: 0.72rem; color: var(--b-accent); }
+  .b-act-divider h2 { font-size: clamp(1.35rem, 4.5vw, 1.9rem); margin-top: 6px; }
+
+  .b-step {
+    padding: 22px 20px;
+    border-radius: 16px;
+    border: 1px solid var(--b-line);
+    background: rgba(255, 255, 255, 0.02);
+    opacity: 0.48;
+    transition: opacity .35s var(--b-ease), border-color .35s var(--b-ease), background .35s var(--b-ease);
+    cursor: pointer;
+  }
+  .b-step.is-active {
+    opacity: 1;
+    border-color: color-mix(in srgb, var(--b-accent) 55%, var(--b-line));
+    background: rgba(34, 36, 42, 0.9);
+  }
+  .b-step-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  }
+  .b-step-head h3 { font-size: 1.28rem; }
+  .b-step-year { font-size: 0.8rem; color: var(--b-accent); font-weight: 700; }
+  .b-step-tag {
+    margin-top: 6px; font-size: 0.74rem; color: var(--b-muted);
+  }
+  .b-step-body {
+    margin: 14px 0 0; font-size: 0.96rem; line-height: 1.78; color: var(--b-ink);
+  }
+  .b-step-now {
+    margin: 14px 0 0; padding-top: 12px;
+    border-top: 1px dashed var(--b-line);
+    font-size: 0.84rem; line-height: 1.65; color: var(--b-ink-2);
+  }
+  .b-step-now b { color: var(--b-accent); font-weight: 600; margin-right: 6px; }
+
+  /* 結尾回馬槍 */
+  .b-outro {
+    border-top: 1px solid var(--b-line);
+    padding: clamp(64px, 12vh, 110px) clamp(20px, 5vw, 48px);
+    text-align: center;
+  }
+  .b-outro-in { max-width: 620px; margin-inline: auto; }
+  .b-outro h2 { font-size: clamp(1.6rem, 5vw, 2.5rem); line-height: 1.25; }
+  .b-outro p { margin: 18px 0 0; color: var(--b-ink-2); line-height: 1.85; font-size: 1rem; }
+</style>
+
+<script src="../../assets/js/klio-shell.js?v=20261130b" data-klio-shell data-base="../../" data-active="reports"></script>
+</head>
+
+<body>
+<nav class="proto-bar mono" aria-label="Mockup 提案切換">
+  <a href="./mockup.html">原版</a>
+  <a href="./mockup-a-console-os.html">方案 A · 主機選台大廳</a>
+  <a href="./mockup-b-screen-distance.html" class="is-current">方案 B · 螢幕距離分鏡</a>
+  <a href="./mockup-c-tv-shelf.html">方案 C · 電視櫃對照</a>
+</nav>
+
+<main>
+  <header class="b-cover">
+    <div class="b-cover-in">
+      <p class="b-kicker mono">TECH-GARAGE · 1994 — 2020 · 9 CONSOLES</p>
+      <h1>我們離螢幕有多遠？</h1>
+      <p class="b-lead">25 年、9 台遊戲主機。這不是硬體規格表，而是一段「遊玩姿勢」的遷移史——從有線手把逼你盤腿坐在電視前，到雙螢幕縮進口袋，最後硬體完美了，客廳卻變安靜。</p>
+      <ul class="b-acts-preview">
+        <li><small class="mono">ACT I · 1994–2000</small><strong>盤腿 1.5 公尺</strong></li>
+        <li><small class="mono">ACT II · 2005–2008</small><strong>站起來，也縮進口袋</strong></li>
+        <li><small class="mono">ACT III · 2017–2020</small><strong>沒有等待，只缺時間</strong></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="b-story" aria-label="主機分鏡敘事">
+    <!-- Sticky 舞台 -->
+    <aside class="b-stage">
+      <div class="b-stage-top mono">
+        <span class="b-stage-act" id="st-act">ACT I · 有線的地板距離</span>
+        <span id="st-year">1994 · 01/09</span>
+      </div>
+
+      <div class="b-viewport">
+        <div class="b-frame-guide mono" id="st-frame" data-ratio="4:3">
+          <span id="st-ratio-l">4:3 CRT</span>
+          <span id="st-ratio-r">WIRE 1.5M</span>
+        </div>
+        <img class="b-stage-img" id="st-img" src="./images/ss.jpg" alt="Sega Saturn" width="1024" height="1024" />
+      </div>
+
+      <div class="b-telemetry">
+        <div class="b-tele-cell is-hi">
+          <small class="mono">與螢幕距離</small>
+          <strong id="st-dist">地板 1.5 公尺</strong>
+        </div>
+        <div class="b-tele-cell">
+          <small class="mono">遊玩姿勢</small>
+          <strong id="st-posture">盤腿仰頭看</strong>
+        </div>
+        <div class="b-tele-cell">
+          <small class="mono">螢幕載體</small>
+          <strong id="st-screen">客廳映像管</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 敘事步驟 -->
+    <div class="b-steps" id="steps-root"></div>
+  </section>
+
+  <section class="b-outro">
+    <div class="b-outro-in">
+      <p class="b-kicker mono">EPILOGUE · 2020 — NOW</p>
+      <h2>硬體把距離與等待都消滅了</h2>
+      <p>以前要蹲在地板上換光碟、忍受 40 秒讀取、跟家人搶電視，卻每天都想開機；現在 4K 螢幕、無線手把、2 秒進場，最難跨越的距離，反而變成下班後伸手按下開機鍵的那 30 公分。</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var SCENES = [
+    {
+      actTitle: 'ACT I · 有線的地板距離', actSub: '1994–2000｜手把線有多長，你的世界就離電視多近',
+      id: 'ss', name: 'Sega Saturn', year: 1994,
+      ratio: '4:3', ratioL: '4:3 CRT', ratioR: '2D 黃金期',
+      dist: '地板 1.5 公尺', posture: '盤腿仰頭看', screen: '客廳映像管',
+      tag: '有線六鍵手把 · CD-ROM · 客廳搶電視',
+      body: '在那個手把還連著線的年代，沙發永遠太遠。最標準的姿勢是拉個坐墊直接坐到電視正前方，偶爾有人走過去踢到線，主機差點跟著滑出來。',
+      now: '回頭看：當時覺得 2D 格鬥與立體拼圖開機畫面已經是極致。'
+    },
+    {
+      id: 'dc', name: 'Dreamcast', year: 1998,
+      ratio: '4:3', ratioL: '4:3 · 480i', ratioR: 'VMU 小螢幕',
+      dist: '地板 1.8 公尺', posture: '低頭偷看手把', screen: '電視＋VMU',
+      tag: 'GD-ROM · 內建數據機 · 視覺記憶卡',
+      body: '第一次「螢幕」出現在手把中央。就算只是一塊低解析度單色 LCD，插在手把裡跟著角色顯示血量或小動畫，在 1998 年簡直像科幻電影。',
+      now: '回頭看：它比整個產業早了十年想像「連線」與「副螢幕」。'
+    },
+    {
+      id: 'ps2', name: 'PlayStation 2', year: 2000,
+      ratio: '4:3', ratioL: '4:3 → 16:9', ratioR: 'DVD 客廳霸權',
+      dist: '客廳 2.0 公尺', posture: '正式進駐電視櫃', screen: '客廳主螢幕',
+      tag: '4x DVD-ROM · 8MB 記憶卡 · 家用娛樂中樞',
+      body: '它讓遊戲機第一次光明正大佔領客廳 C 位——因為它同時能播 DVD。家人不再說它只是玩具，遊戲正式成為客廳的日常風景。',
+      now: '回頭看：一台機器同時包辦整個青春期的遊戲與電影夜。'
+    },
+    {
+      actTitle: 'ACT II · 客廳起飛，口袋打開', actSub: '2005–2008｜線剪斷了，客廳變熱鬧，同時遊戲縮進雙手之間',
+      id: 'x360', name: 'Xbox 360', year: 2005,
+      ratio: '16:9', ratioL: '16:9 HD', ratioR: 'WIRELESS',
+      dist: '沙發 2.5 公尺', posture: '往後一靠開機', screen: '寬螢幕液晶',
+      tag: '無線手把 · HD 高畫質 · Xbox Live 成就',
+      body: '剪斷手把線的那一刻，我們終於能舒服地靠回沙發，甚至用西瓜鍵隔空開機。客廳螢幕也從方正 4:3 拉寬成 16:9 高畫質，線上對戰把朋友拉進同一個房間。',
+      now: '回頭看：唯一讓人坐立難安的，是開機前祈禱燈環維持綠色。'
+    },
+    {
+      id: 'wii', name: 'Wii', year: 2006,
+      ratio: '16:9', ratioL: '16:9 · 480p', ratioR: 'MOTION',
+      dist: '客廳正中央', posture: '全家站起來揮', screen: '客廳大螢幕',
+      tag: '體感遙控器 · 客廳同樂 · 清空茶几',
+      body: '所有主機都在讓你坐得更深，只有 Wii 逼你站起來。第一次不用教按鍵配置，把白色遙控器遞給長輩或朋友，三分鐘內客廳就笑成一團。',
+      now: '回頭看：畫質從來不是讓大家聚在電視前的必要條件。'
+    },
+    {
+      id: 'ndsl', name: 'Nintendo DS Lite', year: 2006,
+      ratio: 'dual', ratioL: 'DUAL SCREEN', ratioR: '30 CM',
+      dist: '掌心 30 公分', posture: '通勤低頭 / 躲被窩', screen: '雙螢幕＋觸控筆',
+      tag: '摺疊休眠 · 觸控筆 · GBA 向下相容',
+      body: '與客廳同時發生的，是距離的極致縮短。螢幕只離眼睛 30 公分，闔上蓋子就能暫停人生，打開就能繼續冒險——那是屬於一個人的秘密基地。',
+      now: '回頭看：在智慧型手機普及前，它就是最完美的隨身娛樂裝置。'
+    },
+    {
+      id: 'ndsi', name: 'Nintendo DSi', year: 2008,
+      ratio: 'dual', ratioL: '3.25" DUAL', ratioR: 'SD + CAM',
+      dist: '掌心 30 公分', posture: '隨身帶著走', screen: '微放大雙螢幕',
+      tag: '前後鏡頭 · SD 卡槽 · DSiWare 數位下載',
+      body: '拿掉 GBA 卡槽、加上鏡頭和 SD 卡，機身變得更俐落輕薄。第一次不用跑電玩店買實體卡匣，直接在掌機裡下載小遊戲，預告了數位時代的來臨。',
+      now: '回頭看：經典掌機走向智慧裝置前，最精緻的一次進化。'
+    },
+    {
+      actTitle: 'ACT III · 螢幕隨身化，客廳變安靜', actSub: '2017–2020｜不再被電視綁住，也不再被讀取條困住',
+      id: 'switch', name: 'Nintendo Switch', year: 2017,
+      ratio: '16:9', ratioL: 'DOCK ↔ HANDHELD', ratioR: 'HYBRID',
+      dist: '沙發 ↔ 床上 25cm', posture: '哪裡舒服哪裡玩', screen: '6.2 吋隨身螢幕',
+      tag: '家機掌機合一 · Joy-Con · 碎片時間救星',
+      body: '它徹底終結了「客廳 vs. 口袋」的二分法。想熱鬧就插進底座，想放空就拔出來窩進被窩。距離從此由你決定，不再由電視決定。',
+      now: '回頭看：對忙碌的大人來說，能「隨拿隨玩」比 4K 更珍貴。'
+    },
+    {
+      id: 'ps5', name: 'PlayStation 5', year: 2020,
+      ratio: '4k', ratioL: '4K HDR · 120Hz', ratioR: 'NVME SSD',
+      dist: '沙發 2.8 公尺', posture: '沈浸式獨享', screen: '4K 大電視',
+      tag: '極速 SSD · DualSense 觸覺回饋 · 幾乎零讀取',
+      body: '25 年的硬體演進在這裡來到高峰：4K 畫面、幾乎消失的讀取時間、連細雨和地面材質都傳進指尖的手把。從技術角度看，我們終於擁有小時候夢寐以求的主機。',
+      now: '回頭看：萬事俱備，只剩偶爾在週末夜裡找回開機的衝動。'
+    }
+  ];
+
+  var root = document.getElementById('steps-root');
+  var html = '';
+  SCENES.forEach(function (s, i) {
+    if (s.actTitle) {
+      html += '<div class="b-act-divider"><small class="mono">' + s.actTitle + '</small><h2>' + s.actSub + '</h2></div>';
+    }
+    html += '<article class="b-step' + (i === 0 ? ' is-active' : '') + '" data-i="' + i + '">' +
+      '<div class="b-step-head"><h3>' + s.name + '</h3><span class="b-step-year mono">' + s.year + '</span></div>' +
+      '<div class="b-step-tag mono">' + s.tag + '</div>' +
+      '<p class="b-step-body">' + s.body + '</p>' +
+      '<p class="b-step-now"><b>NOW</b>' + s.now + '</p>' +
+      '</article>';
+  });
+  root.innerHTML = html;
+
+  var stepEls = root.querySelectorAll('.b-step');
+  var stAct = document.getElementById('st-act');
+  var stYear = document.getElementById('st-year');
+  var stFrame = document.getElementById('st-frame');
+  var stRatioL = document.getElementById('st-ratio-l');
+  var stRatioR = document.getElementById('st-ratio-r');
+  var stImg = document.getElementById('st-img');
+  var stDist = document.getElementById('st-dist');
+  var stPosture = document.getElementById('st-posture');
+  var stScreen = document.getElementById('st-screen');
+
+  var currentAct = SCENES[0].actTitle;
+  var activeIdx = 0;
+
+  function getActFor(i) {
+    for (var k = i; k >= 0; k--) if (SCENES[k].actTitle) return SCENES[k].actTitle;
+    return currentAct;
+  }
+
+  function activate(i) {
+    if (i === activeIdx && stImg.src.indexOf(SCENES[i].id) !== -1) return;
+    activeIdx = i;
+    var s = SCENES[i];
+    stepEls.forEach(function (el, idx) { el.classList.toggle('is-active', idx === i); });
+
+    stAct.textContent = getActFor(i);
+    stYear.textContent = s.year + ' · 0' + (i + 1) + '/0' + SCENES.length;
+    stFrame.setAttribute('data-ratio', s.ratio);
+    stRatioL.textContent = s.ratioL;
+    stRatioR.textContent = s.ratioR;
+    stDist.textContent = s.dist;
+    stPosture.textContent = s.posture;
+    stScreen.textContent = s.screen;
+
+    stImg.classList.add('is-fading');
+    setTimeout(function () {
+      stImg.src = './images/' + s.id + '.jpg';
+      stImg.alt = s.name;
+      stImg.classList.remove('is-fading');
+    }, 140);
+  }
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) activate(+entry.target.dataset.i);
+    });
+  }, { rootMargin: '-38% 0px -42% 0px', threshold: 0.01 });
+
+  stepEls.forEach(function (el) {
+    observer.observe(el);
+    el.addEventListener('click', function () {
+      activate(+el.dataset.i);
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+})();
+</script>
+</body>
+</html>

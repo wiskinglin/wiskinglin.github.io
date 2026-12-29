@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-series="gaming-c">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>方案 C｜客廳電視櫃與跨世代雙機對照 | KLIO.</title>
+<meta name="description" content="遊戲主機記憶庫提案 C：無框等角主機收藏櫃，支援點擊檢視檔案與任選兩台跨世代對照。" />
+<link rel="icon" type="image/png" sizes="32x32" href="../../icons/favicon-32x32.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+<style>
+@import url("../../assets/css/klio-design.css?v=20261130a") layer(shell);
+@layer shell, article;
+
+@layer article {
+  :root {
+    --c-bg: #1a1b1f;
+    --c-surface: #22242a;
+    --c-ink: #f3f0ea;
+    --c-ink-2: #b5b8c2;
+    --c-muted: #7d818e;
+    --c-line: rgba(255, 255, 255, 0.1);
+    --c-accent: #f39c4b;
+    --c-accent-2: #7aa2ff;
+    --c-sans: "Instrument Sans", "Noto Sans TC", system-ui, sans-serif;
+    --c-mono: "JetBrains Mono", ui-monospace, monospace;
+    --c-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--c-bg) !important;
+    background-image: none !important;
+    color: var(--c-ink) !important;
+    font-family: var(--c-sans);
+    overflow-x: hidden;
+  }
+  .mono { font-family: var(--c-mono); letter-spacing: 0.03em; }
+  h1, h2, h3 { margin: 0; text-wrap: balance; }
+  .wrap { width: 100%; max-width: 1180px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
+
+  /* 提案切換列 */
+  .proto-bar {
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+    padding: 8px 12px;
+    background: rgba(15, 16, 20, 0.9);
+    border-bottom: 1px solid var(--c-line);
+    font-size: 0.72rem;
+  }
+  .proto-bar a {
+    color: var(--c-muted); text-decoration: none; padding: 4px 10px; border-radius: 99px;
+    border: 1px solid transparent; transition: color .2s, border-color .2s;
+  }
+  .proto-bar a:hover { color: var(--c-ink); border-color: rgba(255,255,255,.22); }
+  .proto-bar a.is-current { color: #16171a; background: var(--c-accent); font-weight: 700; }
+
+  /* 頂部標題與模式切換 */
+  .c-head {
+    padding: clamp(28px, 6vh, 52px) 0 24px;
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px;
+    border-bottom: 1px solid var(--c-line);
+  }
+  .c-kicker { font-size: 0.72rem; color: var(--c-accent); margin: 0 0 10px; }
+  .c-head h1 { font-size: clamp(1.85rem, 6vw, 3.1rem); letter-spacing: -0.025em; line-height: 1.08; }
+  .c-head p.c-sub { margin: 10px 0 0; color: var(--c-ink-2); font-size: 0.94rem; max-width: 34em; line-height: 1.65; }
+
+  .c-mode-seg {
+    display: inline-flex; padding: 4px; border-radius: 99px;
+    border: 1px solid var(--c-line); background: rgba(255,255,255,.03);
+  }
+  .c-mode-btn {
+    min-height: 38px; padding: 0 16px; border-radius: 99px; border: 0;
+    background: transparent; color: var(--c-ink-2); font: 600 0.84rem var(--c-sans);
+    cursor: pointer; transition: background .2s, color .2s;
+  }
+  .c-mode-btn[aria-pressed="true"] { background: var(--c-accent); color: #15161a; }
+
+  /* ===== 雙機對照台（僅在對照模式顯示） ===== */
+  .c-vs-panel {
+    margin-top: 24px;
+    border-radius: 18px;
+    border: 1px solid color-mix(in srgb, var(--c-accent) 45%, var(--c-line));
+    background: linear-gradient(180deg, rgba(243, 156, 75, 0.06), rgba(34, 36, 42, 0.85));
+    padding: clamp(14px, 3.5vw, 22px);
+    display: none;
+  }
+  .c-vs-panel.is-open { display: block; animation: c-pop .35s var(--c-ease) both; }
+  @keyframes c-pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  .c-vs-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 14px; border-bottom: 1px dashed var(--c-line);
+  }
+  .c-vs-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .c-chip {
+    padding: 5px 11px; border-radius: 99px; border: 1px solid var(--c-line);
+    background: rgba(255,255,255,.04); color: var(--c-ink-2);
+    font-size: 0.72rem; cursor: pointer; transition: border-color .2s, color .2s;
+  }
+  .c-chip:hover { border-color: var(--c-accent); color: var(--c-ink); }
+
+  .c-vs-stage {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+    padding: 20px 0 14px;
+  }
+  .c-vs-slot { text-align: center; }
+  .c-vs-slot img {
+    width: min(34vw, 190px); height: min(34vw, 190px); object-fit: contain; margin-inline: auto; display: block;
+    -webkit-mask-image: radial-gradient(circle, #000 66%, transparent 96%);
+    mask-image: radial-gradient(circle, #000 66%, transparent 96%);
+  }
+  .c-vs-slot strong { display: block; font-size: clamp(0.95rem, 3vw, 1.2rem); margin-top: 6px; }
+  .c-vs-slot small { display: block; font-size: 0.74rem; color: var(--c-muted); margin-top: 2px; }
+  .c-vs-badge {
+    text-align: center; padding: 8px 12px; border-radius: 12px;
+    border: 1px solid var(--c-line); background: rgba(26, 27, 31, 0.9);
+  }
+  .c-vs-badge b { display: block; font-size: clamp(1rem, 3.5vw, 1.4rem); color: var(--c-accent); }
+  .c-vs-badge span { font-size: 0.66rem; color: var(--c-muted); }
+
+  .c-vs-rows {
+    margin: 8px 0 0; padding: 0; list-style: none;
+    border-top: 1px dashed var(--c-line);
+  }
+  .c-vs-rows li {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+    padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.05);
+    font-size: 0.84rem;
+  }
+  .c-vs-rows li span:first-child { text-align: right; color: var(--c-ink); }
+  .c-vs-rows li span:last-child { text-align: left; color: var(--c-ink); }
+  .c-vs-rows li small {
+    font-size: 0.68rem; color: var(--c-muted); padding: 2px 8px;
+    border-radius: 99px; background: rgba(255,255,255,.04); white-space: nowrap;
+  }
+  .c-vs-verdict {
+    margin: 14px 0 0; padding: 12px 14px; border-radius: 12px;
+    background: rgba(243, 156, 75, 0.1); color: var(--c-ink);
+    font-size: 0.88rem; line-height: 1.65;
+  }
+
+  /* ===== 無框電視櫃陳列區 ===== */
+  .c-shelf-sec { padding: 36px 0 12px; }
+  .c-shelf-label {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .c-shelf-label h2 { font-size: 1.05rem; font-weight: 700; color: var(--c-ink); }
+  .c-shelf-label span { font-size: 0.72rem; color: var(--c-muted); }
+
+  .c-shelf-grid {
+    list-style: none; margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 12px;
+  }
+  @media (min-width: 720px) {
+    .c-shelf-grid { grid-template-columns: repeat(4, 1fr); gap: 28px 20px; }
+  }
+  .c-shelf-grid.is-pocket {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: 560px;
+  }
+
+  /* 無框擺件本身 */
+  .c-item-btn {
+    width: 100%; border: 0; padding: 10px 8px 14px; background: transparent; color: var(--c-ink);
+    cursor: pointer; text-align: center; position: relative; border-radius: 16px;
+    transition: transform .3s var(--c-ease), background .25s;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .c-item-btn:hover { transform: translateY(-6px); background: rgba(255, 255, 255, 0.025); }
+  .c-item-btn::after {
+    /* 層板細線 */
+    content: ""; width: 76%; height: 1px; margin-top: 12px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  }
+  .c-item-btn img {
+    width: min(40vw, 180px); height: min(40vw, 180px); object-fit: contain;
+    -webkit-mask-image: radial-gradient(circle, #000 66%, transparent 96%);
+    mask-image: radial-gradient(circle, #000 66%, transparent 96%);
+    transition: transform .4s var(--c-ease), filter .3s;
+  }
+  .c-item-btn:hover img { transform: scale(1.05); }
+  .c-item-name { margin-top: 4px; font-size: 0.92rem; font-weight: 600; }
+  .c-item-year { font-size: 0.72rem; color: var(--c-muted); margin-top: 2px; }
+
+  /* 雙機對照選中標記 */
+  .c-pick-pill {
+    position: absolute; top: 8px; right: 10px;
+    font-size: 0.66rem; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+    opacity: 0; transform: scale(0.85); transition: opacity .2s, transform .2s;
+  }
+  .c-item-btn.is-slot-a { background: rgba(243, 156, 75, 0.09); box-shadow: inset 0 0 0 1px rgba(243, 156, 75, 0.55); }
+  .c-item-btn.is-slot-a .c-pick-pill { opacity: 1; transform: none; background: var(--c-accent); color: #141519; }
+  .c-item-btn.is-slot-b { background: rgba(122, 162, 255, 0.09); box-shadow: inset 0 0 0 1px rgba(122, 162, 255, 0.55); }
+  .c-item-btn.is-slot-b .c-pick-pill { opacity: 1; transform: none; background: var(--c-accent-2); color: #141519; }
+
+  /* 頁尾留白 */
+  .c-foot-note {
+    margin: 36px 0 60px; padding-top: 20px; border-top: 1px dashed var(--c-line);
+    font-size: 0.8rem; color: var(--c-muted); text-align: center;
+  }
+
+  /* ===== 檢視模式：底部滑出抽屜（桌機置中彈窗） ===== */
+  .c-modal-backdrop {
+    position: fixed; inset: 0; z-index: 120;
+    background: rgba(8, 9, 12, 0.72);
+    backdrop-filter: blur(8px);
+    display: none; place-items: end center;
+  }
+  .c-modal-backdrop.is-open { display: grid; }
+  @media (min-width: 720px) { .c-modal-backdrop { place-items: center; padding: 24px; } }
+
+  .c-drawer {
+    width: 100%; max-width: 680px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: 20px 20px 0 0;
+    padding: 20px 22px calc(24px + env(safe-area-inset-bottom, 0px));
+    max-height: 86svh; overflow-y: auto;
+    animation: c-up .32s var(--c-ease) both;
+  }
+  @media (min-width: 720px) { .c-drawer { border-radius: 20px; padding: 26px 28px; } }
+  @keyframes c-up { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+  .c-drawer-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .c-close-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--c-line);
+    background: transparent; color: var(--c-ink); font-size: 1rem; cursor: pointer;
+  }
+  .c-drawer-grid {
+    display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center; margin-top: 12px;
+  }
+  @media (min-width: 640px) { .c-drawer-grid { grid-template-columns: 220px 1fr; } }
+  .c-drawer-img {
+    width: min(56vw, 220px); height: min(56vw, 220px); object-fit: contain; margin-inline: auto; display: block;
+    -webkit-mask-image: radial-gradient(circle, #000 66%, transparent 96%);
+    mask-image: radial-gradient(circle, #000 66%, transparent 96%);
+  }
+  .c-drawer h3 { font-size: 1.5rem; }
+  .c-drawer-meta { font-size: 0.76rem; color: var(--c-accent); margin-top: 4px; }
+  .c-drawer-body { margin: 12px 0 0; font-size: 0.94rem; line-height: 1.75; color: var(--c-ink-2); }
+  .c-drawer-specs {
+    margin: 16px 0 0; padding: 12px 0 0; list-style: none;
+    border-top: 1px dashed var(--c-line);
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  .c-drawer-specs small { display: block; font-size: 0.68rem; color: var(--c-muted); }
+  .c-drawer-specs strong { display: block; font-size: 0.84rem; margin-top: 2px; color: var(--c-ink); }
+  .c-drawer-cta {
+    margin-top: 18px; width: 100%; min-height: 44px; border-radius: 99px;
+    border: 1px solid color-mix(in srgb, var(--c-accent) 60%, transparent);
+    background: rgba(243, 156, 75, 0.12); color: var(--c-accent);
+    font: 600 0.86rem var(--c-sans); cursor: pointer;
+  }
+</style>
+
+<script src="../../assets/js/klio-shell.js?v=20261130b" data-klio-shell data-base="../../" data-active="reports"></script>
+</head>
+
+<body>
+<nav class="proto-bar mono" aria-label="Mockup 提案切換">
+  <a href="./mockup.html">原版</a>
+  <a href="./mockup-a-console-os.html">方案 A · 主機選台大廳</a>
+  <a href="./mockup-b-screen-distance.html">方案 B · 螢幕距離分鏡</a>
+  <a href="./mockup-c-tv-shelf.html" class="is-current">方案 C · 電視櫃對照</a>
+</nav>
+
+<main class="wrap">
+  <header class="c-head">
+    <div>
+      <p class="c-kicker mono">LIVING ROOM SHELF · 1994 — 2020</p>
+      <h1>我的客廳電視櫃與口袋托盤</h1>
+      <p class="c-sub">9 台遊戲主機直接無框陳列。點任一台拉近檢視檔案，或切換「雙機對照」隨意挑兩台比比看跨世代反差。</p>
+    </div>
+    <div class="c-mode-seg" role="group" aria-label="瀏覽模式">
+      <button class="c-mode-btn" id="mode-inspect" type="button" aria-pressed="true">檢視檔案</button>
+      <button class="c-mode-btn" id="mode-compare" type="button" aria-pressed="false">雙機對照 VS</button>
+    </div>
+  </header>
+
+  <!-- 雙機對照台 -->
+  <section class="c-vs-panel" id="vs-panel" aria-label="跨世代雙機對照">
+    <div class="c-vs-top">
+      <span class="mono" style="font-size:0.74rem;color:var(--c-accent)">點下方陳列櫃任兩台主機即可替換</span>
+      <div class="c-vs-presets mono">
+        <button class="c-chip" type="button" data-pair="ss,ps5">SS vs PS5</button>
+        <button class="c-chip" type="button" data-pair="ndsl,switch">NDSL vs Switch</button>
+        <button class="c-chip" type="button" data-pair="dc,x360">DC vs 360</button>
+        <button class="c-chip" type="button" data-pair="wii,ps5">Wii vs PS5</button>
+      </div>
+    </div>
+
+    <div class="c-vs-stage">
+      <div class="c-vs-slot" id="vs-a"></div>
+      <div class="c-vs-badge mono" id="vs-gap"></div>
+      <div class="c-vs-slot" id="vs-b"></div>
+    </div>
+
+    <ul class="c-vs-rows" id="vs-rows"></ul>
+    <p class="c-vs-verdict" id="vs-verdict"></p>
+  </section>
+
+  <!-- 客廳電視櫃 -->
+  <section class="c-shelf-sec" aria-labelledby="sh-living">
+    <div class="c-shelf-label">
+      <h2 id="sh-living">客廳電視櫃（7）</h2>
+      <span class="mono">LIVING ROOM CONSOLES</span>
+    </div>
+    <ul class="c-shelf-grid" id="shelf-living"></ul>
+  </section>
+
+  <!-- 口袋托盤 -->
+  <section class="c-shelf-sec" aria-labelledby="sh-pocket">
+    <div class="c-shelf-label">
+      <h2 id="sh-pocket">茶几與口袋托盤（2）</h2>
+      <span class="mono">HANDHELD POCKET TRAY</span>
+    </div>
+    <ul class="c-shelf-grid is-pocket" id="shelf-pocket"></ul>
+  </section>
+
+  <p class="c-foot-note mono">TIP：在檢視抽屜裡也可以直接把任何一台送進「雙機對照」。</p>
+</main>
+
+<!-- 檢視檔案抽屜 -->
+<div class="c-modal-backdrop" id="modal" aria-hidden="true">
+  <article class="c-drawer" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="c-drawer-top">
+      <span class="mono" id="m-code" style="font-size:0.74rem;color:var(--c-muted)">FILE · 1994</span>
+      <button class="c-close-btn" id="m-close" type="button" aria-label="關閉">✕</button>
+    </div>
+    <div class="c-drawer-grid">
+      <img class="c-drawer-img" id="m-img" src="./images/ss.jpg" alt="" width="1024" height="1024" />
+      <div>
+        <h3 id="m-title">Sega Saturn</h3>
+        <div class="c-drawer-meta mono" id="m-meta">SEGA · 1994 · 客廳</div>
+        <p class="c-drawer-body" id="m-body"></p>
+      </div>
+    </div>
+    <ul class="c-drawer-specs" id="m-specs"></ul>
+    <button class="c-drawer-cta" id="m-compare-btn" type="button">拿這台跟其他主機比比看 →</button>
+  </article>
+</div>
+
+<script>
+(function () {
+  var ITEMS = [
+    { id: 'ss', short: 'SS', name: 'Sega Saturn', maker: 'SEGA', year: 1994, shelf: 'living',
+      display: '4:3 CRT 240p', control: '有線 6 鍵手把', media: '2x CD-ROM', posture: '地板盤腿 1.5m', net: '離線單機',
+      story: '32-bit 世代的 2D 強者。插上記憶卡與加速卡、擔心電池沒電存檔歸零，是客廳主機記憶最早的形狀。' },
+    { id: 'dc', short: 'DC', name: 'Dreamcast', maker: 'SEGA', year: 1998, shelf: 'living',
+      display: '4:3 CRT 480i', control: '有線＋VMU 小螢幕', media: 'GD-ROM 1GB', posture: '地板低頭看 VMU', net: '內建 56K 撥接',
+      story: 'SEGA 最後一台家機，卻裝了滿滿的未來想像：手把上的小螢幕會嗶嗶叫，機身直接內建數據機想帶大家上網。' },
+    { id: 'ps2', short: 'PS2', name: 'PlayStation 2', maker: 'SONY', year: 2000, shelf: 'living',
+      display: '4:3 / 480p DVD', control: '有線 DualShock 2', media: '4x DVD-ROM', posture: '客廳地毯與沙發', net: '另購網路卡',
+      story: '史上最賣座的家機，也是許多人家裡第一台 DVD 播放器。藍色直立機身正式幫遊戲機拿下客廳的合法地位。' },
+    { id: 'x360', short: '360', name: 'Xbox 360', maker: 'Microsoft', year: 2005, shelf: 'living',
+      display: '16:9 HD 1080p', control: '無線手把＋西瓜鍵', media: '12x DVD-ROM', posture: '沙發靠背 2.5m', net: 'Xbox Live 語音成就',
+      story: '正式剪斷手把線、跨進 HD 寬螢幕與線上成就系統的起點；同時也教會玩家開機先盯著綠色燈環祈禱。' },
+    { id: 'wii', short: 'Wii', name: 'Wii', maker: 'Nintendo', year: 2006, shelf: 'living',
+      display: '16:9 480p', control: '體感遙控器＋腕帶', media: 'Wii 光碟', posture: '全家站起來揮手', net: 'Wi-Fi 天氣／Mii',
+      story: '不拚硬體規格，改把平常不打電動的家人全部拉到電視前。客廳第一次為了打電動而把茶几搬開。' },
+    { id: 'switch', short: 'Switch', name: 'Nintendo Switch', maker: 'Nintendo', year: 2017, shelf: 'living',
+      display: 'TV 1080p ↔ 掌機 720p', control: '可拆式 Joy-Con', media: '卡匣＋數位', posture: '沙發與床上無縫切換', net: 'Wi-Fi 隨處連線',
+      story: '把客廳和口袋合而為一。拔起就能帶進房間，徹底解放了大人僅存的零碎遊玩時間。' },
+    { id: 'ps5', short: 'PS5', name: 'PlayStation 5', maker: 'SONY', year: 2020, shelf: 'living',
+      display: '4K HDR 120Hz', control: 'DualSense 自適應板機', media: 'NVMe SSD 5.5GB/s', posture: '沙發 2.8m 獨享', net: '高速光纖＋雲端存檔',
+      story: '高速 SSD 讓讀取畫面幾乎成為歷史名詞，DualSense 帶來前所未有的手感——只是長大後最難的關卡變成找時間開機。' },
+    { id: 'ndsl', short: 'NDSL', name: 'Nintendo DS Lite', maker: 'Nintendo', year: 2006, shelf: 'pocket',
+      display: '雙螢幕背光 LCD', control: '十字鍵＋觸控筆', media: 'DS 卡匣＋GBA 槽', posture: '掌心 30cm / 被窩', net: '近距離無線連線',
+      story: '輕薄高亮、摺疊休眠、還留著 GBA 卡槽。在智慧型手機接管通勤時間以前，它就是口袋裡最完美的宇宙。' },
+    { id: 'ndsi', short: 'NDSi', name: 'Nintendo DSi', maker: 'Nintendo', year: 2008, shelf: 'pocket',
+      display: '3.25 吋雙螢幕', control: '脆手感按鍵＋觸控筆', media: '卡匣＋SD＋DSiWare', posture: '隨身口袋 30cm', net: 'Wi-Fi 數位商店',
+      story: '拿掉 GBA 卡槽，換來前後鏡頭、SD 卡槽與第一次掌機數位商店體驗，是純粹掌機邁向數位化前的精緻句點。' }
+  ];
+
+  var byId = {};
+  ITEMS.forEach(function (it) { byId[it.id] = it; });
+
+  var mode = 'inspect'; // 'inspect' | 'compare'
+  var pair = ['ss', 'ps5'];
+  var nextReplace = 0;
+  var activeModalId = 'ss';
+
+  var livingEl = document.getElementById('shelf-living');
+  var pocketEl = document.getElementById('shelf-pocket');
+  var vsPanel = document.getElementById('vs-panel');
+  var btnInspect = document.getElementById('mode-inspect');
+  var btnCompare = document.getElementById('mode-compare');
+
+  function makeShelfItem(it) {
+    return '<li><button class="c-item-btn" type="button" data-id="' + it.id + '">' +
+      '<span class="c-pick-pill mono"></span>' +
+      '<img src="./images/' + it.id + '.jpg" alt="' + it.name + '" loading="lazy" width="512" height="512" />' +
+      '<span class="c-item-name">' + it.name + '</span>' +
+      '<span class="c-item-year mono">' + it.year + '</span>' +
+      '</button></li>';
+  }
+  livingEl.innerHTML = ITEMS.filter(function (x) { return x.shelf === 'living'; }).map(makeShelfItem).join('');
+  pocketEl.innerHTML = ITEMS.filter(function (x) { return x.shelf === 'pocket'; }).map(makeShelfItem).join('');
+
+  var allItemBtns = document.querySelectorAll('.c-item-btn');
+
+  function renderMarks() {
+    allItemBtns.forEach(function (b) {
+      var id = b.dataset.id;
+      var pill = b.querySelector('.c-pick-pill');
+      b.classList.remove('is-slot-a', 'is-slot-b');
+      if (mode === 'compare') {
+        if (id === pair[0]) { b.classList.add('is-slot-a'); pill.textContent = 'A'; }
+        else if (id === pair[1]) { b.classList.add('is-slot-b'); pill.textContent = 'B'; }
+      }
+    });
+  }
+
+  function renderVS() {
+    var a = byId[pair[0]], b = byId[pair[1]];
+    var diff = Math.abs(b.year - a.year);
+    document.getElementById('vs-a').innerHTML =
+      '<img src="./images/' + a.id + '.jpg" alt="' + a.name + '" /><strong>' + a.name + '</strong><small class="mono">' + a.year + ' · ' + a.maker + '</small>';
+    document.getElementById('vs-b').innerHTML =
+      '<img src="./images/' + b.id + '.jpg" alt="' + b.name + '" /><strong>' + b.name + '</strong><small class="mono">' + b.year + ' · ' + b.maker + '</small>';
+    document.getElementById('vs-gap').innerHTML =
+      '<b>' + (diff === 0 ? '同年' : diff + ' 年') + '</b><span>跨度</span>';
+
+    var rows = [
+      ['畫面輸出', a.display, b.display],
+      ['操控方式', a.control, b.control],
+      ['儲存媒介', a.media, b.media],
+      ['遊玩姿勢', a.posture, b.posture],
+      ['連線型態', a.net, b.net]
+    ];
+    document.getElementById('vs-rows').innerHTML = rows.map(function (r) {
+      return '<li><span>' + r[1] + '</span><small class="mono">' + r[0] + '</small><span>' + r[2] + '</span></li>';
+    }).join('');
+
+    var older = a.year <= b.year ? a : b;
+    var newer = a.year <= b.year ? b : a;
+    var verdict = diff === 0
+      ? '同年登場的兩種完全不同路線：一邊留在客廳，一邊把世界搬進掌心。'
+      : '從 ' + older.name + '（' + older.year + '）到 ' + newer.name + '（' + newer.year + '），短短 ' + diff + ' 年裡，我們從「' + older.posture + '」走到了「' + newer.posture + '」。';
+    document.getElementById('vs-verdict').textContent = verdict;
+    renderMarks();
+  }
+
+  function setMode(m) {
+    mode = m;
+    btnInspect.setAttribute('aria-pressed', m === 'inspect' ? 'true' : 'false');
+    btnCompare.setAttribute('aria-pressed', m === 'compare' ? 'true' : 'false');
+    vsPanel.classList.toggle('is-open', m === 'compare');
+    if (m === 'compare') renderVS();
+    else renderMarks();
+  }
+
+  var modal = document.getElementById('modal');
+  function openModal(id) {
+    var it = byId[id];
+    activeModalId = id;
+    document.getElementById('m-code').textContent = 'CONSOLE ARCHIVE · ' + it.year;
+    document.getElementById('m-img').src = './images/' + it.id + '.jpg';
+    document.getElementById('m-img').alt = it.name;
+    document.getElementById('m-title').textContent = it.name;
+    document.getElementById('m-meta').textContent = it.maker + ' · ' + it.year + ' · ' + (it.shelf === 'living' ? '客廳電視櫃' : '口袋托盤');
+    document.getElementById('m-body').textContent = it.story;
+    document.getElementById('m-specs').innerHTML = [
+      ['畫面輸出', it.display], ['操控方式', it.control],
+      ['儲存媒介', it.media], ['遊玩姿勢', it.posture]
+    ].map(function (s) {
+      return '<li><small class="mono">' + s[0] + '</small><strong>' + s[1] + '</strong></li>';
+    }).join('');
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal() {
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  allItemBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var id = b.dataset.id;
+      if (mode === 'inspect') {
+        openModal(id);
+      } else {
+        if (pair[0] === id || pair[1] === id) return;
+        pair[nextReplace] = id;
+        nextReplace = nextReplace === 0 ? 1 : 0;
+        renderVS();
+        vsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  });
+
+  btnInspect.addEventListener('click', function () { setMode('inspect'); });
+  btnCompare.addEventListener('click', function () { setMode('compare'); });
+  document.getElementById('m-close').addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+  document.getElementById('m-compare-btn').addEventListener('click', function () {
+    closeModal();
+    pair[0] = activeModalId;
+    if (pair[1] === activeModalId) pair[1] = activeModalId === 'ps5' ? 'ss' : 'ps5';
+    setMode('compare');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  document.querySelectorAll('[data-pair]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      pair = btn.dataset.pair.split(',');
+      renderVS();
+    });
+  });
+})();
+</script>
+</body>
+</html>
