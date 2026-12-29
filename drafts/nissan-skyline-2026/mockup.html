@@ -3,29 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SKYLINE 14TH — 純燃油逆行宣言 × 倒敘血脈 × 互動改裝車庫</title>
+  <title>Nissan Skyline 第十四代 — 純燃油後驅回歸・倒敘血脈・實車改裝車庫</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0a0a0c;
-      --bg-elev: #121216;
-      --bg-card: #16161b;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.2);
-      --ink: #efefef;
-      --muted: #9898a3;
-      --dim: #5e5e68;
-      --nismo-red: #e60023;
-      --nismo-glow: rgba(230, 0, 35, 0.35);
-      --bayside-blue: #1b75ff;
-      --amber: #ff6b00;
-      --font-display: 'Syne', 'Space Grotesk', 'Noto Sans TC', sans-serif;
-      --font-sans: 'Noto Sans TC', 'Space Grotesk', sans-serif;
+      --bg: #09090b;
+      --bg-soft: #111114;
+      --bg-paper: #f3f3f0;
+      --ink: #f2f2f4;
+      --ink-muted: #9898a2;
+      --ink-dim: #62626c;
+      --ink-dark: #121215;
+      --ink-dark-muted: #56565f;
+      --line: rgba(255, 255, 255, 0.1);
+      --line-dark: rgba(18, 18, 21, 0.12);
+      --red: #dc1428;
+      --red-soft: rgba(220, 20, 40, 0.35);
+      --font-sans: 'Space Grotesk', 'Noto Sans TC', sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
-      --radius: 10px;
-      --container: 1280px;
+      --max-w: 1240px;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -42,1579 +40,1063 @@
       color: var(--ink);
       line-height: 1.65;
       overflow-x: clip;
-      position: relative;
     }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; }
 
-    /* Film grain texture overlay (inspired by s-2k.webflow.io) */
-    .grain-overlay {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 900;
-      opacity: 0.04;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* Intro Gauge Preloader */
-    .intro-overlay {
+    /* ======================================================
+       1. INTRO: 2.70s QUAD TAILLIGHTS (GT-R 0-100 BENCHMARK)
+       ====================================================== */
+    .intro {
       position: fixed;
       inset: 0;
       z-index: 1000;
-      background: #060608;
+      background: #050507;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+      gap: 36px;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.7s;
     }
-    .intro-overlay.is-done {
+    .intro.is-done {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
-    .intro-gauge {
-      width: 220px;
-      height: 140px;
-      position: relative;
-    }
-    .intro-needle {
-      transform-origin: 110px 100px;
-      transform: rotate(0deg);
-      animation: sweepNeedle 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes sweepNeedle {
-      0% { transform: rotate(0deg); }
-      65% { transform: rotate(172deg); }
-      100% { transform: rotate(28deg); }
-    }
-    .intro-taillights {
+    .intro-lamps {
       display: flex;
-      gap: 18px;
       align-items: center;
+      gap: 20px;
+      transition: filter 0.35s ease;
     }
-    .intro-ring {
-      width: 26px;
-      height: 26px;
+    .intro-lamps.is-brake .lamp {
+      box-shadow: 0 0 38px rgba(220, 20, 40, 0.95), 0 0 80px rgba(220, 20, 40, 0.45), inset 0 0 14px rgba(255, 80, 95, 0.85);
+      border-color: #ff2a40;
+    }
+    .lamp-pair {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .lamp-gap { width: 42px; }
+    .lamp {
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      border: 3px solid var(--nismo-red);
-      box-shadow: 0 0 18px var(--nismo-red), inset 0 0 8px var(--nismo-red);
+      border: 4px solid var(--red);
+      background: radial-gradient(circle, rgba(220, 20, 40, 0.22) 0%, rgba(220, 20, 40, 0.02) 65%, transparent 100%);
+      box-shadow: 0 0 22px rgba(220, 20, 40, 0.7), inset 0 0 10px rgba(220, 20, 40, 0.55);
       opacity: 0;
-      animation: ringOn 0.45s ease forwards;
+      transform: scale(0.92);
+      transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
     }
-    .intro-ring:nth-child(2) { animation-delay: 0.1s; }
-    .intro-ring:nth-child(3) { animation-delay: 0.2s; margin-left: 24px; }
-    .intro-ring:nth-child(4) { animation-delay: 0.3s; }
-    @keyframes ringOn { to { opacity: 1; } }
-    .intro-meta {
+    .lamp.is-on {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .lamp.inner {
+      width: 36px;
+      height: 36px;
+      border-width: 3.5px;
+    }
+    .intro-timer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .intro-time-num {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .intro-time-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
       letter-spacing: 0.22em;
-      color: var(--muted);
+      color: var(--ink-dim);
       text-transform: uppercase;
     }
     .intro-skip {
       position: absolute;
       bottom: 28px;
+      right: 28px;
       background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
+      border: none;
+      color: var(--ink-dim);
       font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      padding: 6px 14px;
-      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
       cursor: pointer;
+      padding: 6px 10px;
+      transition: color 0.2s;
     }
-    .intro-skip:hover { border-color: var(--ink); color: var(--ink); }
+    .intro-skip:hover { color: var(--ink); }
 
-    /* Top HUD Navbar */
-    .hud-nav {
+    /* ======================================================
+       2. MINIMAL TOP NAV
+       ====================================================== */
+    .topbar {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 500;
-      background: rgba(10, 10, 12, 0.82);
+      top: 0; left: 0; right: 0;
+      z-index: 400;
+      background: rgba(9, 9, 11, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--line);
     }
-    .hud-inner {
-      max-width: var(--container);
+    .topbar-inner {
+      max-width: var(--max-w);
       margin: 0 auto;
-      padding: 12px 20px;
+      padding: 14px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
     }
-    .hud-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .brand {
       text-decoration: none;
       color: var(--ink);
-    }
-    .hud-s-badge {
-      width: 28px;
-      height: 28px;
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: 15px;
-      color: var(--ink);
-      background: linear-gradient(145deg, #1d1d24, #0d0d11);
-    }
-    .hud-title-group {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
-    }
-    .hud-title {
-      font-family: var(--font-display);
-      font-weight: 800;
+      font-weight: 700;
       font-size: 14px;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
     }
-    .hud-gear-pill {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--nismo-red);
-      letter-spacing: 0.14em;
-      margin-top: 2px;
-    }
-    .hud-links {
+    .nav-links {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 24px;
     }
-    .hud-links a {
+    .nav-links a {
       text-decoration: none;
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 6px 11px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      transition: all 0.2s;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 0.2s;
       white-space: nowrap;
     }
-    .hud-links a:hover, .hud-links a.active {
-      color: var(--ink);
-      background: rgba(255, 255, 255, 0.06);
-      border-color: var(--border);
-    }
-    .hud-links a.cta-link {
-      background: var(--nismo-red);
-      color: #fff;
-      font-weight: 700;
-    }
-    .hud-links a.cta-link:hover {
-      background: #ff173a;
-    }
-    .rpm-progress {
-      height: 2px;
-      background: rgba(255, 255, 255, 0.06);
-      width: 100%;
-    }
-    .rpm-progress-fill {
-      height: 100%;
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+    .scroll-line {
+      height: 1.5px;
       width: 0%;
-      background: linear-gradient(90deg, var(--bayside-blue) 0%, #fff 65%, var(--nismo-red) 100%);
+      background: var(--red);
       transition: width 0.08s linear;
     }
 
-    /* Layout Helpers */
+    /* Layout Container */
     .wrap {
-      max-width: var(--container);
+      max-width: var(--max-w);
       width: 100%;
       margin: 0 auto;
       padding: 0 24px;
     }
-    section {
-      position: relative;
-      padding: 96px 0;
-      width: 100%;
-      max-width: 100%;
-    }
-    .anatomy-grid > *, .garage-layout > *, .timeline-list > *, .roadmap-grid > *, .hero-specs > * {
-      min-width: 0;
-    }
-    .gear-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
+    section { padding: 104px 0; }
+    .kicker {
       font-family: var(--font-mono);
       font-size: 12px;
-      letter-spacing: 0.18em;
-      color: var(--nismo-red);
-      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
       margin-bottom: 14px;
+      display: block;
     }
-    .gear-kicker::before {
-      content: "";
-      width: 24px;
-      height: 2px;
-      background: var(--nismo-red);
-      display: inline-block;
-    }
-    .sec-title {
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 4.4vw, 3.8rem);
-      line-height: 1.08;
-      letter-spacing: -0.025em;
-      font-weight: 800;
-      margin-bottom: 18px;
+    .h2 {
+      font-size: clamp(1.9rem, 3.8vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
       text-wrap: balance;
+      margin-bottom: 16px;
     }
-    .sec-lead {
-      font-size: clamp(1rem, 1.35vw, 1.15rem);
-      color: var(--muted);
-      max-width: 68ch;
+    .lead {
+      font-size: clamp(0.98rem, 1.25vw, 1.1rem);
+      color: var(--ink-muted);
+      max-width: 58ch;
     }
 
-    /* GEAR 01: HERO */
+    /* ======================================================
+       3. HERO (EDITORIAL FULL-BLEED)
+       ====================================================== */
     .hero {
       min-height: 100svh;
-      padding: 96px 0 44px;
+      padding: 112px 0 48px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+      position: relative;
       overflow: hidden;
-      border-bottom: 1px solid var(--border);
     }
-    .hero-bg {
+    .hero-media {
       position: absolute;
       inset: 0;
       z-index: 0;
     }
-    .hero-bg img {
+    .hero-media img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 60% 42%;
-      filter: contrast(1.06) brightness(0.76);
-      transform: scale(1.03);
-      transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+      object-position: 62% 40%;
+      filter: brightness(0.76) contrast(1.06);
     }
-    .hero-bg::after {
+    .hero-media::after {
       content: "";
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(180deg, rgba(10,10,12,0.55) 0%, rgba(10,10,12,0.18) 38%, rgba(10,10,12,0.88) 82%, #0a0a0c 100%),
-        linear-gradient(90deg, rgba(10,10,12,0.82) 0%, rgba(10,10,12,0.2) 55%, rgba(10,10,12,0.45) 100%);
+        linear-gradient(180deg, rgba(9,9,11,0.45) 0%, rgba(9,9,11,0.12) 38%, rgba(9,9,11,0.88) 84%, #09090b 100%),
+        linear-gradient(90deg, rgba(9,9,11,0.75) 0%, rgba(9,9,11,0.12) 55%, rgba(9,9,11,0.35) 100%);
     }
-    .hero-content {
+    .hero-body {
       position: relative;
       z-index: 2;
-      width: 100%;
     }
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
+    .hero-date {
       font-family: var(--font-mono);
       font-size: 12px;
       letter-spacing: 0.16em;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(230, 0, 35, 0.14);
-      border: 1px solid rgba(230, 0, 35, 0.45);
-      color: #ff6b7d;
-      margin-bottom: 18px;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
     }
     .hero-h1 {
-      font-family: var(--font-display);
-      font-size: clamp(2.8rem, 8.2vw, 6.8rem);
-      font-weight: 800;
-      line-height: 0.94;
-      letter-spacing: -0.035em;
+      font-size: clamp(2.6rem, 6.6vw, 5.4rem);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
       margin-bottom: 18px;
     }
-    .hero-h1 span {
-      display: block;
-      font-size: clamp(1.15rem, 2.3vw, 2rem);
-      font-family: var(--font-sans);
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: #d6d6de;
-      margin-top: 12px;
-      line-height: 1.35;
+    .hero-sub {
+      font-size: clamp(1rem, 1.4vw, 1.2rem);
+      color: #d4d4dc;
+      max-width: 54ch;
+      margin-bottom: 32px;
     }
-    .hero-desc {
-      max-width: 60ch;
-      color: #c2c2cc;
-      font-size: clamp(0.95rem, 1.25vw, 1.08rem);
-      margin-bottom: 28px;
-    }
-    .hero-actions {
+    .hero-cta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 42px;
+      gap: 14px;
+      margin-bottom: 52px;
     }
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       padding: 13px 22px;
-      border-radius: 8px;
-      font-family: var(--font-sans);
-      font-weight: 700;
       font-size: 14px;
+      font-weight: 600;
       text-decoration: none;
+      border-radius: 6px;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: transform 0.18s, background 0.2s, border-color 0.2s;
+      transition: transform 0.18s ease, background 0.2s, border-color 0.2s;
     }
     .btn:hover { transform: translateY(-2px); }
-    .btn:active { transform: translateY(0); }
-    .btn-primary {
-      background: var(--nismo-red);
-      color: #fff;
-      box-shadow: 0 8px 28px var(--nismo-glow);
-    }
-    .btn-primary:hover { background: #ff173a; }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: var(--border-strong);
-      color: var(--ink);
-    }
-    .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
+    .btn-light { background: var(--ink); color: #09090b; }
+    .btn-light:hover { background: #ffffff; }
+    .btn-outline { background: transparent; border-color: rgba(255,255,255,0.28); color: var(--ink); }
+    .btn-outline:hover { border-color: var(--ink); background: rgba(255,255,255,0.06); }
 
-    .hero-specs {
+    .hero-facts {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
+      gap: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
     }
-    .hero-spec-item {
-      background: rgba(14, 14, 18, 0.88);
-      padding: 18px 20px;
-    }
-    .hero-spec-label {
+    .fact-label {
       font-family: var(--font-mono);
       font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      color: var(--ink-dim);
+      letter-spacing: 0.1em;
       margin-bottom: 4px;
     }
-    .hero-spec-val {
-      font-family: var(--font-display);
-      font-size: clamp(1.15rem, 1.9vw, 1.55rem);
-      font-weight: 800;
+    .fact-val {
+      font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+      font-weight: 700;
       color: var(--ink);
     }
-    .hero-spec-sub {
-      font-size: 12px;
-      color: var(--dim);
-      margin-top: 2px;
-    }
 
-    /* Marquee Strip (s-2k style) */
-    .marquee {
-      overflow: hidden;
-      width: 100%;
-      max-width: 100vw;
-      border-bottom: 1px solid var(--border);
-      background: #0e0e12;
-      padding: 16px 0;
-      user-select: none;
+    /* ======================================================
+       4. PAPER STUDIO BAND (LIGHT CONTRAST FOR WHITE STUDIO SHOTS)
+       ====================================================== */
+    .paper-band {
+      background: var(--bg-paper);
+      color: var(--ink-dark);
     }
-    .marquee-track {
-      display: flex;
-      width: max-content;
-      gap: 32px;
-      animation: marqueeScroll 28s linear infinite;
-      font-family: var(--font-display);
-      font-size: clamp(1rem, 2vw, 1.5rem);
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.22);
-    }
-    .marquee-track span.hl { color: var(--nismo-red); }
-    @keyframes marqueeScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
+    .paper-band .kicker { color: var(--ink-dark-muted); }
+    .paper-band .lead { color: var(--ink-dark-muted); }
 
-    /* GEAR 02: ANATOMY INTERACTIVE SHOWCASE */
-    .anatomy-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 28px;
-      margin-top: 36px;
-      align-items: start;
-    }
     .anatomy-stage {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      position: relative;
-    }
-    .anatomy-img-wrap {
-      position: relative;
-      aspect-ratio: 16 / 10;
-      background: #08080a;
-      overflow: hidden;
-    }
-    .anatomy-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: opacity 0.35s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .anatomy-badge-top {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      padding: 5px 10px;
-      background: rgba(10, 10, 12, 0.82);
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      color: var(--ink);
-    }
-    .anatomy-thumbs {
+      margin-top: 40px;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      padding: 10px;
-      background: #0e0e12;
-      border-top: 1px solid var(--border);
-    }
-    .anatomy-thumb {
-      aspect-ratio: 16 / 10;
-      border-radius: 6px;
-      overflow: hidden;
-      border: 2px solid transparent;
-      cursor: pointer;
-      opacity: 0.55;
-      transition: all 0.2s;
-      padding: 0;
-      background: #000;
-    }
-    .anatomy-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .anatomy-thumb.active, .anatomy-thumb:hover {
-      opacity: 1;
-      border-color: var(--nismo-red);
-    }
-
-    .anatomy-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .anatomy-tab {
-      text-align: left;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 18px;
-      color: var(--ink);
-      cursor: pointer;
-      transition: all 0.22s;
-    }
-    .anatomy-tab:hover {
-      border-color: var(--border-strong);
-      background: #1b1b22;
-    }
-    .anatomy-tab.active {
-      border-color: var(--nismo-red);
-      background: linear-gradient(135deg, rgba(230, 0, 35, 0.12), rgba(22, 22, 27, 0.96));
-    }
-    .anatomy-tab-head {
-      display: flex;
-      justify-content: space-between;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 44px;
       align-items: center;
-      gap: 10px;
     }
-    .anatomy-tab-num {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--nismo-red);
-      letter-spacing: 0.14em;
-    }
-    .anatomy-tab-tag {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--muted);
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.06);
-    }
-    .anatomy-tab-title {
-      font-weight: 700;
-      font-size: 16px;
-      margin-top: 6px;
-    }
-    .anatomy-tab-body {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-top: 8px;
-      display: none;
-      line-height: 1.65;
-    }
-    .anatomy-tab.active .anatomy-tab-body {
-      display: block;
-    }
-
-    /* GEAR R: REVERSE TIMELINE */
-    .reverse-banner {
+    .anatomy-frame {
       position: relative;
-      border-radius: 16px;
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
       overflow: hidden;
-      border: 1px solid var(--border);
-      margin-bottom: 36px;
-      min-height: 280px;
-      display: flex;
-      align-items: flex-end;
+      background: #ffffff;
     }
-    .reverse-banner img {
-      position: absolute;
-      inset: 0;
+    .anatomy-frame.is-dark-photo { background: #0c0c0f; }
+    .anatomy-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: brightness(0.55) contrast(1.08);
+      transition: opacity 0.3s ease;
     }
-    .reverse-banner::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(10,10,12,0.15) 0%, rgba(10,10,12,0.92) 100%);
-    }
-    .reverse-banner-content {
-      position: relative;
-      z-index: 2;
-      padding: 28px 32px;
-      width: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-    }
-    .reverse-filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 28px;
-    }
-    .filter-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 16px;
-      border-radius: 999px;
+    .anatomy-copy-num {
       font-family: var(--font-mono);
       font-size: 12px;
-      cursor: pointer;
-      transition: all 0.2s;
+      color: var(--red);
+      letter-spacing: 0.12em;
+      margin-bottom: 10px;
     }
-    .filter-pill:hover { border-color: var(--border-strong); color: var(--ink); }
-    .filter-pill.active {
-      background: var(--ink);
-      color: #0a0a0c;
-      border-color: var(--ink);
+    .anatomy-copy-title {
+      font-size: clamp(1.35rem, 2.2vw, 1.9rem);
       font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 14px;
     }
-
-    .timeline-list {
+    .anatomy-copy-text {
+      font-size: 15px;
+      color: var(--ink-dark-muted);
+      line-height: 1.75;
+      margin-bottom: 24px;
+    }
+    .anatomy-nav-list {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
+      gap: 8px;
+      border-top: 1px solid var(--line-dark);
+      padding-top: 20px;
     }
-    .era-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.22s, border-color 0.22s;
+    .anatomy-btn {
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: var(--ink-dark-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
     }
-    .era-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--border-strong);
+    .anatomy-btn:hover { background: rgba(18, 18, 21, 0.05); color: var(--ink-dark); }
+    .anatomy-btn.active {
+      background: var(--ink-dark);
+      color: #fff;
+      font-weight: 600;
     }
-    .era-card.is-hidden { display: none; }
-    .era-photo {
+
+    /* ======================================================
+       5. REVERSE LINEAGE (SINGLE-STAGE EDITORIAL BROWSER)
+       ====================================================== */
+    .lineage-opener {
+      margin: 36px 0 32px;
       position: relative;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 21 / 8;
+      border-radius: 8px;
       overflow: hidden;
-      background: #08080a;
+      background: #111;
     }
-    .era-photo img {
+    .lineage-opener img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.5s ease;
+      filter: brightness(0.68);
     }
-    .era-card:hover .era-photo img { transform: scale(1.03); }
-    .era-year-chip {
+    .lineage-opener-text {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      font-family: var(--font-mono);
-      font-weight: 700;
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(10, 10, 12, 0.85);
-      border: 1px solid var(--border-strong);
+      left: 28px;
+      bottom: 24px;
+      right: 28px;
+      font-size: clamp(1rem, 1.8vw, 1.4rem);
+      font-weight: 600;
       color: #fff;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.6);
     }
-    .era-branch-chip {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      color: #fff;
-    }
-    .branch-skyline { background: rgba(27, 117, 255, 0.88); }
-    .branch-gtr { background: rgba(230, 0, 35, 0.9); }
-    .branch-z { background: rgba(255, 107, 0, 0.9); }
 
-    .era-body {
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      gap: 10px;
-    }
-    .era-name {
-      font-family: var(--font-display);
-      font-size: 1.3rem;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-    .era-specs-row {
+    .lineage-controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-    }
-    .spec-chip {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.06);
-      color: #d0d0d8;
-    }
-    .era-desc {
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-    .era-dna-box {
-      margin-top: auto;
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.03);
-      border-left: 3px solid var(--nismo-red);
-      font-size: 12.5px;
-      color: #d4d4dc;
-    }
-    .era-dna-box strong {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.12em;
-      color: var(--nismo-red);
-      margin-bottom: 3px;
-    }
-    .era-garage-btn {
-      margin-top: 8px;
-      align-self: flex-start;
-      background: transparent;
-      border: 1px solid var(--border-strong);
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .era-garage-btn:hover {
-      background: var(--nismo-red);
-      border-color: var(--nismo-red);
-      color: #fff;
-    }
-
-    /* GEAR 04: INTERACTIVE GARAGE CONFIGURATOR */
-    .garage-section {
-      background: radial-gradient(circle at 50% 0%, rgba(27, 117, 255, 0.08), transparent 55%), #0c0c0f;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-    .garage-car-switcher {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin: 28px 0 20px;
-      scrollbar-width: thin;
-    }
-    .car-select-btn {
-      flex: 0 0 auto;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 16px;
-      color: var(--muted);
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.2s;
-      min-width: 175px;
-    }
-    .car-select-btn:hover { border-color: var(--border-strong); color: var(--ink); }
-    .car-select-btn.active {
-      background: linear-gradient(145deg, rgba(230, 0, 35, 0.16), #16161b);
-      border-color: var(--nismo-red);
-      color: var(--ink);
-    }
-    .car-select-code {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--nismo-red);
-      display: block;
-    }
-    .car-select-name {
-      font-weight: 700;
-      font-size: 14px;
-      margin-top: 2px;
-      display: block;
-    }
-
-    .garage-layout {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-    .garage-stage-card {
-      background: #09090c;
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      overflow: hidden;
-      position: relative;
-    }
-    .stage-topbar {
-      display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(18, 18, 22, 0.92);
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
     }
-    .stage-mode-group {
-      display: inline-flex;
-      background: #0a0a0d;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px;
-    }
-    .mode-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      padding: 5px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .mode-btn.active {
-      background: var(--ink);
-      color: #0a0a0c;
-      font-weight: 700;
-    }
-    .stage-util-btns {
+    .branch-tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
     }
-    .util-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 5px 10px;
-      border-radius: 6px;
+    .branch-tab {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink-muted);
+      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 999px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.18s;
     }
-    .util-btn:hover { border-color: var(--ink); }
-    .util-btn.is-on {
-      background: rgba(230, 0, 35, 0.2);
-      border-color: var(--nismo-red);
-      color: #ff7a8c;
+    .branch-tab:hover { color: var(--ink); border-color: rgba(255,255,255,0.3); }
+    .branch-tab.active { background: var(--ink); color: #09090b; border-color: var(--ink); font-weight: 600; }
+
+    .year-rail {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+      scrollbar-width: thin;
+    }
+    .year-btn {
+      flex: 0 0 auto;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--ink-dim);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .year-btn:hover { color: var(--ink-muted); }
+    .year-btn.active {
+      color: var(--ink);
+      border-bottom-color: var(--red);
+      font-weight: 600;
     }
 
-    .studio-viewport {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      background: radial-gradient(ellipse at 50% 62%, var(--studio-glow, rgba(27, 117, 255, 0.16)) 0%, #09090d 72%);
-      display: flex;
+    .lineage-stage {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 40px;
       align-items: center;
-      justify-content: center;
+    }
+    .lineage-photo-box {
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
       overflow: hidden;
-      transition: background 0.4s ease;
+      background: #121216;
     }
-    /* Studio grid floor */
-    .studio-viewport::before {
-      content: "";
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      height: 36%;
-      background:
-        linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.0) 100%),
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 48px);
-      border-top: 1px solid rgba(255,255,255,0.08);
-      pointer-events: none;
-    }
-    .studio-svg-wrap {
-      width: 92%;
-      max-width: 720px;
-      position: relative;
-      z-index: 2;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .studio-photo-wrap {
-      position: absolute;
-      inset: 0;
-      z-index: 3;
-      display: none;
-      background: #08080b;
-    }
-    .studio-photo-wrap.active { display: block; }
-    .studio-photo-wrap img {
+    .lineage-photo-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: opacity 0.25s ease;
     }
-    .studio-photo-badge {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      background: rgba(10, 10, 12, 0.85);
-      border: 1px solid var(--border-strong);
-      padding: 6px 12px;
-      border-radius: 6px;
+    .lineage-year-big {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+      font-weight: 600;
+      line-height: 1;
       color: var(--ink);
+      margin-bottom: 10px;
     }
-
-    .studio-hud-overlay {
-      position: absolute;
-      top: 14px;
-      left: 16px;
-      z-index: 4;
-      pointer-events: none;
+    .lineage-series {
+      font-size: 12px;
+      color: var(--red);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
     }
-    .studio-hud-code {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--nismo-red);
-      letter-spacing: 0.14em;
-    }
-    .studio-hud-title {
-      font-family: var(--font-display);
-      font-size: clamp(1rem, 2vw, 1.4rem);
-      font-weight: 800;
-    }
-    .studio-hud-build {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    @keyframes wheelSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .is-spinning .wheel-rotator {
-      animation: wheelSpin 0.45s linear infinite;
-    }
-
-    /* Telemetry Strip under Studio */
-    .telemetry-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 1px;
-      background: var(--border);
-      border-top: 1px solid var(--border);
-    }
-    .tele-cell {
-      background: #101015;
-      padding: 14px 12px;
-    }
-    .tele-label {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--muted);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-    .tele-val {
-      font-family: var(--font-mono);
-      font-size: 17px;
+    .lineage-name {
+      font-size: clamp(1.35rem, 2.2vw, 1.85rem);
       font-weight: 700;
-      color: var(--ink);
-      margin-top: 3px;
+      margin-bottom: 14px;
     }
-    .tele-bar {
-      height: 3px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 2px;
-      margin-top: 8px;
-      overflow: hidden;
-    }
-    .tele-bar-fill {
-      height: 100%;
-      background: var(--nismo-red);
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Configurator Controls Panel */
-    .garage-controls {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
+    .lineage-meta {
       display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .ctrl-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: #0d0d11;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .ctrl-tab {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-family: var(--font-sans);
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--font-mono);
       font-size: 12.5px;
-      font-weight: 700;
-      padding: 8px 4px;
-      border-radius: 7px;
-      cursor: pointer;
-      transition: all 0.2s;
+      color: var(--ink-muted);
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
     }
-    .ctrl-tab.active {
-      background: var(--nismo-red);
-      color: #fff;
+    .lineage-desc {
+      font-size: 15px;
+      color: #c8c8d2;
+      margin-bottom: 16px;
     }
-    .ctrl-pane { display: none; flex-direction: column; gap: 10px; }
-    .ctrl-pane.active { display: flex; }
-
-    .opt-card {
+    .lineage-dna {
+      font-size: 14px;
+      color: var(--ink-muted);
+      padding-left: 14px;
+      border-left: 2px solid var(--red);
+      margin-bottom: 24px;
+    }
+    .lineage-step-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 14px;
-      background: #111116;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+    }
+    .step-btn {
+      background: transparent;
+      border: 1px solid var(--line);
       color: var(--ink);
+      font-size: 13px;
+      padding: 9px 16px;
+      border-radius: 6px;
       cursor: pointer;
-      text-align: left;
-      transition: all 0.18s;
+      transition: border-color 0.2s, background 0.2s;
     }
-    .opt-card:hover { border-color: var(--border-strong); }
-    .opt-card.active {
-      border-color: var(--nismo-red);
-      background: rgba(230, 0, 35, 0.1);
-    }
-    .opt-title { font-weight: 700; font-size: 14px; display: block; }
-    .opt-sub { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
-    .opt-delta {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: #ff7a8c;
-      white-space: nowrap;
-    }
-
-    .swatch-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .swatch-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      background: #111116;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--ink);
-      cursor: pointer;
-      text-align: left;
-    }
-    .swatch-btn.active { border-color: var(--nismo-red); background: rgba(230, 0, 35, 0.1); }
-    .swatch-dot {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      flex-shrink: 0;
-    }
-
-    .stance-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .stance-btn {
-      padding: 10px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #111116;
-      color: var(--muted);
+    .step-btn:hover { border-color: var(--ink); background: rgba(255,255,255,0.05); }
+    .step-counter {
       font-family: var(--font-mono);
       font-size: 12px;
-      cursor: pointer;
+      color: var(--ink-dim);
     }
-    .stance-btn.active {
-      border-color: var(--nismo-red);
-      color: var(--ink);
-      background: rgba(230, 0, 35, 0.14);
+
+    /* ======================================================
+       6. REAL-PHOTO GARAGE SHOWROOM (ZERO FAKE SVG CARS)
+       ====================================================== */
+    .garage-section {
+      background: var(--bg-soft);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .garage-models {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin: 32px 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .model-btn {
+      flex: 0 0 auto;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink-muted);
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .model-btn:hover { color: var(--ink); border-color: rgba(255,255,255,0.3); }
+    .model-btn.active {
+      background: var(--ink);
+      color: #09090b;
+      border-color: var(--ink);
       font-weight: 700;
     }
 
-    .build-summary {
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .garage-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 36px;
+      align-items: start;
     }
-    .build-summary-row {
+    .garage-viewer {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #070709;
+      border: 1px solid var(--line);
+    }
+    .garage-photo-stage {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #070709;
+    }
+    .garage-photo-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 0.4s ease, opacity 0.25s ease, transform 0.5s ease;
+    }
+    .garage-paint-tint {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: color;
+      opacity: 0;
+      transition: opacity 0.35s ease, background 0.35s ease;
+    }
+    .garage-caption-bar {
       display: flex;
       justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--muted);
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
     }
-    .build-summary-row strong { color: var(--ink); }
-    .build-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .garage-caption-bar strong { color: var(--ink); font-weight: 600; }
+
+    .garage-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .ctrl-block-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--ink-dim);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
     }
+    .chip-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink-muted);
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .chip-btn:hover { color: var(--ink); border-color: rgba(255,255,255,0.3); }
+    .chip-btn.active {
+      border-color: var(--ink);
+      color: var(--ink);
+      background: rgba(255,255,255,0.08);
+      font-weight: 600;
+    }
 
-    /* GEAR 05: ROADMAP & SPECS TABLE */
-    .roadmap-grid {
+    .paint-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .paint-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: transform 0.18s, border-color 0.18s;
+      position: relative;
+    }
+    .paint-dot:hover { transform: scale(1.1); }
+    .paint-dot.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px #09090b, 0 0 0 4px var(--red);
+    }
+    .paint-name-label {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    /* Wheel Spec Detail Strip */
+    .wheel-detail-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.02);
+      margin-top: 10px;
+    }
+    .wheel-icon-wrap {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+    .wheel-detail-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .wheel-detail-sub { font-size: 12.5px; color: var(--ink-muted); margin-top: 2px; }
+
+    .kit-note {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .garage-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ======================================================
+       7. ROADMAP & SPECS (RESPONSIVE KEY-VALUE LIST)
+       ====================================================== */
+    .roadmap-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin: 32px 0 40px;
-    }
-    .road-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      gap: 24px;
+      margin: 40px 0 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
     }
     .road-date {
       font-family: var(--font-mono);
       font-size: 12px;
-      color: var(--nismo-red);
-      letter-spacing: 0.1em;
+      color: var(--red);
       margin-bottom: 8px;
     }
-    .road-title { font-weight: 700; font-size: 16px; margin-bottom: 6px; }
-    .road-desc { font-size: 13px; color: var(--muted); }
+    .road-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .road-text { font-size: 13.5px; color: var(--ink-muted); }
 
-    .spec-table-wrap {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow-x: auto;
+    .spec-list {
+      border-top: 1px solid var(--line);
     }
-    table.spec-table {
-      width: 100%;
-      border-collapse: collapse;
+    .spec-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 120px;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: baseline;
       font-size: 14px;
     }
-    table.spec-table th, table.spec-table td {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    table.spec-table th {
+    .spec-k { color: var(--ink-muted); font-weight: 500; }
+    .spec-v { color: var(--ink); }
+    .spec-s {
       font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      text-transform: uppercase;
-      background: rgba(255, 255, 255, 0.02);
+      font-size: 12px;
+      text-align: right;
     }
-    .status-ok {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 4px;
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-    }
-    .status-tbd {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 4px;
-      background: rgba(255, 107, 0, 0.15);
-      color: #ff9c54;
-    }
+    .spec-s.ok { color: #5ce08b; }
+    .spec-s.tbd { color: #f5a65b; }
 
     footer {
-      border-top: 1px solid var(--border);
-      padding: 36px 0 56px;
-      color: var(--dim);
+      border-top: 1px solid var(--line);
+      padding: 36px 0 52px;
+      color: var(--ink-dim);
       font-size: 12.5px;
     }
     .footer-inner {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 24px;
       left: 50%;
-      transform: translateX(-50%) translateY(24px);
-      background: #1b1b22;
-      border: 1px solid var(--nismo-red);
+      transform: translateX(-50%) translateY(20px);
+      background: #1a1a20;
+      border: 1px solid rgba(255,255,255,0.2);
       color: #fff;
       padding: 10px 18px;
       border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 13px;
       opacity: 0;
       pointer-events: none;
       transition: all 0.25s;
-      z-index: 950;
+      z-index: 900;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Responsive: Tablet & Mobile (390px priority) */
-    @media (max-width: 980px) {
-      .anatomy-grid, .garage-layout { grid-template-columns: 1fr; }
-      .roadmap-grid { grid-template-columns: repeat(2, 1fr); }
-      .hero-specs { grid-template-columns: repeat(2, 1fr); }
+    /* ======================================================
+       8. RESPONSIVE (375px / 390px MOBILE PRIORITY)
+       ====================================================== */
+    @media (max-width: 960px) {
+      .anatomy-stage, .lineage-stage, .garage-grid { grid-template-columns: 1fr; gap: 28px; }
+      .roadmap-row { grid-template-columns: repeat(2, 1fr); }
+      .hero-facts { grid-template-columns: repeat(2, 1fr); gap: 18px; }
     }
     @media (max-width: 640px) {
-      section { padding: 56px 0; }
-      .wrap { padding: 0 16px; }
-      .hud-inner { padding: 10px 14px; gap: 8px; }
-      .hud-title { font-size: 13px; }
-      .hud-gear-pill { font-size: 9px; letter-spacing: 0.08em; }
-      .hud-links a:not(.cta-link) { display: none; }
-      .hud-links a.cta-link { font-size: 11px; padding: 6px 10px; }
-      .hero { min-height: 92svh; padding-top: 84px; padding-bottom: 32px; }
-      .hero-eyebrow { font-size: 10px; letter-spacing: 0.08em; border-radius: 8px; padding: 6px 10px; max-width: 100%; }
-      .hero-h1 { font-size: 1.95rem; letter-spacing: -0.02em; overflow-wrap: anywhere; }
-      .hero-h1 span { font-size: 1rem; margin-top: 10px; }
-      .hero-desc { font-size: 0.92rem; margin-bottom: 22px; }
-      .hero-actions { flex-direction: column; margin-bottom: 28px; }
-      .hero-actions .btn { width: 100%; justify-content: center; }
-      .hero-spec-item { padding: 12px; }
-      .hero-spec-val { font-size: 1.02rem; }
-      .sec-title { font-size: 1.75rem; }
-      .anatomy-thumbs { grid-template-columns: repeat(3, 1fr); }
-      .timeline-list { grid-template-columns: 1fr; }
-      .roadmap-grid { grid-template-columns: 1fr; }
-      .telemetry-grid { grid-template-columns: repeat(2, 1fr); }
-      .telemetry-grid .tele-cell:last-child { grid-column: span 2; }
-      .swatch-grid { grid-template-columns: 1fr; }
-      .reverse-banner-content { padding: 18px; }
-      .garage-stage-card {
-        position: sticky;
-        top: 52px;
-        z-index: 40;
+      section { padding: 68px 0; }
+      .wrap { padding: 0 18px; }
+      .topbar-inner { padding: 12px 18px; }
+      .nav-links { gap: 14px; }
+      .nav-links a { font-size: 12px; }
+      .hero { min-height: 92svh; padding: 96px 0 36px; }
+      .hero-cta-row { flex-direction: column; }
+      .hero-cta-row .btn { width: 100%; justify-content: center; }
+      .anatomy-nav-list { grid-template-columns: 1fr; }
+      .lineage-opener { aspect-ratio: 16 / 9; }
+      .lineage-opener-text { left: 16px; right: 16px; bottom: 14px; font-size: 15px; }
+      .roadmap-row { grid-template-columns: 1fr; gap: 20px; }
+      .spec-row {
+        grid-template-columns: 1fr auto;
+        gap: 6px 12px;
       }
-      .studio-viewport { aspect-ratio: 4 / 3; align-items: flex-end; padding-bottom: 10px; }
-      .studio-hud-overlay { top: 10px; left: 12px; right: 12px; }
-      .studio-hud-title { font-size: 0.92rem; line-height: 1.2; }
-      .studio-hud-build { font-size: 10px; }
-      .garage-controls { padding: 14px; }
-      .stage-topbar { padding: 10px 12px; }
-      .mode-btn { font-size: 10.5px; padding: 5px 8px; }
-      .util-btn { font-size: 10.5px; padding: 5px 8px; }
+      .spec-v { grid-column: 1 / -1; color: #d6d6de; }
+      .spec-s { grid-row: 1; grid-column: 2; }
+      .lamp { width: 34px; height: 34px; }
+      .lamp.inner { width: 28px; height: 28px; }
+      .lamp-gap { width: 22px; }
+      .garage-actions { flex-direction: column; }
+      .garage-actions .btn { width: 100%; justify-content: center; }
     }
   </style>
 </head>
 <body>
-  <div class="grain-overlay" aria-hidden="true"></div>
 
-  <!-- Intro Gauge Sequence (s-2k homage) -->
-  <div class="intro-overlay" id="introOverlay">
-    <svg class="intro-gauge" viewBox="0 0 220 140" aria-hidden="true">
-      <path d="M 30 100 A 80 80 0 1 1 190 100" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="8" stroke-linecap="round" />
-      <path d="M 164 42 A 80 80 0 0 1 190 100" fill="none" stroke="#e60023" stroke-width="8" stroke-linecap="round" />
-      <text x="18" y="104" fill="#9898a3" font-family="JetBrains Mono" font-size="10">0</text>
-      <text x="105" y="16" fill="#9898a3" font-family="JetBrains Mono" font-size="10">4</text>
-      <text x="196" y="104" fill="#e60023" font-family="JetBrains Mono" font-size="10">8</text>
-      <!-- Horizontal zero pointer starting at 9 o'clock -->
-      <g class="intro-needle">
-        <line x1="110" y1="100" x2="36" y2="100" stroke="#e60023" stroke-width="3.5" stroke-linecap="round" />
-        <circle cx="110" cy="100" r="6" fill="#efefef" />
-      </g>
-    </svg>
-    <div class="intro-taillights" aria-hidden="true">
-      <div class="intro-ring"></div>
-      <div class="intro-ring"></div>
-      <div class="intro-ring"></div>
-      <div class="intro-ring"></div>
+  <!-- 2.70s QUAD TAILLIGHTS INTRO (GT-R 0-100 KM/H OFFICIAL BENCHMARK) -->
+  <div class="intro" id="intro">
+    <div class="intro-lamps" id="introLamps" aria-hidden="true">
+      <div class="lamp-pair">
+        <div class="lamp" id="lamp1"></div>
+        <div class="lamp inner" id="lamp2"></div>
+      </div>
+      <div class="lamp-gap"></div>
+      <div class="lamp-pair">
+        <div class="lamp inner" id="lamp3"></div>
+        <div class="lamp" id="lamp4"></div>
+      </div>
     </div>
-    <div class="intro-meta">SKYLINE 14TH // HORIZONTAL ZERO POINTER</div>
-    <button class="intro-skip" id="skipIntroBtn" type="button">SKIP INTRO →</button>
+    <div class="intro-timer">
+      <div class="intro-time-num" id="introClock">0.00 s</div>
+      <div class="intro-time-sub">0 — 100 KM/H · SKYLINE</div>
+    </div>
+    <button class="intro-skip" id="skipIntro" type="button">略過</button>
   </div>
 
-  <!-- Fixed HUD Navbar -->
-  <header class="hud-nav">
-    <div class="hud-inner">
-      <a class="hud-brand" href="#hero">
-        <span class="hud-s-badge">S</span>
-        <span class="hud-title-group">
-          <span class="hud-title">SKYLINE 14TH</span>
-          <span class="hud-gear-pill" id="hudGearLabel">GEAR 01 // REVEAL</span>
-        </span>
-      </a>
-      <nav class="hud-links" aria-label="章節導覽">
-        <a href="#anatomy">02 解剖</a>
-        <a href="#lineage">R 倒敘史</a>
-        <a href="#roadmap">05 時程</a>
-        <a href="#garage" class="cta-link">04 改裝車庫</a>
+  <!-- MINIMAL FIXED TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#hero">Skyline</a>
+      <nav class="nav-links" aria-label="頁面導覽">
+        <a href="#studio">白棚細節</a>
+        <a href="#lineage">倒敘血脈</a>
+        <a href="#garage">改裝車庫</a>
+        <a href="#roadmap">時程</a>
       </nav>
     </div>
-    <div class="rpm-progress"><div class="rpm-progress-fill" id="rpmFill"></div></div>
+    <div class="scroll-line" id="scrollLine"></div>
   </header>
 
   <main>
-    <!-- GEAR 01: HERO -->
-    <section class="hero" id="hero" data-gear="GEAR 01 // 2026 REVEAL">
-      <div class="hero-bg">
-        <img src="assets/img/skyline14-02.jpg" alt="2026 第 14 代 Nissan Skyline 先行公開車頭 3/4 視角" />
+    <!-- 1. HERO -->
+    <section class="hero" id="hero">
+      <div class="hero-media">
+        <img src="assets/img/skyline14-02.jpg" alt="2026 第十四代 Nissan Skyline 暗調棚拍車頭" />
       </div>
-      <div class="wrap hero-content">
-        <div class="hero-eyebrow">2026.12.14 TOKYO WORLD PREMIERE // HEARTBEAT MODEL</div>
-        <h1 class="hero-h1">
-          SKYLINE 14TH
-          <span>在全面電動化時代，逆流而上的純燃油 6MT 後驅宣言</span>
-        </h1>
-        <p class="hero-desc">
-          睽違 13 年全面換代。沒有電池、沒有妥協成休旅，第 14 代 Nissan Skyline 用 VR30DDTT 3.0L V6 雙渦輪、傳統 FR 後驅、經典四圓尾燈與睽違多年的 6 速手排，宣告日產熱血靈魂歸位。
+      <div class="wrap hero-body">
+        <div class="hero-date">2026.12.14 · TOKYO PREMIERE</div>
+        <h1 class="hero-h1">Skyline 第十四代</h1>
+        <p class="hero-sub">
+          睽違十三年全面換代。在全面電動化的當下，日產選擇端出純燃油 3.0L V6 雙渦輪、傳統前置後驅，以及重返四門 Skyline 的 6 速手排。
         </p>
-        <div class="hero-actions">
-          <a href="#garage" class="btn btn-primary">進入互動改裝車庫 →</a>
-          <a href="#lineage" class="btn btn-ghost">掛入 [R] 檔：倒敘走回 1969</a>
+        <div class="hero-cta-row">
+          <a href="#garage" class="btn btn-light">進入實車改裝車庫</a>
+          <a href="#lineage" class="btn btn-outline">從 2026 倒敘回 1969</a>
         </div>
-        <div class="hero-specs">
-          <div class="hero-spec-item">
-            <div class="hero-spec-label">POWERTRAIN</div>
-            <div class="hero-spec-val">3.0L V6 TT</div>
-            <div class="hero-spec-sub">VR30DDTT 純汽油雙渦輪</div>
+        <div class="hero-facts">
+          <div>
+            <div class="fact-label">引擎架構</div>
+            <div class="fact-val">3.0L V6 雙渦輪</div>
           </div>
-          <div class="hero-spec-item">
-            <div class="hero-spec-label">DRIVETRAIN</div>
-            <div class="hero-spec-val">FR 後驅</div>
-            <div class="hero-spec-sub">前置引擎・純血跑房車</div>
+          <div>
+            <div class="fact-label">驅動方式</div>
+            <div class="fact-val">FR 前置後驅</div>
           </div>
-          <div class="hero-spec-item">
-            <div class="hero-spec-label">TRANSMISSION</div>
-            <div class="hero-spec-val">6MT / 9AT</div>
-            <div class="hero-spec-sub">四門手排重返 Skyline</div>
+          <div>
+            <div class="fact-label">變速箱</div>
+            <div class="fact-val">6 速手排 / 9 速自排</div>
           </div>
-          <div class="hero-spec-item">
-            <div class="hero-spec-label">RE:NISSAN DEV</div>
-            <div class="hero-spec-val">26 MOS</div>
-            <div class="hero-spec-sub">AI 數位開發縮短一半時程</div>
+          <div>
+            <div class="fact-label">開發週期</div>
+            <div class="fact-val">26 個月（栃木工廠）</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Marquee -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span>HEARTBEAT MODEL</span><span class="hl">//</span>
-        <span>VR30DDTT TWIN-TURBO</span><span class="hl">//</span>
-        <span>6-SPEED MANUAL</span><span class="hl">//</span>
-        <span>QUAD ROUND TAILLIGHTS</span><span class="hl">//</span>
-        <span>SURFING LINE</span><span class="hl">//</span>
-        <span>HORIZONTAL ZERO POINTER</span><span class="hl">//</span>
-        <span>HEARTBEAT MODEL</span><span class="hl">//</span>
-        <span>VR30DDTT TWIN-TURBO</span><span class="hl">//</span>
-        <span>6-SPEED MANUAL</span><span class="hl">//</span>
-        <span>QUAD ROUND TAILLIGHTS</span><span class="hl">//</span>
-        <span>SURFING LINE</span><span class="hl">//</span>
-        <span>HORIZONTAL ZERO POINTER</span><span class="hl">//</span>
-      </div>
-    </div>
-
-    <!-- GEAR 02: 2026 ANATOMY -->
-    <section id="anatomy" data-gear="GEAR 02 // 14TH ANATOMY">
+    <!-- 2. LIGHT STUDIO BAND: 2026 14TH ANATOMY -->
+    <section class="paper-band" id="studio">
       <div class="wrap">
-        <div class="gear-kicker">GEAR 02 // 2026 先行公開實車解剖</div>
-        <h2 class="sec-title">每一個切面，都是對近 70 年血脈的現代重譯</h2>
-        <p class="sec-lead">
-          點選下方 6 個設計與工程焦點，切換 2026 年 12 月 14 日發表會與官方棚拍實車照，逐一拆解第 14 代 Skyline 的外觀密碼、雙變速箱座艙與 Re:Nissan 開發幕後。
+        <span class="kicker">01 · 2026 新世代細節</span>
+        <h2 class="h2">把近七十年的設計語彙，收斂進這台四門後驅房車</h2>
+        <p class="lead">
+          點選以下六個觀察切面，從官方白棚實車照與東京發表會現場，逐一拆解第十四代 Skyline 的外觀致敬、雙變速箱座艙與開發背景。
         </p>
 
-        <div class="anatomy-grid">
-          <div class="anatomy-stage">
-            <div class="anatomy-img-wrap">
-              <img id="anatomyMainImg" src="assets/img/skyline14-05.jpg" alt="第 14 代 Skyline 實車特寫" />
-              <span class="anatomy-badge-top" id="anatomyBadge">01 / FRONT FASCIA</span>
-            </div>
-            <div class="anatomy-thumbs" id="anatomyThumbs"></div>
+        <div class="anatomy-stage">
+          <div class="anatomy-frame" id="anatomyFrame">
+            <img id="anatomyImg" src="assets/img/skyline14-05.jpg" alt="第十四代 Skyline 車頭白棚實拍" />
           </div>
-
-          <div class="anatomy-panel" id="anatomyPanel"></div>
+          <div>
+            <div class="anatomy-copy-num" id="anatomyNum">01 / 06</div>
+            <h3 class="anatomy-copy-title" id="anatomyTitle">車頭垂直雙燈與引擎蓋「S」徽飾</h3>
+            <p class="anatomy-copy-text" id="anatomyText"></p>
+            <div class="anatomy-nav-list" id="anatomyNav"></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- GEAR R: REVERSE HISTORY -->
-    <section id="lineage" data-gear="GEAR [R] // REVERSE LINEAGE">
+    <!-- 3. REVERSE LINEAGE (SINGLE-STAGE FOCUSED BROWSER) -->
+    <section id="lineage">
       <div class="wrap">
-        <div class="gear-kicker">SHIFT TO [R] // 倒敘法血脈圖鑑（2026 → 1969）</div>
-        <h2 class="sec-title">從 2026 掛入倒檔，一路看懂 Skyline、GT-R 與 Fairlady Z 的分合</h2>
-        <p class="sec-lead">
-          為什麼這台 2026 年的新 Skyline 會同時擁有 Fairlady Z 的心臟、R34 的四圓尾燈與 1969 年 Hakosuka 的車頭燈語彙？我們從今年往回推，看清楚每一個關鍵轉折點。
+        <span class="kicker">02 · 倒敘血脈（2026 → 1969）</span>
+        <h2 class="h2">從今年往回推，看懂 Skyline、GT-R 與 Fairlady Z 的分合</h2>
+        <p class="lead">
+          為什麼這代 Skyline 同時帶著 Fairlady Z 的引擎心臟、R34 的四圓尾燈與 1969 年 Hakosuka 的車頭燈條？沿著年份倒推，就能看清楚這三條血脈怎麼交會。
         </p>
 
-        <div class="reverse-banner" style="margin-top:28px;">
+        <div class="lineage-opener">
           <img src="assets/img/skyline14-08.jpg" alt="東京銀座發表會現場歷代 Skyline 一字排開" />
-          <div class="reverse-banner-content">
+          <div class="lineage-opener-text">2026 年 12 月東京銀座街頭，歷代 Skyline 一字排開迎接第十四代回歸。</div>
+        </div>
+
+        <div class="lineage-controls">
+          <div class="branch-tabs" id="branchTabs">
+            <button class="branch-tab active" data-branch="all" type="button">全部家族</button>
+            <button class="branch-tab" data-branch="skyline" type="button">Skyline 本家</button>
+            <button class="branch-tab" data-branch="gtr" type="button">GT-R 血脈</button>
+            <button class="branch-tab" data-branch="z" type="button">Fairlady Z 兄弟車</button>
+          </div>
+        </div>
+
+        <div class="year-rail" id="yearRail"></div>
+
+        <div class="lineage-stage">
+          <div class="lineage-photo-box">
+            <img id="linImg" src="assets/img/skyline14-02.jpg" alt="世代實車照片" />
+          </div>
+          <div>
+            <div class="lineage-series" id="linSeries">Skyline 本家</div>
+            <div class="lineage-year-big" id="linYear">2026</div>
+            <h3 class="lineage-name" id="linName">第十四代 Skyline</h3>
+            <div class="lineage-meta" id="linMeta"></div>
+            <p class="lineage-desc" id="linDesc"></p>
+            <p class="lineage-dna" id="linDna"></p>
+            <div class="lineage-step-row">
+              <button class="step-btn" id="prevEraBtn" type="button">← 往現代</button>
+              <span class="step-counter" id="eraCounter">1 / 10</span>
+              <button class="step-btn" id="nextEraBtn" type="button">往更早 →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. REAL-PHOTO GARAGE SHOWROOM -->
+    <section class="garage-section" id="garage">
+      <div class="wrap">
+        <span class="kicker">03 · 實車改裝車庫</span>
+        <h2 class="h2">切換車款、原廠與 NISMO 實車對照、塗裝色調與經典輪框</h2>
+        <p class="lead">
+          以真實攝影照片為基底，對照原廠設定、NISMO 性能套件與經典改裝流派，並搭配日產經典漆面色調預覽與五款傳奇鍛造輪框規格庫。
+        </p>
+
+        <div class="garage-models" id="garageModels"></div>
+
+        <div class="garage-grid">
+          <div class="garage-viewer">
+            <div class="garage-photo-stage">
+              <img id="garageImg" src="assets/img/r34-gtr.jpg" alt="車庫實車預覽" />
+              <div class="garage-paint-tint" id="garageTint"></div>
+            </div>
+            <div class="garage-caption-bar">
+              <strong id="garageTitle">1999 Nissan Skyline GT-R (BNR34)</strong>
+              <span id="garageSub">原廠 V-Spec II 實拍</span>
+            </div>
+          </div>
+
+          <div class="garage-panel">
             <div>
-              <div style="font-family:var(--font-mono);font-size:11px;color:var(--nismo-red);letter-spacing:0.16em;">TOKYO GINZA // 1957–2026 LINEUP</div>
-              <div style="font-family:var(--font-display);font-size:clamp(1.3rem,2.6vw,2.1rem);font-weight:800;margin-top:4px;">歷代 Skyline 齊聚東京街頭，迎接第 14 代回歸</div>
-            </div>
-            <div style="font-family:var(--font-mono);font-size:12px;color:#d2d2dc;">10 款代表車型倒敘對照 ↓</div>
-          </div>
-        </div>
-
-        <div class="reverse-filter-bar" id="lineageFilters">
-          <button class="filter-pill active" data-filter="all" type="button">全部家族 (10)</button>
-          <button class="filter-pill" data-filter="skyline" type="button">Skyline 本家</button>
-          <button class="filter-pill" data-filter="gtr" type="button">GT-R 戰神血脈</button>
-          <button class="filter-pill" data-filter="z" type="button">Fairlady Z 兄弟車</button>
-        </div>
-
-        <div class="timeline-list" id="timelineList"></div>
-      </div>
-    </section>
-
-    <!-- GEAR 04: INTERACTIVE GARAGE STUDIO -->
-    <section class="garage-section" id="garage" data-gear="GEAR 04 // GARAGE STUDIO">
-      <div class="wrap">
-        <div class="gear-kicker">GEAR 04 // INTERACTIVE GARAGE CONFIGURATOR</div>
-        <h2 class="sec-title">互動改裝車庫：選車、上套件、換彩繪、改輪框</h2>
-        <p class="sec-lead">
-          在這裡切換 5 台代表性日產車款，即時套用原廠、NISMO、Mine's 與 Calsonic GT500 空力套件，搭配經典塗裝彩繪、5 款知名改裝輪框與懸吊姿態，同步觀察性能遙測變化。
-        </p>
-
-        <div class="garage-car-switcher" id="garageCarSwitcher"></div>
-
-        <div class="garage-layout">
-          <!-- Left / Top Sticky Stage -->
-          <div class="garage-stage-card">
-            <div class="stage-topbar">
-              <div class="stage-mode-group">
-                <button class="mode-btn active" id="modeStudioBtn" type="button">改裝工作室 STUDIO</button>
-                <button class="mode-btn" id="modePhotoBtn" type="button">實車圖鑑 PHOTO</button>
-              </div>
-              <div class="stage-util-btns">
-                <button class="util-btn" id="spinBtn" type="button">⟳ 轉動車輪</button>
-                <button class="util-btn" id="randomBtn" type="button">⚡ 隨機改裝</button>
-              </div>
+              <div class="ctrl-block-label">實車套件與視角</div>
+              <div class="chip-group" id="garageTrimChips"></div>
             </div>
 
-            <div class="studio-viewport" id="studioViewport">
-              <div class="studio-hud-overlay">
-                <div class="studio-hud-code" id="hudCarCode">2026 // 14TH GEN</div>
-                <div class="studio-hud-title" id="hudCarTitle">NISSAN SKYLINE 14TH</div>
-                <div class="studio-hud-build" id="hudBuildSpec">OEM Stock · Blade Silver · OEM 10-Spoke</div>
-              </div>
-
-              <div class="studio-svg-wrap" id="studioSvgWrap">
-                <!-- Dynamic layered car SVG rendered by JS -->
-              </div>
-
-              <div class="studio-photo-wrap" id="studioPhotoWrap">
-                <img id="studioPhotoImg" src="assets/img/skyline14-03.jpg" alt="實車參考照" />
-                <div class="studio-photo-badge" id="studioPhotoCaption">REAL PHOTO REFERENCE</div>
-              </div>
+            <div>
+              <div class="ctrl-block-label">經典車色與塗裝氛圍預覽</div>
+              <div class="paint-row" id="garagePaintRow"></div>
+              <div class="paint-name-label" id="garagePaintLabel">原圖實拍色彩（無濾鏡）</div>
             </div>
 
-            <div class="telemetry-grid">
-              <div class="tele-cell">
-                <div class="tele-label">EST. POWER</div>
-                <div class="tele-val" id="telePower">405 PS</div>
-                <div class="tele-bar"><div class="tele-bar-fill" id="barPower" style="width:65%"></div></div>
-              </div>
-              <div class="tele-cell">
-                <div class="tele-label">TORQUE</div>
-                <div class="tele-val" id="teleTorque">475 Nm</div>
-                <div class="tele-bar"><div class="tele-bar-fill" id="barTorque" style="width:62%"></div></div>
-              </div>
-              <div class="tele-cell">
-                <div class="tele-label">WEIGHT</div>
-                <div class="tele-val" id="teleWeight">1,680 kg</div>
-                <div class="tele-bar"><div class="tele-bar-fill" id="barWeight" style="width:60%;background:#1b75ff"></div></div>
-              </div>
-              <div class="tele-cell">
-                <div class="tele-label">0-100 KM/H</div>
-                <div class="tele-val" id="teleZero">4.4 s</div>
-                <div class="tele-bar"><div class="tele-bar-fill" id="barZero" style="width:74%;background:#ff6b00"></div></div>
-              </div>
-              <div class="tele-cell">
-                <div class="tele-label">DOWNFORCE</div>
-                <div class="tele-val" id="teleAero">STD</div>
-                <div class="tele-bar"><div class="tele-bar-fill" id="barAero" style="width:30%;background:#efefef"></div></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Controls Panel -->
-          <div class="garage-controls">
-            <div class="ctrl-tabs" id="ctrlTabs">
-              <button class="ctrl-tab active" data-pane="paneKit" type="button">空力套件</button>
-              <button class="ctrl-tab" data-pane="panePaint" type="button">車色彩繪</button>
-              <button class="ctrl-tab" data-pane="paneWheel" type="button">輪框鍛造</button>
-              <button class="ctrl-tab" data-pane="paneStance" type="button">懸吊卡鉗</button>
+            <div>
+              <div class="ctrl-block-label">經典改裝輪框搭配</div>
+              <div class="chip-group" id="garageWheelChips"></div>
+              <div class="wheel-detail-box" id="wheelDetailBox"></div>
             </div>
 
-            <div class="ctrl-pane active" id="paneKit"></div>
-            <div class="ctrl-pane" id="panePaint"></div>
-            <div class="ctrl-pane" id="paneWheel"></div>
-            <div class="ctrl-pane" id="paneStance"></div>
+            <div class="kit-note" id="garageKitNote"></div>
 
-            <div class="build-summary">
-              <div class="build-summary-row">
-                <span>改裝預估預算（不含車價）</span>
-                <strong id="buildCost">¥0（原廠設定）</strong>
-              </div>
-              <div class="build-actions">
-                <button class="btn btn-ghost" id="resetBuildBtn" type="button" style="justify-content:center;padding:10px;">重設原廠</button>
-                <button class="btn btn-primary" id="copyBuildBtn" type="button" style="justify-content:center;padding:10px;">複製配置單</button>
-              </div>
+            <div class="garage-actions">
+              <button class="btn btn-outline" id="resetGarageBtn" type="button">恢復原廠實拍</button>
+              <button class="btn btn-light" id="copyGarageBtn" type="button">複製我的配置單</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- GEAR 05: ROADMAP & SPECS -->
-    <section id="roadmap" data-gear="GEAR 05 // 2027 ROADMAP">
+    <!-- 5. ROADMAP & SPECS -->
+    <section id="roadmap">
       <div class="wrap">
-        <div class="gear-kicker">GEAR 05 // 上市時程與規格盤點</div>
-        <h2 class="sec-title">接下來還有什麼值得等？</h2>
-        <p class="sec-lead">
-          2026 年 12 月 14 日僅是「先行公開」，真正的完整馬力數據、車身尺碼、NISMO 改裝套件與日本正式售價，將在 2027 上半年陸續揭曉。
+        <span class="kicker">04 · 2027 上市時程與規格盤點</span>
+        <h2 class="h2">哪些已經確認？哪些要等 2027 春季揭曉？</h2>
+        <p class="lead">
+          2026 年 12 月 14 日為先行公開，完整的馬力扭力、車身尺碼、NISMO 專屬套件與日本售價，預計將在 2027 上半年陸續明朗。
         </p>
 
-        <div class="roadmap-grid">
-          <div class="road-card">
+        <div class="roadmap-row">
+          <div>
             <div class="road-date">2026.12.14</div>
-            <div class="road-title">東京全球先行公開</div>
-            <div class="road-desc">公開完整內外觀、VR30DDTT 純燃油後驅、6MT／9AT 編成與 26 個月開發背景。</div>
+            <div class="road-title">東京先行公開</div>
+            <p class="road-text">揭示完整內外觀、VR30DDTT 純燃油後驅、6MT 與 9AT 雙編成及 26 個月開發背景。</p>
           </div>
-          <div class="road-card">
+          <div>
             <div class="road-date">2027.01.15–17</div>
-            <div class="road-title">東京改裝車展首度公展</div>
-            <div class="road-desc">幕張展覽館同步展出 9AT 與 6MT 實車，並搶先預覽 NISMO 專屬運動化套件。</div>
+            <div class="road-title">東京改裝車展首展</div>
+            <p class="road-text">幕張展覽館首度對公眾展出 6MT 與 9AT 實車，並同步預覽 NISMO 運動化套件。</p>
           </div>
-          <div class="road-card">
-            <div class="road-date">2027 SPRING</div>
-            <div class="road-title">日本正式發表與上市</div>
-            <div class="road-desc">正式公布確切馬力扭力、車身尺碼、車型編成、官方售價與底盤正式代號。</div>
+          <div>
+            <div class="road-date">2027 春季</div>
+            <div class="road-title">日本正式上市</div>
+            <p class="road-text">公布確切馬力扭力、車身尺碼、等級編成、官方售價與原廠底盤正式代號。</p>
           </div>
-          <div class="road-card">
-            <div class="road-date">2027+ OVERSEAS</div>
-            <div class="road-title">海外衍生與台灣評估</div>
-            <div class="road-desc">海外市場預期將以 Infiniti 品牌延伸（Q50 後繼脈絡）；台灣總代理裕隆日產「積極評估中」。</div>
+          <div>
+            <div class="road-date">2027+ 海外動向</div>
+            <div class="road-title">Infiniti 衍生與台灣評估</div>
+            <p class="road-text">海外預期以 Infiniti 品牌延伸（Q50 後繼脈絡）；台灣總代理裕隆日產目前表示積極評估中。</p>
           </div>
         </div>
 
-        <div class="spec-table-wrap">
-          <table class="spec-table">
-            <thead>
-              <tr>
-                <th>項目</th>
-                <th>目前已知資訊（截至 2026.12）</th>
-                <th>資訊狀態</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>動力系統</td>
-                <td>3.0L V6 雙渦輪增壓純汽油引擎（VR30DDTT，無油電）</td>
-                <td><span class="status-ok">官方確認</span></td>
-              </tr>
-              <tr>
-                <td>驅動與變速箱</td>
-                <td>FR 前置後驅 ／ 6 速手排（6MT）與 9 速自排（9AT）</td>
-                <td><span class="status-ok">官方確認</span></td>
-              </tr>
-              <tr>
-                <td>生產基地與開發</td>
-                <td>日本栃木工廠生產 ／ Re:Nissan 計畫 AI 輔助 26 個月開發</td>
-                <td><span class="status-ok">官方確認</span></td>
-              </tr>
-              <tr>
-                <td>確切馬力與扭力</td>
-                <td>待 2027 年春季正式公布（外媒普遍推測落在 400–420 匹區間）</td>
-                <td><span class="status-tbd">2027 春揭曉</span></td>
-              </tr>
-              <tr>
-                <td>車身尺碼／售價／正式代號</td>
-                <td>待 2027 年春季正式公布（日本媒體普遍以 V38 稱呼）</td>
-                <td><span class="status-tbd">2027 春揭曉</span></td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="spec-list">
+          <div class="spec-row">
+            <div class="spec-k">動力系統</div>
+            <div class="spec-v">3.0 升 V6 雙渦輪增壓純汽油引擎（VR30DDTT，非油電）</div>
+            <div class="spec-s ok">官方確認</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-k">驅動與變速箱</div>
+            <div class="spec-v">FR 前置後驅・6 速手排（6MT）與 9 速自排（9AT）</div>
+            <div class="spec-s ok">官方確認</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-k">生產基地與開發</div>
+            <div class="spec-v">日本栃木工廠生產・AI 輔助數位開發週期 26 個月</div>
+            <div class="spec-s ok">官方確認</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-k">馬力與扭力數據</div>
+            <div class="spec-v">尚未正式公告（外媒推測約 400–420 匹區間，仍以原廠公布為準）</div>
+            <div class="spec-s tbd">2027 春揭曉</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-k">車身尺碼・售價・代號</div>
+            <div class="spec-v">尚未正式公告（日本媒體普遍以 V38 稱呼）</div>
+            <div class="spec-s tbd">2027 春揭曉</div>
+          </div>
         </div>
       </div>
     </section>
@@ -1622,7 +1104,7 @@
 
   <footer>
     <div class="wrap footer-inner">
-      <div>KLIO DRAFT MOCKUP // `drafts/nissan-skyline-2026/mockup.html`</div>
+      <div>Nissan Skyline 第十四代專題草稿</div>
       <div>圖片來源：Nissan Motor Co. / Car Watch（2026.12.14 先行公開實拍）、Wikimedia Commons（歷代車款 CC 授權照片）。</div>
     </div>
   </footer>
@@ -1630,791 +1112,436 @@
   <div class="toast" id="toast">已複製配置單</div>
 
   <script>
-    /* ========= 1. INTRO PRELOADER ========= */
-    const introOverlay = document.getElementById('introOverlay');
-    const skipIntroBtn = document.getElementById('skipIntroBtn');
-    const closeIntro = () => introOverlay.classList.add('is-done');
-    const params = new URLSearchParams(location.search);
-    if (params.get('skipIntro') === '1' || params.get('jump')) {
-      introOverlay.style.display = 'none';
+    /* ======================================================
+       1. 2.70s QUAD TAILLIGHTS INTRO (GT-R 0-100 BENCHMARK)
+       ====================================================== */
+    const intro = document.getElementById('intro');
+    const introClock = document.getElementById('introClock');
+    const introLamps = document.getElementById('introLamps');
+    const lamps = [
+      document.getElementById('lamp1'),
+      document.getElementById('lamp2'),
+      document.getElementById('lamp3'),
+      document.getElementById('lamp4')
+    ];
+    let introClosed = false;
+    function finishIntro() {
+      if (introClosed) return;
+      introClosed = true;
+      intro.classList.add('is-done');
+    }
+    document.getElementById('skipIntro').addEventListener('click', finishIntro);
+
+    if (new URLSearchParams(location.search).get('skipIntro') === '1') {
+      intro.style.display = 'none';
+      introClosed = true;
     } else {
-      setTimeout(closeIntro, 1350);
+      // Stagger quad round taillights ignition
+      lamps.forEach((l, i) => setTimeout(() => l.classList.add('is-on'), 180 + i * 160));
+      const DURATION = 2700; // 2.70 seconds exact (GT-R 0-100 km/h official figure)
+      const start = performance.now();
+      function tick(now) {
+        if (introClosed) return;
+        const elapsed = Math.min(DURATION, now - start);
+        const sec = (elapsed / 1000).toFixed(2);
+        introClock.textContent = `${sec} s`;
+        if (elapsed >= DURATION - 320) introLamps.classList.add('is-brake');
+        if (elapsed < DURATION) {
+          requestAnimationFrame(tick);
+        } else {
+          introClock.textContent = '2.70 s';
+          setTimeout(finishIntro, 240);
+        }
+      }
+      requestAnimationFrame(tick);
     }
-    skipIntroBtn.addEventListener('click', closeIntro);
 
-    /* ========= 2. HUD SCROLL PROGRESS & GEAR TRACKER ========= */
-    const rpmFill = document.getElementById('rpmFill');
-    const hudGearLabel = document.getElementById('hudGearLabel');
-    const sections = [...document.querySelectorAll('section[data-gear]')];
-    const onScroll = () => {
+    /* ======================================================
+       2. SCROLL PROGRESS LINE
+       ====================================================== */
+    const scrollLine = document.getElementById('scrollLine');
+    window.addEventListener('scroll', () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-      rpmFill.style.width = pct + '%';
-      let current = sections[0];
-      for (const s of sections) {
-        if (s.getBoundingClientRect().top <= window.innerHeight * 0.42) current = s;
-      }
-      if (current) hudGearLabel.textContent = current.dataset.gear;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+      scrollLine.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+    }, { passive: true });
 
-    /* ========= 3. GEAR 02: 14TH ANATOMY DATA ========= */
-    const anatomyItems = [
+    /* ======================================================
+       3. 2026 14TH ANATOMY (LIGHT STUDIO BAND)
+       ====================================================== */
+    const anatomyData = [
       {
-        num: '01 / 06',
-        badge: '01 / FRONT FASCIA & 1969 JAF GP LIGHTS',
-        tag: 'HOMAGE: 1969 PGC10',
-        title: '垂直雙道 LED 識別燈與引擎蓋「S」徽飾',
+        label: '01 車頭垂直雙燈',
+        num: '01 / 06 · 1969 JAF GP 致敬',
+        title: '車頭垂直雙道 LED 燈條與「S」徽飾',
         img: 'assets/img/skyline14-05.jpg',
-        body: '修長低趴的寬體車頭取消浮誇鍍鉻，改以極簡水平橫柵與大面積進氣壩收斂重心；頭燈外側兩道垂直 LED 燈條直接致敬 1969 年 JAF Grand Prix 賽車塗裝，車頭中央重新掛回經典「S」徽飾。'
+        dark: false,
+        text: '收斂多餘鍍鉻飾條，以低趴水平進氣壩壓低視覺重心。頭燈外側兩道垂直 LED 燈組直接致敬 1969 年 JAF Grand Prix 參戰的初代 Skyline GT-R 賽車雙條紋塗裝，引擎蓋前端重新掛回經典「S」徽飾。'
       },
       {
-        num: '02 / 06',
-        badge: '02 / QUAD ROUND TAILLIGHTS',
-        tag: 'HOMAGE: R34 GT-R',
-        title: '經典四圓尾燈強勢回歸，搭配亮黑下擴散器',
+        label: '02 經典四圓尾燈',
+        num: '02 / 06 · R34 精神回歸',
+        title: '深邃立體四圓光環尾燈與亮黑擴散器',
         img: 'assets/img/skyline14-06.jpg',
-        body: '車迷最在意的元素一次給足：深邃立體的四圓 LED 光環尾燈搭配亮黑貫穿飾板，下方整合大型後下擾流器（Diffuser）與雙邊單出大口徑圓形尾管，毫不掩飾純燃油跑房車的機械性格。'
+        dark: false,
+        text: '最具辨識度的四圓尾燈以立體 LED 光環強勢回歸，搭配亮黑貫穿飾板、大型後下擾流器與雙出大口徑圓形排氣尾管，從車尾一眼就能認出純燃油後驅跑房車的身分。'
       },
       {
-        num: '03 / 06',
-        badge: '03 / FR PROPORTION & SURFING LINE',
-        tag: 'HOMAGE: HAKOSUKA',
-        title: '長車頭短車尾 FR 比例＋Surfing Line 肌理腰線',
+        label: '03 車側 Surfing Line',
+        num: '03 / 06 · Hakosuka 肌理',
+        title: '長車頭短車尾 FR 比例與腰線折痕',
         img: 'assets/img/skyline14-03.jpg',
-        body: '側面看去就是最標準的前置後驅跑房車身段。後輪拱上方雕刻出向初代 Hakosuka 致敬的「Surfing Line」折線，前葉子板保留 GT 銘牌，C 柱後方則點綴復古草寫 Skyline 字標。'
+        dark: true,
+        text: '標準前置後驅四門跑房車身段，後輪拱上方雕刻出向初代 Hakosuka 致敬的「Surfing Line」折線；前葉子板保留 GT 銘牌，C 柱後方點綴復古草寫 Skyline 字標。'
       },
       {
-        num: '04 / 06',
-        badge: '04 / COCKPIT & HORIZONTAL ZERO POINTER',
-        tag: '9AT + ZERO POINTER',
-        title: '水平零指針數位儀表＋9AT 橫列按鍵排檔',
+        label: '04 水平零指針座艙',
+        num: '04 / 06 · 9AT 橫列按鍵排檔',
+        title: '9 點鐘起跳水平零指針與 12.3 吋中控',
         img: 'assets/img/skyline14-04.jpg',
-        body: '座艙採駕駛導向水平展開，搭載 12.3 吋中控螢幕與實體控制鍵；全數位儀表採 9 點鐘水平起跳的「水平零指針」致敬歷代名車，9AT 車型則以極簡橫列按鍵排檔釋放中控視覺空間。'
+        dark: true,
+        text: '水平展開的駕駛導向座艙搭配 12.3 吋螢幕與實體按鍵。全數位儀表採 9 點鐘水平起跳的「水平零指針」向歷代名車致敬；9AT 版本改以橫列按鍵式排檔，讓鞍座更俐落。'
       },
       {
-        num: '05 / 06',
-        badge: '05 / 6-SPEED MANUAL & RE:NISSAN',
-        tag: '6MT + 26 MONTHS DEV',
-        title: '6 速手排專屬鞍座＋CEO 主導 26 個月極速開發',
+        label: '05 6 速手排與 26 個月開發',
+        num: '05 / 06 · Re:Nissan 關鍵作',
+        title: '四門手排重返 Skyline，AI 輔助開發縮短一半時程',
         img: 'assets/img/skyline14-09.jpg',
-        body: '發表會上執行長 Ivan Espinosa 親自揭曉 6MT 專屬座艙——短行程排檔座獨立調校，並宣布透過 AI 輔助數位化流程把開發週期從 50 個月壓縮至 26 個月，讓小眾純燃油手排跑房車得以成案。'
+        dark: true,
+        text: '發表會上執行長 Ivan Espinosa 親自揭曉 6MT 專屬短行程排檔座，並說明藉由 AI 輔助數位化流程將開發週期由傳統約 50 個月壓縮至 26 個月，讓小眾手排跑房車得以順利成案。'
       },
       {
-        num: '06 / 06',
-        badge: '06 / TOKYO NIGHT PREMIERE',
-        tag: '2026.12.14 GINZA',
-        title: '東京銀座夜幕實車亮相，2027 春季日本開賣',
+        label: '06 東京銀座夜拍實車',
+        num: '06 / 06 · 2027 春季日本開賣',
+        title: '夜幕下點亮四圓光環，東京改裝車展接棒首展',
         img: 'assets/img/skyline14-07.jpg',
-        body: '實車在夜色中點亮四圓尾燈與垂直頭燈的辨識度極高。接下來將於 2027 年 1 月東京改裝車展首度對公眾開放（同步預覽 NISMO 運動套件），並於 2027 年春季正式上市。'
+        dark: true,
+        text: '實車在夜色中點亮四圓尾燈與垂直頭燈的辨識度極高。2027 年 1 月將於東京改裝車展首度對公眾開放並預覽 NISMO 運動套件，春季於日本正式上市。'
       }
     ];
 
-    const anatomyMainImg = document.getElementById('anatomyMainImg');
-    const anatomyBadge = document.getElementById('anatomyBadge');
-    const anatomyThumbs = document.getElementById('anatomyThumbs');
-    const anatomyPanel = document.getElementById('anatomyPanel');
+    const anatomyFrame = document.getElementById('anatomyFrame');
+    const anatomyImg = document.getElementById('anatomyImg');
+    const anatomyNum = document.getElementById('anatomyNum');
+    const anatomyTitle = document.getElementById('anatomyTitle');
+    const anatomyText = document.getElementById('anatomyText');
+    const anatomyNav = document.getElementById('anatomyNav');
 
-    function setAnatomy(idx) {
-      const item = anatomyItems[idx];
-      anatomyMainImg.style.opacity = '0.25';
+    function setAnatomy(i) {
+      const d = anatomyData[i];
+      anatomyImg.style.opacity = '0.2';
       setTimeout(() => {
-        anatomyMainImg.src = item.img;
-        anatomyMainImg.alt = item.title;
-        anatomyMainImg.style.opacity = '1';
-      }, 140);
-      anatomyBadge.textContent = item.badge;
-      [...anatomyThumbs.children].forEach((b, i) => b.classList.toggle('active', i === idx));
-      [...anatomyPanel.children].forEach((b, i) => b.classList.toggle('active', i === idx));
+        anatomyImg.src = d.img;
+        anatomyImg.alt = d.title;
+        anatomyFrame.classList.toggle('is-dark-photo', d.dark);
+        anatomyImg.style.opacity = '1';
+      }, 120);
+      anatomyNum.textContent = d.num;
+      anatomyTitle.textContent = d.title;
+      anatomyText.textContent = d.text;
+      [...anatomyNav.children].forEach((b, idx) => b.classList.toggle('active', idx === i));
     }
 
-    anatomyItems.forEach((item, idx) => {
-      const th = document.createElement('button');
-      th.className = 'anatomy-thumb' + (idx === 0 ? ' active' : '');
-      th.type = 'button';
-      th.innerHTML = `<img src="${item.img}" alt="${item.title}" loading="lazy" />`;
-      th.addEventListener('click', () => setAnatomy(idx));
-      anatomyThumbs.appendChild(th);
-
-      const tab = document.createElement('button');
-      tab.className = 'anatomy-tab' + (idx === 0 ? ' active' : '');
-      tab.type = 'button';
-      tab.innerHTML = `
-        <div class="anatomy-tab-head">
-          <span class="anatomy-tab-num">${item.num}</span>
-          <span class="anatomy-tab-tag">${item.tag}</span>
-        </div>
-        <div class="anatomy-tab-title">${item.title}</div>
-        <div class="anatomy-tab-body">${item.body}</div>
-      `;
-      tab.addEventListener('click', () => setAnatomy(idx));
-      anatomyPanel.appendChild(tab);
+    anatomyData.forEach((d, i) => {
+      const b = document.createElement('button');
+      b.className = 'anatomy-btn' + (i === 0 ? ' active' : '');
+      b.type = 'button';
+      b.textContent = d.label;
+      b.addEventListener('click', () => setAnatomy(i));
+      anatomyNav.appendChild(b);
     });
+    setAnatomy(0);
 
-    /* ========= 4. GEAR R: REVERSE TIMELINE DATA ========= */
-    const lineageData = [
-      {
-        year: '2026',
-        branch: 'skyline',
-        branchLabel: 'SKYLINE 本家',
-        name: '14th Skyline（現行焦點）',
-        img: 'assets/img/skyline14-02.jpg',
-        specs: ['VR30DDTT 3.0L V6 TT', 'FR 後驅', '6MT / 9AT'],
-        desc: '睽違 13 年換代，在電動化時代逆勢堅守純燃油機械樂趣，並將近 70 年歷代識別一次收斂於現代四門跑房車。',
-        dna: '集大成原點：Fairlady Z 動力心臟＋R34 四圓尾燈＋1969 Hakosuka 燈組與腰線。',
-        garageId: 'skyline14'
-      },
-      {
-        year: '2022–',
-        branch: 'z',
-        branchLabel: 'FAIRLADY Z',
-        name: 'RZ34 Fairlady Z',
-        img: 'assets/img/rz34-z.jpg',
-        specs: ['VR30DDTT 3.0L V6 TT', 'FR 後驅', '6MT / 9AT'],
-        desc: '與第 14 代 Skyline 共享同一套 VR30DDTT＋6MT／9AT 黃金動力架構的雙門純跑兄弟，也是 Re:Nissan 另一大 Heartbeat Model。',
-        dna: '同門血緣對照：Z 負責短軸純雙門跑格；14 代 Skyline 則把這套熱血機械帶回實用四門房車。',
-        garageId: 'rz34'
-      },
-      {
-        year: '2013–2026',
-        branch: 'skyline',
-        branchLabel: 'SKYLINE 本家',
-        name: 'V37 Skyline（13th / Q50）',
-        img: 'assets/img/v37-skyline.jpg',
-        specs: ['VR30DDTT (400R)', 'FR 後驅', '7AT 專屬'],
-        desc: '長賣 13 年的第 13 代，海外以 Infiniti Q50 販售。後期 400R 首度將 405 匹雙渦輪裝入 Skyline，但始終缺少手排選項。',
-        dna: '與 14 代差異：V37 偏向豪華歐風且無手排；14 代補回 6MT 並徹底回歸硬派日系設計語彙。'
-      },
-      {
-        year: '2007–2025',
-        branch: 'gtr',
-        branchLabel: 'GT-R 血脈',
-        name: 'R35 Nissan GT-R',
-        img: 'assets/img/r35-gtr.jpg',
-        specs: ['VR38DETT 3.8L V6 TT', 'ATTESA 四驅', '6DCT 雙離合'],
-        desc: 'GT-R 正式脫離 Skyline 車系獨立成旗艦超跑，以手工組裝 VR38DETT 與四驅系統寫下 18 年東瀛戰神神話。',
-        dna: '與 14 代差異：R35 走的是極致四驅超跑路線；14 代 Skyline 則延續後驅 GT 房車與人車對話。'
-      },
-      {
-        year: '1999–2002',
-        branch: 'gtr',
-        branchLabel: 'GT-R 血脈',
-        name: 'R34 Skyline GT-R',
-        img: 'assets/img/r34-gtr.jpg',
-        specs: ['RB26DETT 2.6L 直六 TT', '四驅', 'Getrag 6MT'],
-        desc: '最後一款掛著 Skyline 名號的 GT-R，緊湊銳利的車身、MFD 多功能顯示器與四圓尾燈成為全球車迷心中的最高信仰。',
-        dna: '傳承至 14 代：車尾標誌性四圓環狀尾燈＋純粹 6 速手排操駕精神的靈魂原型。',
-        garageId: 'r34'
-      },
-      {
-        year: '1995–1998',
-        branch: 'gtr',
-        branchLabel: 'GT-R 血脈',
-        name: 'R33 Skyline GT-R',
-        img: 'assets/img/r33-gtr.jpg',
-        specs: ['RB26DETT 2.6L 直六 TT', '四驅＋主動 LSD', '5MT'],
-        desc: '尺碼放大以換取更佳高速穩定性，V-Spec 創下紐柏林北環 7 分 59 秒紀錄，證明 Skyline 不只快在山路，更擅長高速巡航。',
-        dna: '傳承至 14 代：兼顧高速 GT 巡航穩定性與賽道實力的平衡底盤哲學。'
-      },
-      {
-        year: '1989–1994',
-        branch: 'gtr',
-        branchLabel: 'GT-R 血脈',
-        name: 'R32 Skyline GT-R',
-        img: 'assets/img/r32-gtr.jpg',
-        specs: ['RB26DETT 2.6L 直六 TT', 'ATTESA E-TS', '5MT'],
-        desc: '睽違 16 年復活 GT-R 名號，在日本 A 組賽事寫下 29 戰全勝紀錄，從此為 Nissan 贏得「Godzilla（哥吉拉）」稱號。',
-        dna: '傳承至 14 代：為賽道與駕馭而生的工程優先思維，與 Nissan 性能品牌重振的象徵意義。',
-        garageId: 'r32'
-      },
-      {
-        year: '1989–2000',
-        branch: 'z',
-        branchLabel: 'FAIRLADY Z',
-        name: 'Z32 Fairlady Z（300ZX）',
-        img: 'assets/img/z32-300zx.jpg',
-        specs: ['VG30DETT 3.0L V6 TT', 'FR 後驅', '5MT / 4AT'],
-        desc: '與 R32 同期引領 90 年代日系性能黃金期，率先以 3.0L V6 雙渦輪＋後驅配置與低寬超跑造型震撼全球車壇。',
-        dna: '與 14 代呼應：早在 1989 年就驗證了「3.0L V6 雙渦輪＋FR 後驅＋手排」的日產經典配方。'
-      },
-      {
-        year: '1969–1972',
-        branch: 'gtr',
-        branchLabel: 'GT-R 血脈',
-        name: 'KPGC10 / PGC10 Hakosuka GT-R',
-        img: 'assets/img/c10-gtr.jpg',
-        specs: ['S20 2.0L 直六 NA', 'FR 後驅', '5MT'],
-        desc: '被譽為「箱型 Skyline」的初代 GT-R，移植賽車血統 S20 引擎寫下 50 勝傳奇，並確立 Surfing Line 經典車側輪廓。',
-        dna: '傳承至 14 代：1969 JAF GP 賽車雙條紋化為 14 代垂直頭燈；車側 Surfing Line 直接承襲於此。',
-        garageId: 'c10'
-      },
-      {
-        year: '1969–1978',
-        branch: 'z',
-        branchLabel: 'FAIRLADY Z',
-        name: 'S30 Fairlady Z（240Z）',
-        img: 'assets/img/s30-z.jpg',
-        specs: ['L24 2.4L 直六 NA', 'FR 後驅', '4MT / 5MT'],
-        desc: '與初代 Hakosuka 同年誕生，長車頭短車尾雙門設計以親民價格征服全球，確立日產半世紀來 Skyline 與 Z 的雙軌傳奇。',
-        dna: '雙子星起點：1969 年開始，Skyline 扛起四門 GT 房車大旗，Fairlady Z 扛起雙門純跑靈魂。'
-      }
+    /* ======================================================
+       4. REVERSE LINEAGE (SINGLE-STAGE BROWSER)
+       ====================================================== */
+    const lineage = [
+      { year: '2026', branch: 'skyline', series: 'Skyline 本家', name: '第十四代 Skyline', img: 'assets/img/skyline14-02.jpg', meta: ['VR30DDTT 3.0L V6 TT', 'FR 後驅', '6MT / 9AT'], desc: '睽違 13 年全面換代，在電動化浪潮中逆勢堅守純燃油機械樂趣，重現四圓尾燈與四門 6 速手排。', dna: '血脈集大成：承襲 Fairlady Z 的動力心臟、R34 的四圓尾燈與 1969 Hakosuka 的燈組與腰線。' },
+      { year: '2022–', branch: 'z', series: 'Fairlady Z 兄弟車', name: 'RZ34 Fairlady Z', img: 'assets/img/rz34-z.jpg', meta: ['VR30DDTT 3.0L V6 TT', 'FR 後驅', '6MT / 9AT'], desc: '與第十四代 Skyline 共享同一套 VR30DDTT 與 6MT／9AT 黃金動力總成的雙門純跑兄弟。', dna: '與 2026 Skyline 的關係：Z 負責短軸雙門純粹操控，Skyline 則把這顆心臟帶回四門 GT 房車。' },
+      { year: '2013–2026', branch: 'skyline', series: 'Skyline 本家', name: 'V37 Skyline（第十三代 / Q50）', img: 'assets/img/v37-skyline.jpg', meta: ['VR30DDTT (400R)', 'FR 後驅', '7AT'], desc: '長賣 13 年的世代，海外以 Infiniti Q50 販售；後期 400R 首度將 VR30DDTT 裝入四門 Skyline，但始終未提供手排。', dna: '與 2026 Skyline 的差異：補回了 V37 最遺憾的 6 速手排，並告別歐風豪華，回歸硬派日系設計。' },
+      { year: '2007–2025', branch: 'gtr', series: 'GT-R 血脈', name: 'R35 Nissan GT-R', img: 'assets/img/r35-gtr.jpg', meta: ['VR38DETT 3.8L V6 TT', '四輪驅動', '6DCT 雙離合'], desc: 'GT-R 正式脫離 Skyline 獨立成為旗艦超跑車系，以手工組裝引擎與 2.7 秒零百加速寫下 18 年東瀛戰神傳奇。', dna: '與 2026 Skyline 的分流：R35 走向極致四驅超跑；第十四代 Skyline 則專注後驅四門人車對話。' },
+      { year: '1999–2002', branch: 'gtr', series: 'GT-R 血脈', name: 'R34 Skyline GT-R', img: 'assets/img/r34-gtr.jpg', meta: ['RB26DETT 2.6L 直六 TT', 'ATTESA 四驅', 'Getrag 6MT'], desc: '最後一款掛著 Skyline 名號的 GT-R，緊湊銳利車身、MFD 多功能顯示器與四圓尾燈成為全球車迷信仰圖騰。', dna: '留給 2026 Skyline 的基因：車尾四圓環狀尾燈與 6 速手排熱血操駕精神的靈魂原型。' },
+      { year: '1995–1998', branch: 'gtr', series: 'GT-R 血脈', name: 'R33 Skyline GT-R', img: 'assets/img/r33-gtr.jpg', meta: ['RB26DETT 2.6L 直六 TT', '四驅＋主動 LSD', '5MT'], desc: '拉長軸距強化高速穩定性，V-Spec 首度在紐柏林北環跑進 8 分鐘內（7 分 59 秒），展現高速 GT 巡航體質。', dna: '留給 2026 Skyline 的基因：兼顧高速穩定性與賽道動態平衡的 GT 房車底盤哲學。' },
+      { year: '1989–1994', branch: 'gtr', series: 'GT-R 血脈', name: 'R32 Skyline GT-R', img: 'assets/img/r32-gtr.jpg', meta: ['RB26DETT 2.6L 直六 TT', 'ATTESA E-TS', '5MT'], desc: '睽違 16 年復活 GT-R 名號，在日本 A 組賽事締造 29 戰全勝神話，為日產贏得「哥吉拉」封號。', dna: '留給 2026 Skyline 的基因：以純粹工程實力重新定義日產品牌尊嚴的指標精神。' },
+      { year: '1989–2000', branch: 'z', series: 'Fairlady Z 兄弟車', name: 'Z32 Fairlady Z（300ZX）', img: 'assets/img/z32-300zx.jpg', meta: ['VG30DETT 3.0L V6 TT', 'FR 後驅', '5MT / 4AT'], desc: '與 R32 並稱 90 年代日產技術雙壁，寬扁超跑級外型與 3.0L V6 雙渦輪後驅設定震撼全球車壇。', dna: '與 2026 Skyline 的呼應：早在 1989 年就驗證了 3.0L V6 雙渦輪＋後驅＋手排的經典配方。' },
+      { year: '1969–1972', branch: 'gtr', series: 'GT-R 血脈', name: 'KPGC10 / PGC10 Hakosuka GT-R', img: 'assets/img/c10-gtr.jpg', meta: ['S20 2.0L 直六 NA', 'FR 後驅', '5MT'], desc: '初代「箱型 Skyline」GT-R，移植賽車 S20 引擎寫下 50 勝傳奇，並確立 Surfing Line 經典車側折線。', dna: '留給 2026 Skyline 的基因：1969 JAF GP 賽車雙條紋化為車頭垂直雙燈，車側腰線亦源自於此。' },
+      { year: '1969–1978', branch: 'z', series: 'Fairlady Z 兄弟車', name: 'S30 Fairlady Z（240Z）', img: 'assets/img/s30-z.jpg', meta: ['L24 2.4L 直六 NA', 'FR 後驅', '4MT / 5MT'], desc: '與初代 Hakosuka 同年誕生，長車頭短車尾雙門設計以親民價格征服全球，確立日產半世紀雙軌性能傳統。', dna: '雙子星起點：1969 年起 Skyline 扛起性能房車大旗，Fairlady Z 扛起雙門純跑靈魂。' }
     ];
 
-    const timelineList = document.getElementById('timelineList');
-    lineageData.forEach((item) => {
-      const card = document.createElement('article');
-      card.className = 'era-card';
-      card.dataset.branch = item.branch;
-      const bClass = item.branch === 'skyline' ? 'branch-skyline' : item.branch === 'gtr' ? 'branch-gtr' : 'branch-z';
-      card.innerHTML = `
-        <div class="era-photo">
-          <img src="${item.img}" alt="${item.name}" loading="lazy" />
-          <span class="era-year-chip">${item.year}</span>
-          <span class="era-branch-chip ${bClass}">${item.branchLabel}</span>
-        </div>
-        <div class="era-body">
-          <h3 class="era-name">${item.name}</h3>
-          <div class="era-specs-row">${item.specs.map(s => `<span class="spec-chip">${s}</span>`).join('')}</div>
-          <p class="era-desc">${item.desc}</p>
-          <div class="era-dna-box">
-            <strong>LINEAGE LINK // 與 2026 第 14 代關聯</strong>
-            ${item.dna}
-          </div>
-          ${item.garageId ? `<button class="era-garage-btn" type="button" data-load-car="${item.garageId}">開進互動車庫改裝 →</button>` : ''}
-        </div>
-      `;
-      timelineList.appendChild(card);
-    });
+    let activeBranch = 'all';
+    let filteredLineage = [...lineage];
+    let eraIdx = 0;
 
-    document.querySelectorAll('#lineageFilters .filter-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#lineageFilters .filter-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const f = btn.dataset.filter;
-        document.querySelectorAll('.era-card').forEach(c => {
-          c.classList.toggle('is-hidden', f !== 'all' && c.dataset.branch !== f);
-        });
+    const yearRail = document.getElementById('yearRail');
+    const linImg = document.getElementById('linImg');
+    const linSeries = document.getElementById('linSeries');
+    const linYear = document.getElementById('linYear');
+    const linName = document.getElementById('linName');
+    const linMeta = document.getElementById('linMeta');
+    const linDesc = document.getElementById('linDesc');
+    const linDna = document.getElementById('linDna');
+    const eraCounter = document.getElementById('eraCounter');
+
+    function renderLineage() {
+      yearRail.innerHTML = '';
+      filteredLineage.forEach((item, idx) => {
+        const b = document.createElement('button');
+        b.className = 'year-btn' + (idx === eraIdx ? ' active' : '');
+        b.type = 'button';
+        b.textContent = `${item.year} ${item.name.split('（')[0].replace('Nissan ', '')}`;
+        b.addEventListener('click', () => { eraIdx = idx; renderLineage(); });
+        yearRail.appendChild(b);
+      });
+
+      const cur = filteredLineage[eraIdx];
+      linImg.style.opacity = '0.25';
+      setTimeout(() => {
+        linImg.src = cur.img;
+        linImg.alt = cur.name;
+        linImg.style.opacity = '1';
+      }, 110);
+      linSeries.textContent = cur.series;
+      linYear.textContent = cur.year;
+      linName.textContent = cur.name;
+      linMeta.innerHTML = cur.meta.map(m => `<span>${m}</span>`).join('');
+      linDesc.textContent = cur.desc;
+      linDna.textContent = cur.dna;
+      eraCounter.textContent = `${eraIdx + 1} / ${filteredLineage.length}`;
+    }
+
+    document.querySelectorAll('#branchTabs .branch-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#branchTabs .branch-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeBranch = tab.dataset.branch;
+        filteredLineage = activeBranch === 'all' ? [...lineage] : lineage.filter(i => i.branch === activeBranch);
+        eraIdx = 0;
+        renderLineage();
       });
     });
 
-    /* ========= 5. GEAR 04: INTERACTIVE GARAGE CONFIGURATOR ========= */
-    const GARAGE_CARS = {
-      skyline14: {
-        id: 'skyline14',
-        code: '2026 // 14TH GEN',
-        name: 'Skyline 14th',
-        fullName: '2026 NISSAN SKYLINE 14TH',
-        photo: 'assets/img/skyline14-03.jpg',
-        photoCaption: '2026 第 14 代 Skyline 官方側面動態實拍（Surfing Line）',
-        base: { power: 405, torque: 475, weight: 1680, zero: 4.4 },
-        defaultPaint: 'silver',
-        // Side profile SVG geometry (viewBox 0 0 760 320)
-        bodyPath: 'M 78 214 L 84 176 Q 94 156 146 148 L 240 140 L 326 98 Q 395 90 486 98 L 578 136 L 656 145 Q 684 152 688 178 L 690 214 Z',
-        glassPath: 'M 258 139 L 332 106 Q 395 100 476 106 L 552 138 Z',
-        pillarX: 408,
-        surfLine: 'M 426 172 Q 520 165 654 152',
-        headlight: 'M 86 164 L 114 162 L 114 176 L 84 176 Z',
-        taillight: 'M 664 152 L 686 156 L 686 174 L 664 172 Z',
-        wx1: 192, wx2: 564, wy: 218
-      },
-      r34: {
-        id: 'r34',
-        code: '1999 // BNR34',
-        name: 'R34 GT-R',
-        fullName: '1999 NISSAN SKYLINE GT-R (BNR34)',
-        photo: 'assets/img/r34-gtr.jpg',
-        photoCaption: 'BNR34 Skyline GT-R V-Spec II 實拍（Wikimedia Commons）',
-        base: { power: 330, torque: 392, weight: 1560, zero: 4.8 },
-        defaultPaint: 'bayside',
-        bodyPath: 'M 86 214 L 90 172 Q 98 154 154 148 L 254 142 L 324 102 L 484 102 L 554 140 L 656 144 Q 674 148 676 176 L 678 214 Z',
-        glassPath: 'M 268 140 L 330 109 L 474 109 L 538 140 Z',
-        pillarX: 416,
-        surfLine: 'M 150 176 L 656 168',
-        headlight: 'M 90 164 L 124 162 L 122 175 L 88 175 Z',
-        taillight: 'M 656 154 L 675 156 L 675 174 L 656 172 Z',
-        wx1: 198, wx2: 558, wy: 218
-      },
-      r32: {
-        id: 'r32',
-        code: '1989 // BNR32',
-        name: 'R32 GT-R',
-        fullName: '1989 NISSAN SKYLINE GT-R (BNR32)',
-        photo: 'assets/img/r32-gtr.jpg',
-        photoCaption: 'BNR32 Skyline GT-R 實拍（Wikimedia Commons）',
-        base: { power: 280, torque: 353, weight: 1430, zero: 5.1 },
-        defaultPaint: 'calsonic',
-        bodyPath: 'M 92 214 L 96 174 Q 108 156 162 150 L 256 144 L 328 104 Q 402 100 478 106 L 552 142 L 650 148 Q 670 154 672 178 L 672 214 Z',
-        glassPath: 'M 272 142 L 334 111 Q 400 108 470 112 L 536 142 Z',
-        pillarX: 412,
-        surfLine: 'M 146 180 L 648 174',
-        headlight: 'M 96 166 L 128 164 L 126 176 L 94 176 Z',
-        taillight: 'M 652 158 L 670 160 L 670 175 L 652 174 Z',
-        wx1: 200, wx2: 552, wy: 218
-      },
-      c10: {
-        id: 'c10',
-        code: '1969 // KPGC10',
-        name: 'Hakosuka GT-R',
-        fullName: '1969 SKYLINE 2000GT-R (KPGC10)',
-        photo: 'assets/img/c10-gtr.jpg',
-        photoCaption: '1970 Skyline 2000GT-R KPGC10 實拍（Wikimedia Commons）',
-        base: { power: 160, torque: 177, weight: 1100, zero: 7.2 },
-        defaultPaint: 'jaf69',
-        bodyPath: 'M 96 214 L 98 164 L 116 154 L 254 150 L 308 106 L 478 106 L 536 148 L 654 150 L 664 170 L 664 214 Z',
-        glassPath: 'M 268 148 L 316 113 L 470 113 L 520 148 Z',
-        pillarX: 400,
-        surfLine: 'M 380 182 Q 490 174 654 162',
-        headlight: 'M 98 164 L 112 164 L 112 178 L 98 178 Z',
-        taillight: 'M 648 160 L 663 160 L 663 176 L 648 176 Z',
-        wx1: 196, wx2: 546, wy: 218
-      },
-      rz34: {
-        id: 'rz34',
-        code: '2022 // RZ34',
-        name: 'Fairlady Z',
-        fullName: '2022 NISSAN FAIRLADY Z (RZ34)',
-        photo: 'assets/img/rz34-z.jpg',
-        photoCaption: 'RZ34 Fairlady Z 實拍（Wikimedia Commons）',
-        base: { power: 405, torque: 475, weight: 1590, zero: 4.3 },
-        defaultPaint: 'nismo',
-        bodyPath: 'M 92 214 L 96 176 Q 108 154 176 148 L 306 138 L 378 102 Q 445 98 518 118 L 626 146 Q 666 154 670 180 L 668 214 Z',
-        glassPath: 'M 322 137 L 384 109 Q 442 106 502 122 L 548 139 Z',
-        pillarX: 448,
-        surfLine: 'M 176 172 Q 360 162 630 160',
-        headlight: 'M 98 165 L 130 160 L 128 174 L 96 176 Z',
-        taillight: 'M 644 156 L 668 160 L 668 174 L 644 172 Z',
-        wx1: 204, wx2: 554, wy: 218
-      }
-    };
+    document.getElementById('prevEraBtn').addEventListener('click', () => {
+      eraIdx = (eraIdx - 1 + filteredLineage.length) % filteredLineage.length;
+      renderLineage();
+    });
+    document.getElementById('nextEraBtn').addEventListener('click', () => {
+      eraIdx = (eraIdx + 1) % filteredLineage.length;
+      renderLineage();
+    });
+    renderLineage();
 
-    const AERO_KITS = [
-      { id: 'oem', name: '原廠設定 OEM Stock', sub: '保留原廠純粹鈑件線條與均衡懸吊', dPower: 0, dTorque: 0, dWeight: 0, dZero: 0, aero: 'STD', aeroPct: 30, cost: 0 },
-      { id: 'nismo', name: 'NISMO S-tune / Clubman', sub: '碳纖前下巴＋NISMO 紅線側裙＋低趴碳纖尾翼＋鈦藍尾管', dPower: 35, dTorque: 45, dWeight: -22, dZero: -0.2, aero: 'HIGH', aeroPct: 68, cost: 1650000 },
-      { id: 'mines', name: 'Mine’s 街道競技套件', sub: '輕量化碳纖定風翼＋鴨尾＋引擎蓋散熱孔＋ECU 強化', dPower: 65, dTorque: 75, dWeight: -45, dZero: -0.4, aero: 'SPORT+', aeroPct: 80, cost: 2480000 },
-      { id: 'gt500', name: 'Calsonic / GT500 廠車空力', sub: '大型前分流器＋寬體葉子板＋高聳鵝頸 GT 尾翼＋側排', dPower: 120, dTorque: 130, dWeight: -110, dZero: -0.8, aero: 'MAX GT', aeroPct: 98, cost: 4800000 }
+    /* ======================================================
+       5. REAL-PHOTO GARAGE SHOWROOM
+       ====================================================== */
+    const GARAGE_MODELS = [
+      {
+        id: 'r34',
+        label: 'R34 GT-R',
+        fullName: '1999 Nissan Skyline GT-R (BNR34)',
+        trims: [
+          { id: 'oem', name: '原廠 V-Spec II', img: 'assets/img/r34-gtr.jpg', sub: '原廠空力套件・標準鋁圈實拍', note: '原廠 V-Spec II 搭載碳纖維引擎蓋（附 NACA 散熱導風口）、主動 LSD 與後下碳纖擾流板，是最純粹的出廠黃金平衡。' },
+          { id: 'nismo', name: 'NISMO Z-tune / LMGT4', img: 'assets/img/r34-nismo.jpg', sub: 'NISMO 空力前保桿＋葉子板開孔＋白色 LMGT4 鍛造框實拍', note: '改裝重點包含 NISMO Z-tune 寬體散熱葉子板、低趴空力前保桿與經典白色五輻 LMGT4 鍛造輪框，強化高速散熱與前軸下壓力。' }
+        ]
+      },
+      {
+        id: 'skyline14',
+        label: '2026 Skyline 14th',
+        fullName: '2026 第十四代 Nissan Skyline',
+        trims: [
+          { id: 'side', name: '原廠側面動態', img: 'assets/img/skyline14-03.jpg', sub: '2026 先行公開原廠設定・Surfing Line', note: '原廠即具備低趴寬體 FR 姿態與 10 輻黑化鋁圈。官方已預告將於 2027 年 1 月東京改裝車展首度公開 NISMO 專屬運動化套件。' },
+          { id: 'night', name: '東京夜拍四圓尾燈', img: 'assets/img/skyline14-07.jpg', sub: '發表會現場實車・四圓尾燈與後擴散器', note: '原廠即標配大面積亮黑後下擾流器與雙出大口徑圓形尾管，視覺重心極低，具備極高後續改裝空力潛力。' },
+          { id: '6mt', name: '6MT 專屬座艙', img: 'assets/img/skyline14-09.jpg', sub: '6 速手排短行程排檔座特寫', note: '專為熱血車迷打造的 6 速手排配置，與 9AT 按鍵排檔採完全獨立的鞍座人因設計。' }
+        ]
+      },
+      {
+        id: 'r35',
+        label: 'R35 GT-R NISMO',
+        fullName: '2022 Nissan GT-R NISMO (R35)',
+        trims: [
+          { id: 'nismo', name: 'NISMO 廠隊空力套件', img: 'assets/img/r35-gtr.jpg', sub: 'GT3 賽車技術下放・碳纖空力與紅線塗裝', note: '導入 GT3 賽車葉子板導風鰓、全碳纖引擎蓋與車頂、NISMO 標誌性紅線下擾流與 RAYS 鍛造輪框，代表日產原廠性能最高工藝。' }
+        ]
+      },
+      {
+        id: 'r32',
+        label: 'R32 GT-R',
+        fullName: '1989 Nissan Skyline GT-R (BNR32)',
+        trims: [
+          { id: 'oem', name: '原廠經典設定', img: 'assets/img/r32-gtr.jpg', sub: 'Gun Grey Metallic 原廠素車實拍', note: '日本 A 組賽事認證母體。經典改裝方向包含 Calsonic 12 號冠軍藍賽事塗裝、NISMO 進氣口前保桿與 Volk TE37 / BBS LM 輪框。' }
+        ]
+      },
+      {
+        id: 'c10',
+        label: 'Hakosuka GT-R',
+        fullName: '1969 Skyline 2000GT-R (KPGC10)',
+        trims: [
+          { id: 'oem', name: '初代賽道血統', img: 'assets/img/c10-gtr.jpg', sub: '1970 KPGC10 實拍・後輪爆龜葉子板', note: '初代 GT-R 最經典的改裝語彙：前下巴擾流（Chin Spoiler）、鉚釘外擴後輪拱、RS Watanabe 八輻香蕉框與 1969 JAF GP 雙條紋塗裝。' }
+        ]
+      },
+      {
+        id: 'rz34',
+        label: 'RZ34 Fairlady Z',
+        fullName: '2022 Nissan Fairlady Z (RZ34)',
+        trims: [
+          { id: 'oem', name: 'Version ST 原廠設定', img: 'assets/img/rz34-z.jpg', sub: 'VR30DDTT 同源兄弟車實拍', note: '與第十四代 Skyline 共享 3.0L V6 雙渦輪引擎與 6MT 變速箱，改裝潛力高度共通（包含 NISMO 強化空力、鈦合金排氣與冷卻升級）。' }
+        ]
+      }
     ];
 
     const PAINTS = [
-      { id: 'silver', name: '發表冰銀 Blade Silver', top: '#d7e2ec', mid: '#8fa2b4', dark: '#394654', glow: 'rgba(143,162,180,0.2)', livery: 'none' },
-      { id: 'bayside', name: '灣岸藍 Bayside Blue', top: '#3c98ff', mid: '#0d5bd6', dark: '#062666', glow: 'rgba(27,117,255,0.26)', livery: 'none' },
-      { id: 'midnight', name: '午夜紫 Midnight Purple', top: '#7e48b8', mid: '#3a1b66', dark: '#170a2e', glow: 'rgba(126,72,184,0.26)', livery: 'none' },
-      { id: 'nismo', name: 'NISMO 珍珠白＋紅黑彩繪', top: '#f5f6f8', mid: '#cfd4dc', dark: '#5e6570', glow: 'rgba(230,0,35,0.22)', livery: 'nismo' },
-      { id: 'jaf69', name: '1969 JAF GP 賽車雙條紋', top: '#e4e8ec', mid: '#9aa2ab', dark: '#3e444c', glow: 'rgba(230,0,35,0.2)', livery: 'jaf69' },
-      { id: 'calsonic', name: 'Calsonic #12 冠軍藍彩繪', top: '#2b7fff', mid: '#0047c7', dark: '#002166', glow: 'rgba(0,102,255,0.32)', livery: 'calsonic' }
+      { id: 'orig', name: '原圖實拍色彩（無濾鏡）', swatch: 'linear-gradient(135deg,#e5e7eb,#6b7280)', tint: 'transparent', op: 0, filter: 'none' },
+      { id: 'bayside', name: '灣岸藍 Bayside Blue 色調預覽', swatch: '#1363df', tint: '#0d5bd6', op: 0.42, filter: 'contrast(1.06) saturate(1.15)' },
+      { id: 'midnight', name: '午夜紫 Midnight Purple 色調預覽', swatch: '#59289e', tint: '#5c23a8', op: 0.44, filter: 'contrast(1.08) brightness(0.92)' },
+      { id: 'nismoRed', name: 'NISMO 賽道紅氛圍預覽', swatch: '#dc1428', tint: '#c8102e', op: 0.36, filter: 'contrast(1.06)' },
+      { id: 'silver', name: '冷冽鋼銀 Blade Silver 預覽', swatch: '#b9c6d2', tint: '#a5b5c4', op: 0.45, filter: 'saturate(0.35) contrast(1.08)' },
+      { id: 'stealth', name: '暗夜碳黑 Stealth Black 預覽', swatch: '#1d1f24', tint: '#0f1116', op: 0.55, filter: 'saturate(0.2) contrast(1.16) brightness(0.84)' }
     ];
 
     const WHEELS = [
-      { id: 'oem', name: '原廠 10 輻黑化鋁圈', sub: '19 吋亮黑多輻設計', rim: '#262830', spoke: '#555a66', type: '10spoke', cost: 0 },
-      { id: 'lmgt4', name: 'NISMO LMGT4 鍛造', sub: '經典鍛造五輻＋紅邊點綴', rim: '#1a1a1f', spoke: '#2f323b', type: '5spoke', accent: '#e60023', cost: 420000 },
-      { id: 'te37', name: 'Volk Racing TE37', sub: 'JDM 必改古銅鍛造六輻', rim: '#8f6b43', spoke: '#b88d5c', type: '6spoke', cost: 480000 },
-      { id: 'bbslm', name: 'BBS LM 兩片式鍛造', sub: '經典金色交叉網狀＋拋光銀唇', rim: '#d9dfe6', spoke: '#d4af37', type: 'mesh', cost: 640000 },
-      { id: 'watanabe', name: 'RS Watanabe 八輻香蕉框', sub: '昭和復古槍灰寬唇經典框', rim: '#b8bec7', spoke: '#4c515c', type: '8spoke', cost: 320000 }
+      { id: 'lmgt4', name: 'NISMO LMGT4', spec: '18–19 吋單片鍛造五輻 · 經典日產原廠改裝首選（常見於 R34 Z-tune / 350Z）', spokes: 5, color: '#e5e7eb', accent: '#dc1428' },
+      { id: 'te37', name: 'Volk Racing TE37', spec: '18–19 吋高剛性鍛造六輻 · JDM 賽道與山道公認輕量化標竿', spokes: 6, color: '#b58855', accent: '' },
+      { id: 'bbslm', name: 'BBS LM', spec: '19–20 吋兩片式鍛造網狀 · 德日性能房車最耐看的經典金網銀唇', spokes: 10, color: '#d4af37', accent: '#e5e7eb' },
+      { id: 'watanabe', name: 'RS Watanabe Eight Spoke', spec: '14–16 吋昭和復古八輻香蕉框 · Hakosuka KPGC10 與 S30 240Z 靈魂絕配', spokes: 8, color: '#6b7280', accent: '#d1d5db' },
+      { id: 'oem', name: '原廠黑化 10 輻', spec: '2026 第十四代 Skyline 發表實車標配・兼顧高剛性與原廠整體感', spokes: 10, color: '#9ca3af', accent: '' }
     ];
 
-    const STANCES = [
-      { id: 'stock', label: '原廠 +0mm', drop: 0, cost: 0 },
-      { id: 'sport', label: '運動 -20mm', drop: 6, cost: 180000 },
-      { id: 'track', label: '賽道 -35mm', drop: 11, cost: 340000 }
-    ];
+    const gState = { model: 'r34', trim: 'oem', paint: 'orig', wheel: 'lmgt4' };
 
-    const CALIPERS = [
-      { id: 'red', label: 'Brembo 紅', color: '#e60023' },
-      { id: 'gold', label: 'Brembo 金', color: '#e6a817' },
-      { id: 'yellow', label: 'NISMO 黃', color: '#f5d000' }
-    ];
+    const garageModelsEl = document.getElementById('garageModels');
+    const garageImg = document.getElementById('garageImg');
+    const garageTint = document.getElementById('garageTint');
+    const garageTitle = document.getElementById('garageTitle');
+    const garageSub = document.getElementById('garageSub');
+    const garageTrimChips = document.getElementById('garageTrimChips');
+    const garagePaintRow = document.getElementById('garagePaintRow');
+    const garagePaintLabel = document.getElementById('garagePaintLabel');
+    const garageWheelChips = document.getElementById('garageWheelChips');
+    const wheelDetailBox = document.getElementById('wheelDetailBox');
+    const garageKitNote = document.getElementById('garageKitNote');
 
-    const state = {
-      car: 'skyline14',
-      kit: 'oem',
-      paint: 'silver',
-      wheel: 'oem',
-      stance: 'stock',
-      caliper: 'red',
-      mode: 'studio',
-      spinning: false
-    };
-
-    function buildWheelSVG(cx, cy, wheel, caliperColor) {
-      let spokes = '';
-      if (wheel.type === '5spoke') {
-        for (let i = 0; i < 5; i++) {
-          const a = (i * 72) * Math.PI / 180;
-          spokes += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(a)*28}" y2="${cy + Math.sin(a)*28}" stroke="${wheel.spoke}" stroke-width="6.5" stroke-linecap="round"/>`;
-        }
-      } else if (wheel.type === '6spoke') {
-        for (let i = 0; i < 6; i++) {
-          const a = (i * 60) * Math.PI / 180;
-          spokes += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(a)*28}" y2="${cy + Math.sin(a)*28}" stroke="${wheel.spoke}" stroke-width="5.5" stroke-linecap="round"/>`;
-        }
-      } else if (wheel.type === '8spoke') {
-        for (let i = 0; i < 8; i++) {
-          const a = (i * 45) * Math.PI / 180;
-          spokes += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(a)*27}" y2="${cy + Math.sin(a)*27}" stroke="${wheel.spoke}" stroke-width="5" stroke-linecap="round"/>`;
-        }
-      } else if (wheel.type === 'mesh') {
-        for (let i = 0; i < 12; i++) {
-          const a = (i * 30) * Math.PI / 180;
-          spokes += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(a)*27}" y2="${cy + Math.sin(a)*27}" stroke="${wheel.spoke}" stroke-width="2.4"/>`;
-        }
-      } else {
-        for (let i = 0; i < 10; i++) {
-          const a = (i * 36) * Math.PI / 180;
-          spokes += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(a)*28}" y2="${cy + Math.sin(a)*28}" stroke="${wheel.spoke}" stroke-width="3.2"/>`;
-        }
+    function wheelBadgeSVG(w) {
+      let lines = '';
+      for (let i = 0; i < w.spokes; i++) {
+        const a = (i * (360 / w.spokes)) * Math.PI / 180;
+        const x2 = 26 + Math.cos(a) * 19;
+        const y2 = 26 + Math.sin(a) * 19;
+        lines += `<line x1="26" y1="26" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${w.color}" stroke-width="${w.spokes <= 6 ? 3.6 : 2.1}" stroke-linecap="round"/>`;
       }
       return `
-        <g>
-          <circle cx="${cx}" cy="${cy}" r="42" fill="#121216" stroke="#24242c" stroke-width="2"/>
-          <circle cx="${cx}" cy="${cy}" r="33" fill="#0b0b0e"/>
-          <!-- Brake disc & caliper (stationary) -->
-          <circle cx="${cx}" cy="${cy}" r="22" fill="#2c3038" stroke="#474d59" stroke-width="1.5"/>
-          <path d="M ${cx+12} ${cy-14} A 19 19 0 0 1 ${cx+16} ${cy+10} L ${cx+9} ${cy+8} A 12 12 0 0 0 ${cx+6} ${cy-9} Z" fill="${caliperColor}"/>
-          <!-- Rotating spokes -->
-          <g class="wheel-rotator" style="transform-origin:${cx}px ${cy}px;">
-            <circle cx="${cx}" cy="${cy}" r="30" fill="none" stroke="${wheel.rim}" stroke-width="4.5"/>
-            ${wheel.accent ? `<circle cx="${cx}" cy="${cy}" r="32.5" fill="none" stroke="${wheel.accent}" stroke-width="1.4" stroke-dasharray="14 26"/>` : ''}
-            ${spokes}
-            <circle cx="${cx}" cy="${cy}" r="7" fill="#191920" stroke="${wheel.spoke}" stroke-width="2"/>
-          </g>
-        </g>
+        <svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true">
+          <circle cx="26" cy="26" r="24" fill="#0d0d11" stroke="${w.accent || '#3f3f46'}" stroke-width="2"/>
+          <circle cx="26" cy="26" r="19" fill="none" stroke="${w.color}" stroke-width="1.5" opacity="0.6"/>
+          ${lines}
+          <circle cx="26" cy="26" r="4.5" fill="#18181f" stroke="${w.color}" stroke-width="1.5"/>
+        </svg>
       `;
     }
 
     function renderGarage() {
-      const car = GARAGE_CARS[state.car];
-      const kit = AERO_KITS.find(k => k.id === state.kit);
-      const paint = PAINTS.find(p => p.id === state.paint);
-      const wheel = WHEELS.find(w => w.id === state.wheel);
-      const stance = STANCES.find(s => s.id === state.stance);
-      const caliper = CALIPERS.find(c => c.id === state.caliper);
+      const m = GARAGE_MODELS.find(x => x.id === gState.model);
+      const t = m.trims.find(x => x.id === gState.trim) || m.trims[0];
+      const p = PAINTS.find(x => x.id === gState.paint);
+      const w = WHEELS.find(x => x.id === gState.wheel);
 
-      // Update studio glow & HUD
-      const vp = document.getElementById('studioViewport');
-      vp.style.setProperty('--studio-glow', paint.glow);
-      vp.classList.toggle('is-spinning', state.spinning);
-      document.getElementById('hudCarCode').textContent = car.code;
-      document.getElementById('hudCarTitle').textContent = car.fullName;
-      document.getElementById('hudBuildSpec').textContent = `${kit.name} · ${paint.name.split(' ')[0]} · ${wheel.name.split(' ')[0]} · ${stance.label}`;
+      garageImg.src = t.img;
+      garageImg.alt = `${m.fullName} - ${t.name}`;
+      garageImg.style.filter = p.filter;
+      garageTint.style.background = p.tint;
+      garageTint.style.opacity = p.op;
 
-      // Photo mode sync
-      document.getElementById('studioPhotoImg').src = car.photo;
-      document.getElementById('studioPhotoCaption').textContent = car.photoCaption;
+      garageTitle.textContent = m.fullName;
+      garageSub.textContent = t.sub;
+      garagePaintLabel.textContent = p.name;
+      garageKitNote.textContent = t.note;
 
-      // Livery overlay layer
-      let liverySVG = '';
-      if (paint.livery === 'nismo') {
-        liverySVG = `
-          <polygon points="240,196 470,152 515,152 285,196" fill="#e60023" opacity="0.92"/>
-          <polygon points="295,196 525,152 552,152 322,196" fill="#18181d" opacity="0.9"/>
-          <text x="448" y="186" fill="#e60023" font-family="Syne" font-weight="800" font-size="13" letter-spacing="2">NISMO</text>
-        `;
-      } else if (paint.livery === 'jaf69') {
-        liverySVG = `
-          <rect x="134" y="148" width="9" height="66" fill="#e60023" opacity="0.9"/>
-          <rect x="148" y="147" width="9" height="67" fill="#e60023" opacity="0.9"/>
-          <circle cx="385" cy="176" r="18" fill="#efefef" stroke="#18181d" stroke-width="2"/>
-          <text x="385" y="181" text-anchor="middle" fill="#111" font-family="JetBrains Mono" font-weight="700" font-size="14">39</text>
-        `;
-      } else if (paint.livery === 'calsonic') {
-        liverySVG = `
-          <polygon points="150,188 640,162 644,174 150,198" fill="#ffffff" opacity="0.92"/>
-          <text x="392" y="185" text-anchor="middle" fill="#0047c7" font-family="Syne" font-weight="800" font-size="14" letter-spacing="3">CALSONIC #12</text>
-        `;
-      }
+      // Update model tabs
+      [...garageModelsEl.children].forEach(b => b.classList.toggle('active', b.dataset.id === m.id));
 
-      // Aero Kit SVG layer
-      let aeroSVG = '';
-      if (kit.id === 'nismo') {
-        aeroSVG = `
-          <!-- NISMO front carbon lip + red pinstripe side skirt + low wing -->
-          <path d="M 70 214 L 154 214 L 150 222 L 66 220 Z" fill="#16161b" stroke="#e60023" stroke-width="1.4"/>
-          <rect x="242" y="212" width="276" height="8" rx="2" fill="#18181e"/>
-          <rect x="246" y="218" width="268" height="2.4" fill="#e60023"/>
-          <path d="M 632 146 L 678 134 L 686 140 L 636 148 Z" fill="#18181e" stroke="#e60023" stroke-width="1"/>
-          <rect x="676" y="206" width="22" height="9" rx="3" fill="#4f9eff"/>
-        `;
-      } else if (kit.id === 'mines') {
-        aeroSVG = `
-          <!-- Mine's front splitter + canards + ducktail + diffuser -->
-          <path d="M 62 214 L 158 214 L 154 223 L 58 221 Z" fill="#141418" stroke="#efefef" stroke-width="1"/>
-          <path d="M 80 192 L 106 184 L 108 190 L 82 197 Z" fill="#1a1a20" stroke="#9898a3" stroke-width="1"/>
-          <rect x="240" y="212" width="280" height="9" fill="#141418"/>
-          <path d="M 636 144 Q 674 134 684 128 L 688 144 Z" fill="#1c1c22"/>
-          <rect x="676" y="206" width="20" height="8" rx="3" fill="#ff944d"/>
-        `;
-      } else if (kit.id === 'gt500') {
-        aeroSVG = `
-          <!-- GT500 huge splitter + swan neck GT wing + fender louvers + wide diffuser -->
-          <path d="M 46 216 L 164 214 L 160 225 L 42 223 Z" fill="#121216" stroke="#e60023" stroke-width="1.6"/>
-          <path d="M 74 196 L 114 184 L 116 191 L 76 202 Z" fill="#18181e" stroke="#e60023" stroke-width="1"/>
-          <rect x="236" y="210" width="286" height="12" fill="#121216" stroke="#e60023" stroke-width="1"/>
-          <!-- High GT Wing -->
-          <path d="M 642 146 L 660 94 L 668 94 L 652 146 Z" fill="#18181e"/>
-          <path d="M 620 92 L 704 82 L 708 92 L 620 98 Z" fill="#14141a" stroke="#e60023" stroke-width="1.6"/>
-          <rect x="698" y="76" width="12" height="24" rx="2" fill="#e60023"/>
-          <!-- Side exhaust -->
-          <rect x="468" y="214" width="22" height="6" rx="2" fill="#ffb84d"/>
-        `;
-      } else {
-        aeroSVG = `<rect x="674" y="206" width="16" height="8" rx="3" fill="#777e8c"/>`;
-      }
+      // Render trim chips for active model
+      garageTrimChips.innerHTML = '';
+      m.trims.forEach(tr => {
+        const b = document.createElement('button');
+        b.className = 'chip-btn' + (tr.id === t.id ? ' active' : '');
+        b.type = 'button';
+        b.textContent = tr.name;
+        b.addEventListener('click', () => { gState.trim = tr.id; renderGarage(); });
+        garageTrimChips.appendChild(b);
+      });
 
-      const dropY = stance.drop;
-      document.getElementById('studioSvgWrap').innerHTML = `
-        <svg viewBox="0 0 760 300" width="100%" aria-label="${car.fullName} 互動改裝預覽">
-          <defs>
-            <linearGradient id="carPaintGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${paint.top}"/>
-              <stop offset="52%" stop-color="${paint.mid}"/>
-              <stop offset="100%" stop-color="${paint.dark}"/>
-            </linearGradient>
-            <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#2c3442"/>
-              <stop offset="55%" stop-color="#11151c"/>
-              <stop offset="100%" stop-color="#090b0f"/>
-            </linearGradient>
-            <clipPath id="bodyClip">
-              <path d="${car.bodyPath}"/>
-            </clipPath>
-          </defs>
+      // Update paints & wheels
+      [...garagePaintRow.children].forEach(b => b.classList.toggle('active', b.dataset.id === p.id));
+      [...garageWheelChips.children].forEach(b => b.classList.toggle('active', b.dataset.id === w.id));
 
-          <!-- Ground shadow -->
-          <ellipse cx="385" cy="260" rx="310" ry="15" fill="rgba(0,0,0,0.78)"/>
-          <ellipse cx="385" cy="260" rx="260" ry="6" fill="${paint.glow}"/>
-
-          <!-- Car Chassis Group (drops with suspension stance) -->
-          <g style="transform: translateY(${dropY}px); transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);">
-            <!-- Main body -->
-            <path d="${car.bodyPath}" fill="url(#carPaintGrad)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
-            <!-- Clipped Livery -->
-            <g clip-path="url(#bodyClip)">${liverySVG}</g>
-            <!-- Surfing line / beltline -->
-            <path d="${car.surfLine}" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2.2" stroke-linecap="round"/>
-            <!-- Cabin glass -->
-            <path d="${car.glassPath}" fill="url(#glassGrad)" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
-            <line x1="${car.pillarX}" y1="104" x2="${car.pillarX - 8}" y2="140" stroke="#0d0d12" stroke-width="5"/>
-            <!-- Headlight & Taillight -->
-            <path d="${car.headlight}" fill="#eaf4ff" style="filter:drop-shadow(0 0 8px rgba(200,230,255,0.85))"/>
-            <path d="${car.taillight}" fill="#e60023" style="filter:drop-shadow(0 0 10px rgba(230,0,35,0.95))"/>
-            <!-- Aero Kit -->
-            ${aeroSVG}
-          </g>
-
-          <!-- Wheels (fixed to ground) -->
-          ${buildWheelSVG(car.wx1, car.wy, wheel, caliper.color)}
-          ${buildWheelSVG(car.wx2, car.wy, wheel, caliper.color)}
-        </svg>
+      wheelDetailBox.innerHTML = `
+        <div class="wheel-icon-wrap">${wheelBadgeSVG(w)}</div>
+        <div>
+          <div class="wheel-detail-title">${w.name}</div>
+          <div class="wheel-detail-sub">${w.spec}</div>
+        </div>
       `;
-
-      // Live Telemetry Calculation
-      const power = car.base.power + kit.dPower;
-      const torque = car.base.torque + kit.dTorque;
-      const weight = car.base.weight + kit.dWeight;
-      const zero = Math.max(2.6, +(car.base.zero + kit.dZero).toFixed(1));
-      const totalCost = kit.cost + wheel.cost + stance.cost;
-
-      document.getElementById('telePower').textContent = `${power} PS`;
-      document.getElementById('teleTorque').textContent = `${torque} Nm`;
-      document.getElementById('teleWeight').textContent = `${weight.toLocaleString()} kg`;
-      document.getElementById('teleZero').textContent = `${zero.toFixed(1)} s`;
-      document.getElementById('teleAero').textContent = kit.aero;
-
-      document.getElementById('barPower').style.width = Math.min(100, (power / 560) * 100) + '%';
-      document.getElementById('barTorque').style.width = Math.min(100, (torque / 650) * 100) + '%';
-      document.getElementById('barWeight').style.width = Math.min(100, (weight / 1900) * 100) + '%';
-      document.getElementById('barZero').style.width = Math.min(100, ((8 - zero) / 5.5) * 100) + '%';
-      document.getElementById('barAero').style.width = kit.aeroPct + '%';
-
-      document.getElementById('buildCost').textContent = totalCost === 0 ? '¥0（原廠設定）' : `¥${totalCost.toLocaleString()}（約 NT$${Math.round(totalCost * 0.21).toLocaleString()}）`;
-
-      // Sync active UI buttons
-      document.querySelectorAll('#garageCarSwitcher .car-select-btn').forEach(b => b.classList.toggle('active', b.dataset.car === state.car));
-      document.querySelectorAll('#paneKit .opt-card').forEach(b => b.classList.toggle('active', b.dataset.val === state.kit));
-      document.querySelectorAll('#panePaint .swatch-btn').forEach(b => b.classList.toggle('active', b.dataset.val === state.paint));
-      document.querySelectorAll('#paneWheel .opt-card').forEach(b => b.classList.toggle('active', b.dataset.val === state.wheel));
-      document.querySelectorAll('#paneStance .stance-btn[data-stance]').forEach(b => b.classList.toggle('active', b.dataset.stance === state.stance));
-      document.querySelectorAll('#paneStance .stance-btn[data-caliper]').forEach(b => b.classList.toggle('active', b.dataset.caliper === state.caliper));
     }
 
-    // Populate Garage Car Switcher
-    const carSwitcher = document.getElementById('garageCarSwitcher');
-    Object.values(GARAGE_CARS).forEach(car => {
-      const btn = document.createElement('button');
-      btn.className = 'car-select-btn';
-      btn.type = 'button';
-      btn.dataset.car = car.id;
-      btn.innerHTML = `<span class="car-select-code">${car.code}</span><span class="car-select-name">${car.name}</span>`;
-      btn.addEventListener('click', () => {
-        state.car = car.id;
-        state.paint = car.defaultPaint;
+    GARAGE_MODELS.forEach(m => {
+      const b = document.createElement('button');
+      b.className = 'model-btn';
+      b.type = 'button';
+      b.dataset.id = m.id;
+      b.textContent = m.label;
+      b.addEventListener('click', () => {
+        gState.model = m.id;
+        gState.trim = m.trims[0].id;
         renderGarage();
       });
-      carSwitcher.appendChild(btn);
+      garageModelsEl.appendChild(b);
     });
 
-    // Populate Control Panes
-    const paneKit = document.getElementById('paneKit');
-    AERO_KITS.forEach(k => {
-      const btn = document.createElement('button');
-      btn.className = 'opt-card';
-      btn.type = 'button';
-      btn.dataset.val = k.id;
-      btn.innerHTML = `
-        <span><span class="opt-title">${k.name}</span><span class="opt-sub">${k.sub}</span></span>
-        <span class="opt-delta">${k.dPower ? `+${k.dPower} PS` : 'OEM'}</span>
-      `;
-      btn.addEventListener('click', () => { state.kit = k.id; renderGarage(); });
-      paneKit.appendChild(btn);
-    });
-
-    const panePaint = document.getElementById('panePaint');
-    const swGrid = document.createElement('div');
-    swGrid.className = 'swatch-grid';
     PAINTS.forEach(p => {
-      const btn = document.createElement('button');
-      btn.className = 'swatch-btn';
-      btn.type = 'button';
-      btn.dataset.val = p.id;
-      btn.innerHTML = `
-        <span class="swatch-dot" style="background:linear-gradient(135deg,${p.top},${p.mid},${p.dark})"></span>
-        <span><span class="opt-title" style="font-size:13px">${p.name}</span><span class="opt-sub">${p.livery === 'none' ? '原廠金屬烤漆' : '經典賽事彩繪塗裝'}</span></span>
-      `;
-      btn.addEventListener('click', () => { state.paint = p.id; renderGarage(); });
-      swGrid.appendChild(btn);
+      const b = document.createElement('button');
+      b.className = 'paint-dot';
+      b.type = 'button';
+      b.dataset.id = p.id;
+      b.title = p.name;
+      b.setAttribute('aria-label', p.name);
+      b.style.background = p.swatch;
+      b.addEventListener('click', () => { gState.paint = p.id; renderGarage(); });
+      garagePaintRow.appendChild(b);
     });
-    panePaint.appendChild(swGrid);
 
-    const paneWheel = document.getElementById('paneWheel');
     WHEELS.forEach(w => {
-      const btn = document.createElement('button');
-      btn.className = 'opt-card';
-      btn.type = 'button';
-      btn.dataset.val = w.id;
-      btn.innerHTML = `
-        <span><span class="opt-title">${w.name}</span><span class="opt-sub">${w.sub}</span></span>
-        <span class="opt-delta">${w.cost ? `¥${(w.cost/10000).toFixed(0)}萬` : 'OEM'}</span>
-      `;
-      btn.addEventListener('click', () => { state.wheel = w.id; renderGarage(); });
-      paneWheel.appendChild(btn);
+      const b = document.createElement('button');
+      b.className = 'chip-btn';
+      b.type = 'button';
+      b.dataset.id = w.id;
+      b.textContent = w.name;
+      b.addEventListener('click', () => { gState.wheel = w.id; renderGarage(); });
+      garageWheelChips.appendChild(b);
     });
 
-    const paneStance = document.getElementById('paneStance');
-    paneStance.innerHTML = `
-      <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:0.1em;">SUSPENSION HEIGHT // 懸吊車高</div>
-      <div class="stance-row">${STANCES.map(s => `<button class="stance-btn" type="button" data-stance="${s.id}">${s.label}</button>`).join('')}</div>
-      <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:0.1em;margin-top:8px;">BRAKE CALIPER // 煞車卡鉗配色</div>
-      <div class="stance-row">${CALIPERS.map(c => `<button class="stance-btn" type="button" data-caliper="${c.id}"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c.color};margin-right:6px;"></span>${c.label}</button>`).join('')}</div>
-    `;
-    paneStance.querySelectorAll('[data-stance]').forEach(b => b.addEventListener('click', () => { state.stance = b.dataset.stance; renderGarage(); }));
-    paneStance.querySelectorAll('[data-caliper]').forEach(b => b.addEventListener('click', () => { state.caliper = b.dataset.caliper; renderGarage(); }));
-
-    // Control Tabs
-    document.querySelectorAll('#ctrlTabs .ctrl-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('#ctrlTabs .ctrl-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.ctrl-pane').forEach(p => p.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById(tab.dataset.pane).classList.add('active');
-      });
-    });
-
-    // Studio vs Photo Mode
-    const modeStudioBtn = document.getElementById('modeStudioBtn');
-    const modePhotoBtn = document.getElementById('modePhotoBtn');
-    const studioPhotoWrap = document.getElementById('studioPhotoWrap');
-    modeStudioBtn.addEventListener('click', () => {
-      modeStudioBtn.classList.add('active');
-      modePhotoBtn.classList.remove('active');
-      studioPhotoWrap.classList.remove('active');
-    });
-    modePhotoBtn.addEventListener('click', () => {
-      modePhotoBtn.classList.add('active');
-      modeStudioBtn.classList.remove('active');
-      studioPhotoWrap.classList.add('active');
-    });
-
-    // Spin, Random, Reset, Copy
-    const spinBtn = document.getElementById('spinBtn');
-    spinBtn.addEventListener('click', () => {
-      state.spinning = !state.spinning;
-      spinBtn.classList.toggle('is-on', state.spinning);
+    document.getElementById('resetGarageBtn').addEventListener('click', () => {
+      const m = GARAGE_MODELS.find(x => x.id === gState.model);
+      gState.trim = m.trims[0].id;
+      gState.paint = 'orig';
+      gState.wheel = 'oem';
       renderGarage();
+      showToast('已恢復原廠實拍色彩');
     });
 
-    document.getElementById('randomBtn').addEventListener('click', () => {
-      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-      state.kit = pick(AERO_KITS).id;
-      state.paint = pick(PAINTS).id;
-      state.wheel = pick(WHEELS).id;
-      state.stance = pick(STANCES).id;
-      state.caliper = pick(CALIPERS).id;
-      modeStudioBtn.click();
-      renderGarage();
-      showToast('已套用隨機改裝組合！');
-    });
-
-    document.getElementById('resetBuildBtn').addEventListener('click', () => {
-      const car = GARAGE_CARS[state.car];
-      state.kit = 'oem';
-      state.paint = car.defaultPaint;
-      state.wheel = 'oem';
-      state.stance = 'stock';
-      state.caliper = 'red';
-      renderGarage();
-      showToast('已恢復原廠設定');
-    });
-
-    document.getElementById('copyBuildBtn').addEventListener('click', () => {
-      const car = GARAGE_CARS[state.car];
-      const kit = AERO_KITS.find(k => k.id === state.kit);
-      const paint = PAINTS.find(p => p.id === state.paint);
-      const wheel = WHEELS.find(w => w.id === state.wheel);
-      const stance = STANCES.find(s => s.id === state.stance);
-      const txt = `【KLIO Skyline 改裝車庫配置單】\n車款：${car.fullName}\n套件：${kit.name}\n塗裝：${paint.name}\n輪框：${wheel.name}\n懸吊：${stance.label}`;
+    document.getElementById('copyGarageBtn').addEventListener('click', () => {
+      const m = GARAGE_MODELS.find(x => x.id === gState.model);
+      const t = m.trims.find(x => x.id === gState.trim) || m.trims[0];
+      const p = PAINTS.find(x => x.id === gState.paint);
+      const w = WHEELS.find(x => x.id === gState.wheel);
+      const txt = `Skyline 車庫配置單\n車款：${m.fullName}\n套件/視角：${t.name}\n車色氛圍：${p.name}\n搭配輪框：${w.name}`;
       navigator.clipboard?.writeText(txt).catch(() => {});
-      showToast('已複製我的改裝配置單！');
-    });
-
-    // Lineage "開進互動車庫改裝" shortcut
-    document.querySelectorAll('[data-load-car]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.loadCar;
-        if (GARAGE_CARS[id]) {
-          state.car = id;
-          state.paint = GARAGE_CARS[id].defaultPaint;
-          modeStudioBtn.click();
-          renderGarage();
-          document.getElementById('garage').scrollIntoView({ behavior: 'smooth' });
-          showToast(`已載入 ${GARAGE_CARS[id].name} 進車庫！`);
-        }
-      });
+      showToast('已複製車庫配置單');
     });
 
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2200);
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2000);
     }
 
     renderGarage();
-
-    // Instant jump helper for verification / direct deep links
-    const jumpTarget = new URLSearchParams(location.search).get('jump');
-    if (jumpTarget) {
-      const el = document.getElementById(jumpTarget);
-      if (el) {
-        if (jumpTarget === 'garage') {
-          state.kit = 'nismo';
-          state.paint = 'nismo';
-          state.wheel = 'lmgt4';
-          state.stance = 'sport';
-          renderGarage();
-        }
-        el.scrollIntoView({ behavior: 'instant', block: 'start' });
-      }
-    }
   </script>
 </body>
 </html>
