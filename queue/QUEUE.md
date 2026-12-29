@@ -49,7 +49,8 @@
    - 將 `queue/<slug>.html` 放到 `main` 的 `reports/YYYYMMDD_<slug>.html`（路徑皆為 `../assets/...`，已移除 `noindex`，**無需修改內容**）。
    - 一併帶入該篇對應的圖檔資料夾 `assets/images/<專題或月份>/`。
 3. **登錄首頁資料**：將預填好的 JSON 貼進 `main` 的 `assets/js/klio-reports-data.js` 最上方，補上實際 `file` 與 `date`。
-4. **提交並推送 `main`**：壓縮成單一 `publish:` commit 並推送 `origin main`，最後回到工作分支清理 `queue/` 中的已發佈 HTML、更新本表歸檔紀錄，並將草稿文字移入 `drafts/_archived/`。
+4. **同步更新 `new.html`**：於 `main` 的 `new.html` 頂端新增一則人話更新紀錄（含發布日期、標題與文章連結，勿外洩工程術語）。
+5. **提交並推送 `main`**：壓縮成單一 `publish:` commit 並推送 `origin main`，最後回到工作分支清理 `queue/` 中的已發佈 HTML、更新本表歸檔紀錄，並將草稿文字移入 `drafts/_archived/`。
 
 ### B. 電子書首頁入口（`queue/ebook-entries.json`）
 
@@ -57,4 +58,5 @@
 2. **帶入封面底圖**：從工作分支取出該篇對應的 `assets/images/ebook-covers/<slug>.webp` 至 `main`。
 3. **登錄首頁資料**：從工作分支的 `queue/ebook-entries.json` 取出該次排程對應的一筆物件，貼到 `main` 的 `assets/js/klio-reports-data.js` 最上方（確認 `date` 為實際發布日，更新 `index.html` 引用 `klio-reports-data.js?v=...` 版本號）。
 4. **驗證連結與雙視窗**：確認 `href`（如 `./tools/ebook/#14-plans-overview`）可正確開啟並跳轉至目標章節，檢查桌機與手機寬度（390px）排版無誤。
-5. **提交並推送 `main`**：以單一 `publish:` commit 推送 `origin main`；回到工作分支從 `queue/ebook-entries.json` 移除已上線該筆並將紀錄移至本表「已發布歸檔紀錄」。
+5. **同步更新 `new.html`**：確認 `queue/publish-due.py` 或手動發布已在 `main` 的 `new.html` 頂端補上人話更新紀錄與直達連結。
+6. **提交並推送 `main`**：以單一 `publish:` commit 推送 `origin main`；回到工作分支從 `queue/ebook-entries.json` 移除已上線該筆並將紀錄移至本表「已發布歸檔紀錄」。

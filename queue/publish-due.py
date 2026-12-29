@@ -28,6 +28,8 @@ QUEUE_ENTRIES_REL = Path("queue/ebook-entries.json")
 QUEUE_MD_REL = Path("queue/QUEUE.md")
 REPORTS_DATA_REL = Path("assets/js/klio-reports-data.js")
 INDEX_REL = Path("index.html")
+CHANGELOG_REL = Path("new.html")
+CHANGELOG_ANCHOR = '<section aria-label="平台更新日誌" class="klio-changelog-list">\n'
 
 
 def get_today_taipei(override: str | None) -> str:
@@ -124,6 +126,54 @@ def copy_assets(source_dir: Path, target_dir: Path, entries: list[dict], dry_run
     return copied
 
 
+def update_changelog_html(target_dir: Path, entries: list[dict], today: str, dry_run: bool) -> bool:
+    changelog_path = target_dir / CHANGELOG_REL
+    if not changelog_path.exists():
+        print(f"[warn] 找不到 {changelog_path}，略過更新日誌。")
+        return False
+
+    content = changelog_path.read_text(encoding="utf-8")
+    if CHANGELOG_ANCHOR not in content:
+        print(f"[warn] {changelog_path} 缺少預期錨點，略過更新日誌。")
+        return False
+
+    blocks = []
+    for entry in sorted(entries, key=lambda e: e.get("date", today), reverse=True):
+        href_clean = entry.get("href", "").lstrip("./")
+        if href_clean and href_clean in content:
+            print(f"[skip] new.html 已包含：{href_clean}")
+            continue
+        title = entry.get("title", "新內容上線")
+        summary = entry.get("summary", "").strip()
+        pub_date = entry.get("date", today)
+        tag = "Featured Series &amp; AI" if entry.get("series") == "ai-dev" else "New Publication"
+        link_html = f'<a href="{href_clean}">{title}</a>' if href_clean else title
+        desc_html = f"：{summary}" if summary else ""
+        blocks.append(
+            f'<article class="klio-changelog-item">\n'
+            f'<div class="klio-changelog-head">\n'
+            f'<span class="klio-date">{pub_date}</span>\n'
+            f'<h2 class="klio-changelog-title">發布《{title}》</h2>\n'
+            f'</div>\n'
+            f'<div class="klio-prose klio-changelog-body">\n'
+            f'<p class="klio-changelog-tag">{tag}</p>\n'
+            f'<ul>\n'
+            f'<li><strong>新內容上線</strong>：{link_html}{desc_html}</li>\n'
+            f'</ul>\n'
+            f'</div>\n'
+            f'</article>\n'
+        )
+
+    if not blocks:
+        return False
+
+    updated = content.replace(CHANGELOG_ANCHOR, CHANGELOG_ANCHOR + "".join(blocks), 1)
+    print(f"[changelog] 將於 new.html 頂端補上 {len(blocks)} 則更新紀錄")
+    if not dry_run:
+        changelog_path.write_text(updated, encoding="utf-8", newline="\n")
+    return True
+
+
 def archive_queue_files(source_dir: Path, remaining: list[dict], published: list[dict], dry_run: bool) -> None:
     entries_path = source_dir / QUEUE_ENTRIES_REL
     if not dry_run:
@@ -205,6 +255,7 @@ def main() -> int:
 
     copy_assets(source_dir, target_dir, inserted, args.dry_run)
     sync_index_html(source_dir, target_dir, today, args.dry_run)
+    update_changelog_html(target_dir, inserted, today, args.dry_run)
     archive_queue_files(source_dir, remaining, inserted, args.dry_run)
 
     titles = "、".join(e.get("title", "") for e in inserted)
