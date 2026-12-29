@@ -63,6 +63,18 @@ window.KLIO_SERIES_CHAINS = {
 
 window.KLIO_REPORTS = [
   {
+    "file": "20261229_studio_homepage_psychology.html",
+    "date": "2026-12-29",
+    "title": "頂級設計工作室的門面心理學：五間日歐美官網怎麼在 10 秒內贏得信任",
+    "summary": "為什麼有的工作室連特殊字體都不用，有的卻拉下全黑布幕等你三秒？從靈感書籤挑出 5 間日歐美頂尖官網，用版面骨架拆解它們在 10 秒內贏得信任的方式。",
+    "category": "life",
+    "categoryLabel": "思考生活與設計",
+    "cover": "",
+    "series": "life-design",
+    "cardType": "design-taste-gallery",
+    "isEditorial": true
+  },
+  {
     "file": "ebook_ch01_spacex_grok_bot",
     "href": "./tools/ebook/#01-spacex-grok-bot",
     "date": "2026-12-20",
