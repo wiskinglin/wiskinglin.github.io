@@ -25,6 +25,7 @@
 
 | 發布日期 | 正式檔案（`main`） | 專題（series） | 主題 | 草稿歸檔 |
 | :---: | :--- | :--- | :--- | :--- |
+| 2026-12-29 | `reports/20261229_studio_homepage_psychology.html` | `life-design` | 頂級設計工作室的門面心理學：五間日歐美官網怎麼在 10 秒內贏得信任 | `drafts/design-taste-notes/` |
 | 2026-12-20 | `tools/ebook/#01-spacex-grok-bot` | `ai-dev` | SpaceX 單月萬筆 PR 的工程護欄 | `drafts/_archived/agentic-ai-notes/` |
 | 2026-12-17 | `tools/ebook/#08-hardware-devices` | `ai-dev` | 本機 AI 硬體盤點與經濟算帳 | `drafts/_archived/agentic-ai-notes/` |
 | 2026-12-15 | `tools/ebook/#12-workspace-and-skills` | `ai-dev` | 跨工具不漂移的 AGENTS.md 與 Skill 規範 | `drafts/_archived/agentic-ai-notes/` |
