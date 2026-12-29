@@ -562,179 +562,315 @@
     }
 
     /* ======================================================
-       6. REAL-PHOTO GARAGE SHOWROOM (ZERO FAKE SVG CARS)
+       6. GT AUTO GARAGE STUDIO (MULTI-LAYER REAL CUTOUTS)
        ====================================================== */
     .garage-section {
-      background: var(--bg-soft);
+      background: #0b0b0e;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
     }
-    .garage-models {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 12px;
-      margin: 32px 0 24px;
-      border-bottom: 1px solid var(--line);
+    .gt-studio-shell {
+      margin-top: 32px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0c0c10;
     }
-    .model-btn {
-      flex: 0 0 auto;
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--ink-muted);
-      padding: 10px 16px;
+
+    /* Studio Stage (2:1 matches 1280x640 normalized cutouts) */
+    .gt-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      overflow: hidden;
+      transition: background 0.45s ease;
+    }
+    .gt-stage[data-scape="dark"] {
+      background:
+        radial-gradient(ellipse 68% 42% at 50% 18%, rgba(255,255,255,0.11) 0%, transparent 70%),
+        linear-gradient(180deg, #1b1d24 0%, #121318 66%, #0b0c10 66.5%, #161820 100%);
+    }
+    .gt-stage[data-scape="white"] {
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 25%, #ffffff 0%, #ecece9 66%, #deded9 66.5%, #f5f5f2 100%);
+    }
+    .gt-stage[data-scape="night"] {
+      background:
+        radial-gradient(ellipse 60% 38% at 50% 20%, rgba(27, 117, 255, 0.22) 0%, transparent 72%),
+        linear-gradient(180deg, #0b1020 0%, #090c17 66%, #070810 66.5%, #101628 100%);
+    }
+    /* Overhead GT Auto softbox light bar (flush at ceiling edge, never crossing HUD text) */
+    .gt-softbox {
+      position: absolute;
+      top: 0;
+      left: 28%;
+      right: 28%;
+      height: 3px;
+      border-radius: 0 0 999px 999px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 8px 48px 14px rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+    }
+    .gt-stage[data-scape="white"] .gt-softbox { opacity: 0.25; }
+    .gt-stage[data-scape="night"] .gt-softbox {
+      background: rgba(120, 175, 255, 0.85);
+      box-shadow: 0 0 42px 10px rgba(27, 117, 255, 0.35);
+    }
+
+    /* Top HUD inside GT Stage */
+    .gt-hud-top {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .gt-hud-info { pointer-events: auto; }
+    .gt-hud-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--red);
+    }
+    .gt-hud-name {
+      font-size: clamp(1rem, 2.2vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: #f4f4f6;
+    }
+    .gt-hud-sub {
+      font-size: 12px;
+      color: rgba(244, 244, 246, 0.65);
+      margin-top: 2px;
+    }
+    .gt-stage[data-scape="white"] .gt-hud-name { color: #121215; }
+    .gt-stage[data-scape="white"] .gt-hud-sub { color: #56565f; }
+
+    .gt-hud-utils {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .gt-util-btn {
+      background: rgba(12, 12, 16, 0.68);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f2f2f4;
+      font-size: 12px;
+      padding: 6px 11px;
       border-radius: 6px;
-      font-size: 13.5px;
-      font-weight: 500;
       cursor: pointer;
       transition: all 0.18s;
-      white-space: nowrap;
     }
-    .model-btn:hover { color: var(--ink); border-color: rgba(255,255,255,0.3); }
-    .model-btn.active {
+    .gt-util-btn:hover { border-color: #fff; }
+    .gt-util-btn.is-on { background: var(--red); border-color: var(--red); color: #fff; }
+
+    /* Real Cutout Car Assembly (strict 2:1 coordinate lock across all viewports) */
+    .gt-car-rig {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      pointer-events: none;
+    }
+    .gt-ground-shadow {
+      position: absolute;
+      left: 11%;
+      right: 11%;
+      top: 83.5%;
+      height: 5.5%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.35) 55%, transparent 80%);
+      filter: blur(4px);
+    }
+    .gt-body-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease, opacity 0.2s ease;
+      will-change: transform, filter;
+    }
+    .gt-wheel-layer {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, width 0.25s ease, height 0.25s ease;
+    }
+    .gt-wheel-layer.is-visible { opacity: 1; }
+    .gt-wheel-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    @keyframes gtWheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+    .gt-stage.is-spinning .gt-wheel-layer.is-visible img {
+      animation: gtWheelSpin 0.45s linear infinite;
+    }
+
+    /* GT Auto Bottom Menu Bar */
+    .gt-menu-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: #101116;
+      padding: 0 12px;
+      overflow-x: auto;
+      gap: 4px;
+    }
+    .gt-menu-tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .gt-menu-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 14px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s;
+    }
+    .gt-menu-tab:hover { color: var(--ink); }
+    .gt-menu-tab.active {
+      color: #fff;
+      border-bottom-color: var(--red);
+    }
+    .gt-menu-actions {
+      display: flex;
+      gap: 8px;
+      padding: 8px 0;
+      flex-shrink: 0;
+    }
+
+    /* Parts Tray */
+    .gt-tray {
+      padding: 18px 20px 22px;
+      background: #0c0d12;
+      min-height: 148px;
+    }
+    .gt-tray-pane { display: none; }
+    .gt-tray-pane.active { display: block; }
+
+    .gt-cards-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+    }
+    .gt-part-card {
+      flex: 0 0 auto;
+      width: 210px;
+      background: #14151c;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gt-part-card:hover { border-color: rgba(255, 255, 255, 0.32); transform: translateY(-2px); }
+    .gt-part-card.active {
+      border-color: var(--red);
+      background: linear-gradient(180deg, rgba(220, 20, 40, 0.12), #14151c);
+    }
+    .gt-part-thumb {
+      height: 76px;
+      border-radius: 6px;
+      background: radial-gradient(circle at 50% 60%, #242733, #111218);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .gt-part-thumb img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+    .gt-part-title { font-size: 13.5px; font-weight: 700; }
+    .gt-part-sub { font-size: 11.5px; color: var(--ink-muted); line-height: 1.4; }
+
+    .gt-sub-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gt-sub-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-dim);
+      letter-spacing: 0.1em;
+    }
+    .gt-pill {
+      background: #14151c;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .gt-pill.active {
       background: var(--ink);
       color: #09090b;
       border-color: var(--ink);
       font-weight: 700;
     }
-
-    .garage-grid {
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 36px;
-      align-items: start;
-    }
-    .garage-viewer {
-      position: relative;
-      border-radius: 10px;
-      overflow: hidden;
-      background: #070709;
-      border: 1px solid var(--line);
-    }
-    .garage-photo-stage {
-      position: relative;
-      aspect-ratio: 16 / 10;
-      overflow: hidden;
-      background: #070709;
-    }
-    .garage-photo-stage img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: filter 0.4s ease, opacity 0.25s ease, transform 0.5s ease;
-    }
-    .garage-paint-tint {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      mix-blend-mode: color;
-      opacity: 0;
-      transition: opacity 0.35s ease, background 0.35s ease;
-    }
-    .garage-caption-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 18px;
-      border-top: 1px solid var(--line);
-      font-size: 13px;
-      color: var(--ink-muted);
-      flex-wrap: wrap;
-    }
-    .garage-caption-bar strong { color: var(--ink); font-weight: 600; }
-
-    .garage-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-    .ctrl-block-label {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      color: var(--ink-dim);
-      margin-bottom: 10px;
-      text-transform: uppercase;
-    }
-    .chip-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .chip-btn {
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--ink-muted);
-      font-size: 13px;
-      padding: 8px 13px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.18s;
-    }
-    .chip-btn:hover { color: var(--ink); border-color: rgba(255,255,255,0.3); }
-    .chip-btn.active {
-      border-color: var(--ink);
-      color: var(--ink);
-      background: rgba(255,255,255,0.08);
-      font-weight: 600;
-    }
-
-    .paint-row {
+    .gt-paint-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      align-items: center;
     }
-    .paint-dot {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.2);
-      cursor: pointer;
-      transition: transform 0.18s, border-color 0.18s;
-      position: relative;
-    }
-    .paint-dot:hover { transform: scale(1.1); }
-    .paint-dot.active {
-      border-color: #fff;
-      box-shadow: 0 0 0 2px #09090b, 0 0 0 4px var(--red);
-    }
-    .paint-name-label {
-      font-size: 13px;
-      color: var(--ink-muted);
-      margin-top: 8px;
-    }
-
-    /* Wheel Spec Detail Strip */
-    .wheel-detail-box {
+    .gt-paint-chip {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 14px;
-      border: 1px solid var(--line);
+      gap: 10px;
+      padding: 10px 14px;
+      background: #14151c;
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 8px;
-      background: rgba(255,255,255,0.02);
-      margin-top: 10px;
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
     }
-    .wheel-icon-wrap {
-      width: 52px;
-      height: 52px;
+    .gt-paint-chip.active { border-color: var(--red); background: rgba(220, 20, 40, 0.12); }
+    .gt-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.28);
       flex-shrink: 0;
-    }
-    .wheel-detail-title { font-size: 14px; font-weight: 600; color: var(--ink); }
-    .wheel-detail-sub { font-size: 12.5px; color: var(--ink-muted); margin-top: 2px; }
-
-    .kit-note {
-      font-size: 13.5px;
-      color: var(--ink-muted);
-      line-height: 1.65;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-    }
-    .garage-actions {
-      display: flex;
-      gap: 10px;
     }
 
     /* ======================================================
@@ -840,8 +976,14 @@
       .lamp { width: 34px; height: 34px; }
       .lamp.inner { width: 28px; height: 28px; }
       .lamp-gap { width: 22px; }
-      .garage-actions { flex-direction: column; }
-      .garage-actions .btn { width: 100%; justify-content: center; }
+      .gt-stage { aspect-ratio: 16 / 10; }
+      .gt-hud-top { top: 10px; left: 12px; right: 12px; }
+      .gt-hud-sub { display: none; }
+      .gt-util-btn { font-size: 11px; padding: 5px 8px; }
+      .gt-menu-tab { padding: 12px 11px; font-size: 12px; }
+      .gt-tray { padding: 14px; }
+      .gt-part-card { width: 168px; }
+      .gt-menu-actions { display: none; }
     }
   </style>
 </head>
@@ -987,52 +1129,85 @@
       </div>
     </section>
 
-    <!-- 4. REAL-PHOTO GARAGE SHOWROOM -->
+    <!-- 4. GT AUTO GARAGE STUDIO -->
     <section class="garage-section" id="garage">
       <div class="wrap">
-        <span class="kicker">03 · 實車改裝車庫</span>
-        <h2 class="h2">切換車款、原廠與 NISMO 實車對照、塗裝色調與經典輪框</h2>
+        <span class="kicker">03 · GT AUTO 互動改裝車庫</span>
+        <h2 class="h2">像走進浪漫跑車之旅車庫：換車、換套件、實裝輪框、降車身</h2>
         <p class="lead">
-          以真實攝影照片為基底，對照原廠設定、NISMO 性能套件與經典改裝流派，並搭配日產經典漆面色調預覽與五款傳奇鍛造輪框規格庫。
+          所有車體與改裝輪框皆經獨立去背與前後輪軸精準對位。點選下方 GT Auto 分頁，即可即時替換原廠／NISMO／賽事寬體套件、實裝四款鍛造輪框、調整車身高度與攝影棚光影。
         </p>
 
-        <div class="garage-models" id="garageModels"></div>
-
-        <div class="garage-grid">
-          <div class="garage-viewer">
-            <div class="garage-photo-stage">
-              <img id="garageImg" src="assets/img/r34-gtr.jpg" alt="車庫實車預覽" />
-              <div class="garage-paint-tint" id="garageTint"></div>
+        <div class="gt-studio-shell">
+          <!-- GT Auto Main Studio Viewport -->
+          <div class="gt-stage" id="gtStage" data-scape="dark">
+            <div class="gt-softbox" aria-hidden="true"></div>
+            <div class="gt-hud-top">
+              <div class="gt-hud-info">
+                <div class="gt-hud-code" id="gtHudCode">2026 · 14TH GENERATION</div>
+                <div class="gt-hud-name" id="gtHudName">Nissan Skyline 14th</div>
+                <div class="gt-hud-sub" id="gtHudSub">原廠設定 · 原廠配框 · 原廠車高</div>
+              </div>
+              <div class="gt-hud-utils">
+                <button class="gt-util-btn" id="gtScapeBtn" type="button">棚景：暗調棚</button>
+                <button class="gt-util-btn" id="gtSpinBtn" type="button">轉動車輪</button>
+                <button class="gt-util-btn" id="gtResetBtn" type="button">恢復原廠</button>
+              </div>
             </div>
-            <div class="garage-caption-bar">
-              <strong id="garageTitle">1999 Nissan Skyline GT-R (BNR34)</strong>
-              <span id="garageSub">原廠 V-Spec II 實拍</span>
+
+            <!-- Multi-layer Real Cutout Rig -->
+            <div class="gt-car-rig">
+              <div class="gt-ground-shadow"></div>
+              <img class="gt-body-layer" id="gtBodyImg" src="assets/garage/skyline14_oem.png" alt="改裝車體去背層" />
+              <div class="gt-wheel-layer" id="gtWheelFront"><img id="gtWheelFrontImg" src="assets/garage/wheel_te37.png" alt="" /></div>
+              <div class="gt-wheel-layer" id="gtWheelRear"><img id="gtWheelRearImg" src="assets/garage/wheel_te37.png" alt="" /></div>
             </div>
           </div>
 
-          <div class="garage-panel">
-            <div>
-              <div class="ctrl-block-label">實車套件與視角</div>
-              <div class="chip-group" id="garageTrimChips"></div>
+          <!-- GT Auto Bottom Category Tabs -->
+          <div class="gt-menu-bar">
+            <div class="gt-menu-tabs" id="gtMenuTabs">
+              <button class="gt-menu-tab active" data-pane="gtPaneCar" type="button">車款 Garage</button>
+              <button class="gt-menu-tab" data-pane="gtPaneAero" type="button">空力套件 Aero</button>
+              <button class="gt-menu-tab" data-pane="gtPaneWheel" type="button">輪框 Wheels</button>
+              <button class="gt-menu-tab" data-pane="gtPanePaint" type="button">烤漆 Paint</button>
+              <button class="gt-menu-tab" data-pane="gtPaneStance" type="button">車高 Stance</button>
             </div>
-
-            <div>
-              <div class="ctrl-block-label">經典車色與塗裝氛圍預覽</div>
-              <div class="paint-row" id="garagePaintRow"></div>
-              <div class="paint-name-label" id="garagePaintLabel">原圖實拍色彩（無濾鏡）</div>
+            <div class="gt-menu-actions">
+              <button class="gt-util-btn" id="gtCopyBtn" type="button">複製配置單</button>
             </div>
+          </div>
 
-            <div>
-              <div class="ctrl-block-label">經典改裝輪框搭配</div>
-              <div class="chip-group" id="garageWheelChips"></div>
-              <div class="wheel-detail-box" id="wheelDetailBox"></div>
+          <!-- Parts Tray -->
+          <div class="gt-tray">
+            <div class="gt-tray-pane active" id="gtPaneCar">
+              <div class="gt-cards-row" id="gtCarCards"></div>
             </div>
-
-            <div class="kit-note" id="garageKitNote"></div>
-
-            <div class="garage-actions">
-              <button class="btn btn-outline" id="resetGarageBtn" type="button">恢復原廠實拍</button>
-              <button class="btn btn-light" id="copyGarageBtn" type="button">複製我的配置單</button>
+            <div class="gt-tray-pane" id="gtPaneAero">
+              <div class="gt-cards-row" id="gtAeroCards"></div>
+            </div>
+            <div class="gt-tray-pane" id="gtPaneWheel">
+              <div class="gt-cards-row" id="gtWheelCards"></div>
+              <div class="gt-sub-controls">
+                <span class="gt-sub-label">輪框吋數 SIZE</span>
+                <button class="gt-pill" data-wsize="0.95" type="button">18 吋</button>
+                <button class="gt-pill active" data-wsize="1.02" type="button">19 吋</button>
+                <button class="gt-pill" data-wsize="1.09" type="button">20 吋</button>
+              </div>
+            </div>
+            <div class="gt-tray-pane" id="gtPanePaint">
+              <div class="gt-paint-grid" id="gtPaintGrid"></div>
+            </div>
+            <div class="gt-tray-pane" id="gtPaneStance">
+              <div class="gt-sub-controls" style="margin-top:0;padding-top:0;border-top:none;">
+                <span class="gt-sub-label">絞牙避震車高 RIDE HEIGHT</span>
+                <button class="gt-pill active" data-drop="0" type="button">原廠 +0mm</button>
+                <button class="gt-pill" data-drop="1.6" type="button">街道運動 -20mm</button>
+                <button class="gt-pill" data-drop="3.0" type="button">賽道貼地 -35mm</button>
+              </div>
+              <p style="font-size:13px;color:var(--ink-muted);margin-top:12px;">
+                切換車高時僅降低去背車體圖層，前後獨立輪框保持貼地，模擬真實絞牙避震調整輪拱間隙的視覺姿態。
+              </p>
             </div>
           </div>
         </div>
@@ -1330,208 +1505,249 @@
     renderLineage();
 
     /* ======================================================
-       5. REAL-PHOTO GARAGE SHOWROOM
+       5. GT AUTO MULTI-LAYER GARAGE ENGINE
        ====================================================== */
-    const GARAGE_MODELS = [
-      {
-        id: 'r34',
-        label: 'R34 GT-R',
-        fullName: '1999 Nissan Skyline GT-R (BNR34)',
-        trims: [
-          { id: 'oem', name: '原廠 V-Spec II', img: 'assets/img/r34-gtr.jpg', sub: '原廠空力套件・標準鋁圈實拍', note: '原廠 V-Spec II 搭載碳纖維引擎蓋（附 NACA 散熱導風口）、主動 LSD 與後下碳纖擾流板，是最純粹的出廠黃金平衡。' },
-          { id: 'nismo', name: 'NISMO Z-tune / LMGT4', img: 'assets/img/r34-nismo.jpg', sub: 'NISMO 空力前保桿＋葉子板開孔＋白色 LMGT4 鍛造框實拍', note: '改裝重點包含 NISMO Z-tune 寬體散熱葉子板、低趴空力前保桿與經典白色五輻 LMGT4 鍛造輪框，強化高速散熱與前軸下壓力。' }
-        ]
-      },
+    // Coordinates normalized to 1280x640 cutout canvas (percentages)
+    const GT_CARS = [
       {
         id: 'skyline14',
-        label: '2026 Skyline 14th',
-        fullName: '2026 第十四代 Nissan Skyline',
-        trims: [
-          { id: 'side', name: '原廠側面動態', img: 'assets/img/skyline14-03.jpg', sub: '2026 先行公開原廠設定・Surfing Line', note: '原廠即具備低趴寬體 FR 姿態與 10 輻黑化鋁圈。官方已預告將於 2027 年 1 月東京改裝車展首度公開 NISMO 專屬運動化套件。' },
-          { id: 'night', name: '東京夜拍四圓尾燈', img: 'assets/img/skyline14-07.jpg', sub: '發表會現場實車・四圓尾燈與後擴散器', note: '原廠即標配大面積亮黑後下擾流器與雙出大口徑圓形尾管，視覺重心極低，具備極高後續改裝空力潛力。' },
-          { id: '6mt', name: '6MT 專屬座艙', img: 'assets/img/skyline14-09.jpg', sub: '6 速手排短行程排檔座特寫', note: '專為熱血車迷打造的 6 速手排配置，與 9AT 按鍵排檔採完全獨立的鞍座人因設計。' }
+        code: '2026 · 14TH GENERATION',
+        name: 'Nissan Skyline 14th',
+        thumb: 'assets/garage/skyline14_oem.png',
+        sub: '3.0L V6 雙渦輪 · FR · 6MT / 9AT',
+        kits: [
+          { id: 'oem', name: '原廠設定 OEM', sub: '發表冰銀 · 純粹 FR 線條', img: 'assets/garage/skyline14_oem.png', w1: [295, 470, 85], w2: [949, 470, 85] },
+          { id: 'nismo', name: 'NISMO S-tune', sub: '珍珠白紅黑拉花 · 碳纖前唇與側裙', img: 'assets/garage/skyline14_nismo.png', w1: [298, 470, 86], w2: [936, 470, 86] },
+          { id: 'gt500', name: 'Calsonic #12 GT500', sub: '寬體葉子板 · 鵝頸碳纖大尾翼', img: 'assets/garage/skyline14_gt500.png', w1: [318, 466, 86], w2: [890, 466, 86] }
         ]
       },
       {
-        id: 'r35',
-        label: 'R35 GT-R NISMO',
-        fullName: '2022 Nissan GT-R NISMO (R35)',
-        trims: [
-          { id: 'nismo', name: 'NISMO 廠隊空力套件', img: 'assets/img/r35-gtr.jpg', sub: 'GT3 賽車技術下放・碳纖空力與紅線塗裝', note: '導入 GT3 賽車葉子板導風鰓、全碳纖引擎蓋與車頂、NISMO 標誌性紅線下擾流與 RAYS 鍛造輪框，代表日產原廠性能最高工藝。' }
-        ]
-      },
-      {
-        id: 'r32',
-        label: 'R32 GT-R',
-        fullName: '1989 Nissan Skyline GT-R (BNR32)',
-        trims: [
-          { id: 'oem', name: '原廠經典設定', img: 'assets/img/r32-gtr.jpg', sub: 'Gun Grey Metallic 原廠素車實拍', note: '日本 A 組賽事認證母體。經典改裝方向包含 Calsonic 12 號冠軍藍賽事塗裝、NISMO 進氣口前保桿與 Volk TE37 / BBS LM 輪框。' }
+        id: 'r34',
+        code: '1999 · BNR34',
+        name: 'Skyline GT-R (R34)',
+        thumb: 'assets/garage/r34_oem.png',
+        sub: 'RB26DETT 直六雙渦輪 · Getrag 6MT',
+        kits: [
+          { id: 'oem', name: '原廠 V-Spec II', sub: '經典 Bayside Blue 灣岸藍', img: 'assets/garage/r34_oem.png', w1: [318, 468, 84], w2: [948, 468, 84] },
+          { id: 'nismo', name: 'NISMO Z-tune', sub: '銀色寬體散熱孔 · NISMO 紅黑條紋', img: 'assets/garage/r34_nismo.png', w1: [296, 468, 84], w2: [902, 467, 84] }
         ]
       },
       {
         id: 'c10',
-        label: 'Hakosuka GT-R',
-        fullName: '1969 Skyline 2000GT-R (KPGC10)',
-        trims: [
-          { id: 'oem', name: '初代賽道血統', img: 'assets/img/c10-gtr.jpg', sub: '1970 KPGC10 實拍・後輪爆龜葉子板', note: '初代 GT-R 最經典的改裝語彙：前下巴擾流（Chin Spoiler）、鉚釘外擴後輪拱、RS Watanabe 八輻香蕉框與 1969 JAF GP 雙條紋塗裝。' }
-        ]
-      },
-      {
-        id: 'rz34',
-        label: 'RZ34 Fairlady Z',
-        fullName: '2022 Nissan Fairlady Z (RZ34)',
-        trims: [
-          { id: 'oem', name: 'Version ST 原廠設定', img: 'assets/img/rz34-z.jpg', sub: 'VR30DDTT 同源兄弟車實拍', note: '與第十四代 Skyline 共享 3.0L V6 雙渦輪引擎與 6MT 變速箱，改裝潛力高度共通（包含 NISMO 強化空力、鈦合金排氣與冷卻升級）。' }
+        code: '1969 · KPGC10',
+        name: 'Skyline 2000GT-R Hakosuka',
+        thumb: 'assets/garage/c10_oem.png',
+        sub: 'S20 2.0L 直六 NA · 初代戰神',
+        kits: [
+          { id: 'oem', name: '原廠經典設定', sub: '經典銀灰 · 鉚釘黑爆龜葉子板', img: 'assets/garage/c10_oem.png', w1: [277, 476, 76], w2: [916, 476, 76] },
+          { id: 'race', name: '1969 JAF GP #39', sub: '經典紅白雙條紋賽車塗裝 · 前下巴', img: 'assets/garage/c10_race.png', w1: [286, 475, 77], w2: [912, 475, 77] }
         ]
       }
     ];
 
-    const PAINTS = [
-      { id: 'orig', name: '原圖實拍色彩（無濾鏡）', swatch: 'linear-gradient(135deg,#e5e7eb,#6b7280)', tint: 'transparent', op: 0, filter: 'none' },
-      { id: 'bayside', name: '灣岸藍 Bayside Blue 色調預覽', swatch: '#1363df', tint: '#0d5bd6', op: 0.42, filter: 'contrast(1.06) saturate(1.15)' },
-      { id: 'midnight', name: '午夜紫 Midnight Purple 色調預覽', swatch: '#59289e', tint: '#5c23a8', op: 0.44, filter: 'contrast(1.08) brightness(0.92)' },
-      { id: 'nismoRed', name: 'NISMO 賽道紅氛圍預覽', swatch: '#dc1428', tint: '#c8102e', op: 0.36, filter: 'contrast(1.06)' },
-      { id: 'silver', name: '冷冽鋼銀 Blade Silver 預覽', swatch: '#b9c6d2', tint: '#a5b5c4', op: 0.45, filter: 'saturate(0.35) contrast(1.08)' },
-      { id: 'stealth', name: '暗夜碳黑 Stealth Black 預覽', swatch: '#1d1f24', tint: '#0f1116', op: 0.55, filter: 'saturate(0.2) contrast(1.16) brightness(0.84)' }
+    const GT_WHEELS = [
+      { id: 'oem', name: '原車配框', sub: '保留套件出廠原始輪框', img: '' },
+      { id: 'lmgt4', name: 'NISMO LMGT4', sub: '白色鍛造五輻 · 紅 Brembo 卡鉗', img: 'assets/garage/wheel_lmgt4.png' },
+      { id: 'te37', name: 'Volk Racing TE37', sub: '古銅鍛造六輻 · 金 Brembo 卡鉗', img: 'assets/garage/wheel_te37.png' },
+      { id: 'bbslm', name: 'BBS LM', sub: '金網拋光銀唇兩片式鍛造', img: 'assets/garage/wheel_bbslm.png' },
+      { id: 'watanabe', name: 'RS Watanabe', sub: '昭和復古槍灰八輻香蕉框', img: 'assets/garage/wheel_watanabe.png' }
     ];
 
-    const WHEELS = [
-      { id: 'lmgt4', name: 'NISMO LMGT4', spec: '18–19 吋單片鍛造五輻 · 經典日產原廠改裝首選（常見於 R34 Z-tune / 350Z）', spokes: 5, color: '#e5e7eb', accent: '#dc1428' },
-      { id: 'te37', name: 'Volk Racing TE37', spec: '18–19 吋高剛性鍛造六輻 · JDM 賽道與山道公認輕量化標竿', spokes: 6, color: '#b58855', accent: '' },
-      { id: 'bbslm', name: 'BBS LM', spec: '19–20 吋兩片式鍛造網狀 · 德日性能房車最耐看的經典金網銀唇', spokes: 10, color: '#d4af37', accent: '#e5e7eb' },
-      { id: 'watanabe', name: 'RS Watanabe Eight Spoke', spec: '14–16 吋昭和復古八輻香蕉框 · Hakosuka KPGC10 與 S30 240Z 靈魂絕配', spokes: 8, color: '#6b7280', accent: '#d1d5db' },
-      { id: 'oem', name: '原廠黑化 10 輻', spec: '2026 第十四代 Skyline 發表實車標配・兼顧高剛性與原廠整體感', spokes: 10, color: '#9ca3af', accent: '' }
+    const GT_PAINTS = [
+      { id: 'orig', name: '原車烤漆（無改色）', swatch: 'linear-gradient(135deg,#e4e6eb,#6e7480)', filter: 'none' },
+      { id: 'bayside', name: '灣岸藍調 Bayside', swatch: '#1462e0', filter: 'sepia(0.35) saturate(2.4) hue-rotate(185deg) brightness(0.95)' },
+      { id: 'midnight', name: '午夜紫調 Midnight', swatch: '#5f2aa6', filter: 'sepia(0.45) saturate(2.1) hue-rotate(235deg) brightness(0.84)' },
+      { id: 'red', name: '賽道紅調 Crimson', swatch: '#d6182c', filter: 'sepia(0.45) saturate(2.5) hue-rotate(315deg) brightness(0.92)' },
+      { id: 'gunmetal', name: '冷冽槍灰 Gunmetal', swatch: '#4a4f5a', filter: 'saturate(0.15) brightness(0.82) contrast(1.12)' },
+      { id: 'gold', name: 'Top Secret 冠軍金', swatch: '#c99b32', filter: 'sepia(0.75) saturate(1.9) hue-rotate(8deg) brightness(0.98)' }
     ];
 
-    const gState = { model: 'r34', trim: 'oem', paint: 'orig', wheel: 'lmgt4' };
+    const SCAPES = [
+      { id: 'dark', label: '棚景：暗調棚' },
+      { id: 'white', label: '棚景：白棚' },
+      { id: 'night', label: '棚景：大黑夜色' }
+    ];
 
-    const garageModelsEl = document.getElementById('garageModels');
-    const garageImg = document.getElementById('garageImg');
-    const garageTint = document.getElementById('garageTint');
-    const garageTitle = document.getElementById('garageTitle');
-    const garageSub = document.getElementById('garageSub');
-    const garageTrimChips = document.getElementById('garageTrimChips');
-    const garagePaintRow = document.getElementById('garagePaintRow');
-    const garagePaintLabel = document.getElementById('garagePaintLabel');
-    const garageWheelChips = document.getElementById('garageWheelChips');
-    const wheelDetailBox = document.getElementById('wheelDetailBox');
-    const garageKitNote = document.getElementById('garageKitNote');
+    const gt = { car: 'skyline14', kit: 'oem', wheel: 'te37', wheelScale: 1.02, paint: 'orig', drop: 0, scapeIdx: 0, spinning: false };
 
-    function wheelBadgeSVG(w) {
-      let lines = '';
-      for (let i = 0; i < w.spokes; i++) {
-        const a = (i * (360 / w.spokes)) * Math.PI / 180;
-        const x2 = 26 + Math.cos(a) * 19;
-        const y2 = 26 + Math.sin(a) * 19;
-        lines += `<line x1="26" y1="26" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${w.color}" stroke-width="${w.spokes <= 6 ? 3.6 : 2.1}" stroke-linecap="round"/>`;
+    const gtStage = document.getElementById('gtStage');
+    const gtBodyImg = document.getElementById('gtBodyImg');
+    const gtWheelFront = document.getElementById('gtWheelFront');
+    const gtWheelRear = document.getElementById('gtWheelRear');
+    const gtWheelFrontImg = document.getElementById('gtWheelFrontImg');
+    const gtWheelRearImg = document.getElementById('gtWheelRearImg');
+    const gtHudCode = document.getElementById('gtHudCode');
+    const gtHudName = document.getElementById('gtHudName');
+    const gtHudSub = document.getElementById('gtHudSub');
+    const gtCarCards = document.getElementById('gtCarCards');
+    const gtAeroCards = document.getElementById('gtAeroCards');
+    const gtWheelCards = document.getElementById('gtWheelCards');
+    const gtPaintGrid = document.getElementById('gtPaintGrid');
+
+    function placeWheel(el, coords, scale) {
+      const [cx, cy, r] = coords;
+      const d = r * 2 * scale;
+      el.style.left = (cx / 1280 * 100) + '%';
+      el.style.top = (cy / 640 * 100) + '%';
+      el.style.width = (d / 1280 * 100) + '%';
+      el.style.height = (d / 640 * 100) + '%';
+    }
+
+    function renderGTGarage() {
+      const car = GT_CARS.find(c => c.id === gt.car);
+      const kit = car.kits.find(k => k.id === gt.kit) || car.kits[0];
+      const wheel = GT_WHEELS.find(w => w.id === gt.wheel);
+      const paint = GT_PAINTS.find(p => p.id === gt.paint);
+
+      gtBodyImg.src = kit.img;
+      gtBodyImg.alt = `${car.name} - ${kit.name}`;
+      gtBodyImg.style.transform = `translateY(${gt.drop}%)`;
+      gtBodyImg.style.filter = paint.filter;
+
+      if (wheel.img) {
+        gtWheelFrontImg.src = wheel.img;
+        gtWheelRearImg.src = wheel.img;
+        placeWheel(gtWheelFront, kit.w1, gt.wheelScale);
+        placeWheel(gtWheelRear, kit.w2, gt.wheelScale);
+        gtWheelFront.classList.add('is-visible');
+        gtWheelRear.classList.add('is-visible');
+      } else {
+        gtWheelFront.classList.remove('is-visible');
+        gtWheelRear.classList.remove('is-visible');
       }
-      return `
-        <svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true">
-          <circle cx="26" cy="26" r="24" fill="#0d0d11" stroke="${w.accent || '#3f3f46'}" stroke-width="2"/>
-          <circle cx="26" cy="26" r="19" fill="none" stroke="${w.color}" stroke-width="1.5" opacity="0.6"/>
-          ${lines}
-          <circle cx="26" cy="26" r="4.5" fill="#18181f" stroke="${w.color}" stroke-width="1.5"/>
-        </svg>
-      `;
+
+      const dropText = gt.drop === 0 ? '原廠車高' : gt.drop < 2 ? '運動 -20mm' : '賽道 -35mm';
+      gtHudCode.textContent = car.code;
+      gtHudName.textContent = car.name;
+      gtHudSub.textContent = `${kit.name} · ${wheel.name} · ${dropText}`;
+
+      gtStage.dataset.scape = SCAPES[gt.scapeIdx].id;
+      document.getElementById('gtScapeBtn').textContent = SCAPES[gt.scapeIdx].label;
+      gtStage.classList.toggle('is-spinning', gt.spinning);
+      document.getElementById('gtSpinBtn').classList.toggle('is-on', gt.spinning);
+
+      // Sync active cards
+      [...gtCarCards.children].forEach(c => c.classList.toggle('active', c.dataset.id === car.id));
+      [...gtWheelCards.children].forEach(c => c.classList.toggle('active', c.dataset.id === wheel.id));
+      [...gtPaintGrid.children].forEach(c => c.classList.toggle('active', c.dataset.id === paint.id));
+
+      // Re-render Aero cards for active car
+      gtAeroCards.innerHTML = '';
+      car.kits.forEach(k => {
+        const btn = document.createElement('button');
+        btn.className = 'gt-part-card' + (k.id === kit.id ? ' active' : '');
+        btn.type = 'button';
+        btn.innerHTML = `
+          <div class="gt-part-thumb"><img src="${k.img}" alt="${k.name}" loading="lazy" /></div>
+          <div class="gt-part-title">${k.name}</div>
+          <div class="gt-part-sub">${k.sub}</div>
+        `;
+        btn.addEventListener('click', () => { gt.kit = k.id; renderGTGarage(); });
+        gtAeroCards.appendChild(btn);
+      });
     }
 
-    function renderGarage() {
-      const m = GARAGE_MODELS.find(x => x.id === gState.model);
-      const t = m.trims.find(x => x.id === gState.trim) || m.trims[0];
-      const p = PAINTS.find(x => x.id === gState.paint);
-      const w = WHEELS.find(x => x.id === gState.wheel);
-
-      garageImg.src = t.img;
-      garageImg.alt = `${m.fullName} - ${t.name}`;
-      garageImg.style.filter = p.filter;
-      garageTint.style.background = p.tint;
-      garageTint.style.opacity = p.op;
-
-      garageTitle.textContent = m.fullName;
-      garageSub.textContent = t.sub;
-      garagePaintLabel.textContent = p.name;
-      garageKitNote.textContent = t.note;
-
-      // Update model tabs
-      [...garageModelsEl.children].forEach(b => b.classList.toggle('active', b.dataset.id === m.id));
-
-      // Render trim chips for active model
-      garageTrimChips.innerHTML = '';
-      m.trims.forEach(tr => {
-        const b = document.createElement('button');
-        b.className = 'chip-btn' + (tr.id === t.id ? ' active' : '');
-        b.type = 'button';
-        b.textContent = tr.name;
-        b.addEventListener('click', () => { gState.trim = tr.id; renderGarage(); });
-        garageTrimChips.appendChild(b);
-      });
-
-      // Update paints & wheels
-      [...garagePaintRow.children].forEach(b => b.classList.toggle('active', b.dataset.id === p.id));
-      [...garageWheelChips.children].forEach(b => b.classList.toggle('active', b.dataset.id === w.id));
-
-      wheelDetailBox.innerHTML = `
-        <div class="wheel-icon-wrap">${wheelBadgeSVG(w)}</div>
-        <div>
-          <div class="wheel-detail-title">${w.name}</div>
-          <div class="wheel-detail-sub">${w.spec}</div>
-        </div>
+    // Build static Car / Wheel / Paint trays
+    GT_CARS.forEach(car => {
+      const btn = document.createElement('button');
+      btn.className = 'gt-part-card';
+      btn.type = 'button';
+      btn.dataset.id = car.id;
+      btn.innerHTML = `
+        <div class="gt-part-thumb"><img src="${car.thumb}" alt="${car.name}" loading="lazy" /></div>
+        <div class="gt-part-title">${car.name}</div>
+        <div class="gt-part-sub">${car.sub}</div>
       `;
-    }
-
-    GARAGE_MODELS.forEach(m => {
-      const b = document.createElement('button');
-      b.className = 'model-btn';
-      b.type = 'button';
-      b.dataset.id = m.id;
-      b.textContent = m.label;
-      b.addEventListener('click', () => {
-        gState.model = m.id;
-        gState.trim = m.trims[0].id;
-        renderGarage();
+      btn.addEventListener('click', () => {
+        gt.car = car.id;
+        gt.kit = car.kits[0].id;
+        gt.paint = 'orig';
+        renderGTGarage();
       });
-      garageModelsEl.appendChild(b);
+      gtCarCards.appendChild(btn);
     });
 
-    PAINTS.forEach(p => {
-      const b = document.createElement('button');
-      b.className = 'paint-dot';
-      b.type = 'button';
-      b.dataset.id = p.id;
-      b.title = p.name;
-      b.setAttribute('aria-label', p.name);
-      b.style.background = p.swatch;
-      b.addEventListener('click', () => { gState.paint = p.id; renderGarage(); });
-      garagePaintRow.appendChild(b);
+    GT_WHEELS.forEach(w => {
+      const btn = document.createElement('button');
+      btn.className = 'gt-part-card';
+      btn.type = 'button';
+      btn.dataset.id = w.id;
+      btn.innerHTML = `
+        <div class="gt-part-thumb">${w.img ? `<img src="${w.img}" alt="${w.name}" loading="lazy" />` : `<span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-muted)">OEM WHEEL</span>`}</div>
+        <div class="gt-part-title">${w.name}</div>
+        <div class="gt-part-sub">${w.sub}</div>
+      `;
+      btn.addEventListener('click', () => { gt.wheel = w.id; renderGTGarage(); });
+      gtWheelCards.appendChild(btn);
     });
 
-    WHEELS.forEach(w => {
-      const b = document.createElement('button');
-      b.className = 'chip-btn';
-      b.type = 'button';
-      b.dataset.id = w.id;
-      b.textContent = w.name;
-      b.addEventListener('click', () => { gState.wheel = w.id; renderGarage(); });
-      garageWheelChips.appendChild(b);
+    GT_PAINTS.forEach(p => {
+      const btn = document.createElement('button');
+      btn.className = 'gt-paint-chip';
+      btn.type = 'button';
+      btn.dataset.id = p.id;
+      btn.innerHTML = `<span class="gt-swatch" style="background:${p.swatch}"></span><span>${p.name}</span>`;
+      btn.addEventListener('click', () => { gt.paint = p.id; renderGTGarage(); });
+      gtPaintGrid.appendChild(btn);
     });
 
-    document.getElementById('resetGarageBtn').addEventListener('click', () => {
-      const m = GARAGE_MODELS.find(x => x.id === gState.model);
-      gState.trim = m.trims[0].id;
-      gState.paint = 'orig';
-      gState.wheel = 'oem';
-      renderGarage();
-      showToast('已恢復原廠實拍色彩');
+    // Bottom Menu Tab Switching
+    document.querySelectorAll('#gtMenuTabs .gt-menu-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#gtMenuTabs .gt-menu-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.gt-tray-pane').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.pane).classList.add('active');
+      });
     });
 
-    document.getElementById('copyGarageBtn').addEventListener('click', () => {
-      const m = GARAGE_MODELS.find(x => x.id === gState.model);
-      const t = m.trims.find(x => x.id === gState.trim) || m.trims[0];
-      const p = PAINTS.find(x => x.id === gState.paint);
-      const w = WHEELS.find(x => x.id === gState.wheel);
-      const txt = `Skyline 車庫配置單\n車款：${m.fullName}\n套件/視角：${t.name}\n車色氛圍：${p.name}\n搭配輪框：${w.name}`;
+    // Wheel Size & Ride Height pills
+    document.querySelectorAll('[data-wsize]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-wsize]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        gt.wheelScale = parseFloat(btn.dataset.wsize);
+        renderGTGarage();
+      });
+    });
+    document.querySelectorAll('[data-drop]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-drop]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        gt.drop = parseFloat(btn.dataset.drop);
+        renderGTGarage();
+      });
+    });
+
+    // Top Stage Utils
+    document.getElementById('gtScapeBtn').addEventListener('click', () => {
+      gt.scapeIdx = (gt.scapeIdx + 1) % SCAPES.length;
+      renderGTGarage();
+    });
+    document.getElementById('gtSpinBtn').addEventListener('click', () => {
+      if (gt.wheel === 'oem') gt.wheel = 'te37';
+      gt.spinning = !gt.spinning;
+      renderGTGarage();
+    });
+    document.getElementById('gtResetBtn').addEventListener('click', () => {
+      const car = GT_CARS.find(c => c.id === gt.car);
+      gt.kit = car.kits[0].id;
+      gt.wheel = 'oem';
+      gt.paint = 'orig';
+      gt.drop = 0;
+      gt.spinning = false;
+      document.querySelectorAll('[data-drop]').forEach((b, i) => b.classList.toggle('active', i === 0));
+      renderGTGarage();
+      showToast('已恢復原廠設定');
+    });
+    document.getElementById('gtCopyBtn').addEventListener('click', () => {
+      const car = GT_CARS.find(c => c.id === gt.car);
+      const kit = car.kits.find(k => k.id === gt.kit) || car.kits[0];
+      const wheel = GT_WHEELS.find(w => w.id === gt.wheel);
+      const paint = GT_PAINTS.find(p => p.id === gt.paint);
+      const txt = `GT Auto 車庫配置單\n車款：${car.name}\n空力套件：${kit.name}\n輪框：${wheel.name}\n烤漆：${paint.name}`;
       navigator.clipboard?.writeText(txt).catch(() => {});
-      showToast('已複製車庫配置單');
+      showToast('已複製 GT Auto 配置單');
     });
 
     function showToast(msg) {
@@ -1541,7 +1757,7 @@
       setTimeout(() => el.classList.remove('show'), 2000);
     }
 
-    renderGarage();
+    renderGTGarage();
   </script>
 </body>
 </html>
